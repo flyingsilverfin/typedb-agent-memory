@@ -133,8 +133,7 @@ def main() -> int:
     index = ["# Results", "",
              "Metrics-only outputs collected from local runs by `scripts/collect_results.py`. Per-question rows,",
              "model answers and anything quoting dataset text stay out of the repository. See the main README for",
-             "the summary and docs/ for methods.", "",
-             f"Collected {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}.", ""]
+             "the summary and docs/ for methods. Git history records when each file changed.", ""]
     index += [f"- `{f}`" for f in sorted(done)]
     (OUT / "README.md").write_text("\n".join(index) + "\n")
     print(f"collected {len(done)} files into {OUT.relative_to(ROOT)}/")
