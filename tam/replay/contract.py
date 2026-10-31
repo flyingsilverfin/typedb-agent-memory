@@ -512,7 +512,7 @@ class ContractCheck:
         try:
             import tiktoken
             enc = tiktoken.get_encoding("o200k_base")
-            count, how = (lambda t: len(enc.encode(t))), "o200k_base"
+            count, how = (lambda t: len(enc.encode(t, disallowed_special=()))), "o200k_base"
         except Exception:  # offline without a cached encoding: estimate
             count, how = (lambda t: int(len(t.split()) * 1.33)), "estimate"
         rng = random.Random(self.tag + "q")

@@ -102,7 +102,7 @@ def score_question(q: dict, ranked: list[tuple[Message, float]], tok_cache: dict
     cum, positions = 0, []
     for m, _ in ranked:
         if m.mid not in tok_cache:
-            tok_cache[m.mid] = len(_enc.encode(render(m))) + 4  # small per-item framing allowance
+            tok_cache[m.mid] = len(_enc.encode(render(m), disallowed_special=())) + 4  # small per-item framing allowance
         cum += tok_cache[m.mid]
         positions.append(cum)
     for budget in BUDGETS:
