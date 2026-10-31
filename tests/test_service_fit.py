@@ -120,7 +120,7 @@ def test_startup_checks_the_window_templates(fit):
     info = fit.svc.startup
     assert info["templates"]["analyzed"] == len(Q.LIBRARY)
     assert info["templates"]["dry_run"] >= len(Q.LIBRARY)
-    for name in ("fetch_messages_meta", "session_bounds", "session_seqs", "session_range"):
+    for name in ("fetch_messages_meta", "session_index"):
         assert name in Q.LIBRARY
     assert info["search"] == {"assembly": "fit", "keyword_weight": 0.0, "recall_n": 200, "keyword_n": 200,
                               "rrf_k": 60, "answer_budget": 117_760, "framing_tokens": 4,
@@ -128,14 +128,18 @@ def test_startup_checks_the_window_templates(fit):
 
 
 @pytest.mark.parametrize("name,broken", [
-    ("session_range", "given $u: string, $sk: string, $lo: string, $hi: integer; match $sp isa memory_space, "
-                      "has user_key == $u; $se isa session, has session_key == $sk; "
-                      "$_ isa containment, links (whole: $se, part: $m); $m isa chat_source, has seq $s; "
-                      "$s >= $lo; $s <= $hi; $m has message_id $mid, has content $c; select $mid, $c, $s, $sk;"),
-    ("session_bounds", "given $u: string, $sk: string; match $sp isa memory_space, has user_key == $u; "
-                       "$se isa session, has session_key == $sk; $_ isa containment, links (whole: $se, member: $m); "
-                       "$m isa chat_source, has seq $s; $se has session_key $k; "
-                       "reduce $lo = min($s), $hi = max($s), $n = count groupby $k;"),
+    ("session_index", "given $u: string, $sk: integer; match $sp isa memory_space, has user_key == $u; "
+                      "$se isa session, has session_key == $sk; $_ isa ownership, links (owner: $sp, owned: $se); "
+                      "$_ isa containment, links (whole: $se, part: $m); $m isa chat_source, has seq $s, "
+                      "has message_id $mid; select $sk, $s, $mid;"),
+    ("session_index", "given $u: string, $sk: string; match $sp isa memory_space, has user_key == $u; "
+                      "$se isa session, has session_key == $sk; $_ isa ownership, links (owner: $sp, owned: $se); "
+                      "$_ isa containment, links (whole: $se, member: $m); $m isa chat_source, has seq $s, "
+                      "has message_id $mid; select $sk, $s, $mid;"),
+    ("fetch_messages_meta", "given $u: string, $mid: string; match $sp isa memory_space, has user_key == $u; "
+                            "$m isa chat_source, has message_id == $mid, has content $c, has seq $s; "
+                            "$_ isa containment, links (whole: $se, part: $m); $se has session_key $sk; "
+                            "try { $m has said_at $t; }; select $mid, $c, $t, $s, $sk, $x;"),
 ])
 def test_startup_check_names_a_broken_window_template(tdb, fit, name, broken):
     t = Q.LIBRARY[name]

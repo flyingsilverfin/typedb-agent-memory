@@ -109,27 +109,20 @@ _t("fetch_messages", "read", "$u: string, $mid: string",
    "$_ isa ownership, links (owner: $sp, owned: $m); try { $m has said_at $t; }; select $mid, $c, $t;",
    "content and time of the given message ids, only where the user's space owns them (the isolation post-filter)")
 
-# Window assembly (Stage 2 `fit`, tam/service/assemble.py). Every template binds the user's space by user_key and
-# requires the space to own both the session and each message, so a window never leaves its user even if a session
-# key were guessed. Positions inside a session are positions in `seq` order.
+# Window assembly (Stage 2 `fit`, tam/service/assemble.py). Both templates bind the user's space by user_key; a
+# session's messages come only through a session the space owns, and window content comes through fetch_messages,
+# which requires the space to own each message, so a window never leaves its user. TypeDB has no (session, seq)
+# index, so a session is walked once per Search and positions are computed client-side (seq order).
 _t("fetch_messages_meta", "read", "$u: string, $mid: string",
    "match " + SPACE + " $m isa chat_source, has message_id == $mid, has content $c, has seq $s; "
    "$_ isa ownership, links (owner: $sp, owned: $m); $_ isa containment, links (whole: $se, part: $m); "
    "$se has session_key $sk; try { $m has said_at $t; }; select $mid, $c, $t, $s, $sk;",
    "fetch_messages plus seq and session key: the fused candidates the assembler expands (isolation post-filter)")
-_SESSION = ("match " + SPACE + " $se isa session, has session_key == $sk; "
-            "$_ isa ownership, links (owner: $sp, owned: $se); $_ isa containment, links (whole: $se, part: $m); "
-            "$m isa chat_source, has seq $s; ")
-_t("session_bounds", "read", "$u: string, $sk: string",
-   _SESSION + "$se has session_key $k; reduce $lo = min($s), $hi = max($s), $n = count groupby $k;",
-   "per session key: lowest and highest seq and the message count (contiguous when hi - lo + 1 == n); one given row "
-   "per session; grouped by the session's own key because a reduce drops given variables")
-_t("session_seqs", "read", "$u: string, $sk: string", _SESSION + "select $sk, $s;",
-   "every seq of the given sessions (only for sessions whose seqs are not contiguous)")
-_t("session_range", "read", "$u: string, $sk: string, $lo: integer, $hi: integer",
-   _SESSION + "$s >= $lo; $s <= $hi; $m has message_id $mid, has content $c; "
-   "$_ isa ownership, links (owner: $sp, owned: $m); try { $m has said_at $t; }; select $mid, $c, $t, $s, $sk;",
-   "the messages of one session with lo <= seq <= hi (one given row per window span)")
+_t("session_index", "read", "$u: string, $sk: string",
+   "match " + SPACE + " $se isa session, has session_key == $sk; $_ isa ownership, links (owner: $sp, owned: $se); "
+   "$_ isa containment, links (whole: $se, part: $m); $m isa chat_source, has seq $s, has message_id $mid; "
+   "select $sk, $s, $mid;",
+   "seq and message id of every message of the given sessions (one given row per session the seeds touch)")
 
 # ------------------------------------------------------------------------------------------------ admin, rebuild
 _t("user_messages", "read", "$u: string, $lo: integer, $hi: integer",
@@ -229,10 +222,8 @@ def _dry_run_plan() -> list[tuple[str, list[dict], Optional[dict], Optional[int]
          None, 2),
         ("fetch_messages_meta", [{"u": u, "mid": u + "-m1"}, {"u": u, "mid": u + "-m3"}, {"u": u, "mid": "nope"}],
          None, 2),
-        ("session_bounds", [{"u": u, "sk": sk}, {"u": u, "sk": sk + "-none"}], None, 1),
-        ("session_seqs", [{"u": u, "sk": sk}], None, 4),
-        ("session_range", [{"u": u, "sk": sk, "lo": 1, "hi": 2}, {"u": u + "-other", "sk": sk, "lo": 0, "hi": 9}],
-         None, 2),
+        ("session_index", [{"u": u, "sk": sk}, {"u": u + "-other", "sk": sk}, {"u": u, "sk": sk + "-none"}],
+         None, 4),
         ("user_messages", [{"u": u, "lo": 0, "hi": 10}], None, 4),
         ("count_messages", [{"u": u}], None, 1),
         ("count_add_requests", [{"u": u}], None, 1),

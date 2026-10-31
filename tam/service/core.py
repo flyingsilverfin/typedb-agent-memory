@@ -723,8 +723,9 @@ class MemoryService:
         """Stage 2: the budget-aware window assembler (tam/service/assemble.py), the offline arm A2 `fit`.
 
         TypeDB round trips: fused candidates with seq and session (fetch_messages_meta, isolation post-filter, more
-        on demand while filling), the seed sessions' layouts (session_bounds, plus session_seqs for sessions whose
-        seqs are not contiguous), then every member of the widest rung's windows (session_range)."""
+        on demand while filling), one walk of every session a seed belongs to (session_index: seq and message id of
+        each of its messages, so positions are exact even for sessions written interleaved with others), then the
+        content of the widest rung's window members that are not fused candidates already (fetch_messages)."""
         cfg, uid = self.cfg, req.user_id
         assert self.tok is not None, "fit assembly needs the token counter (MemoryService.start)"
         timings = {"meta_ms": 0.0}
@@ -732,12 +733,12 @@ class MemoryService:
                           first=max(req.top_k, FIT_LADDER[0]) + 16)
         seeds = rows.head(FIT_LADDER[0])
         t0 = time.perf_counter()
-        layouts = self._session_layouts(uid, {r.session for r, _ in seeds})
+        layouts, index = self._session_index(uid, {r.session for r, _ in seeds})
         info["layout_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         seed_pos = [(r.session, layouts[r.session].pos(r.seq), s) for r, s in seeds]
         widest = build_spans(seed_pos, layouts, req.top_k)
         t0 = time.perf_counter()
-        members = self._fetch_spans(uid, widest, layouts)
+        members = self._fetch_members(uid, widest, layouts, index, rows)
         info["windows_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
         def member(sess: str, seq: int) -> Row:
@@ -779,58 +780,56 @@ class MemoryService:
         timings["meta_ms"] += (time.perf_counter() - t0) * 1000
         return out
 
-    def _session_layouts(self, uid: str, sessions: set[str]) -> dict[str, SessionLayout]:
-        """Each session's seq layout: (lowest seq, count) when its seqs are contiguous, else its seq list."""
+    def _session_index(self, uid: str, sessions: set[str]) \
+            -> tuple[dict[str, SessionLayout], dict[tuple[str, int], str]]:
+        """Walk each given session once: its layout (seqs in order) and the message id at each (session, seq)."""
         if not sessions:
-            return {}
-        L, db = Q.LIBRARY, self.cfg.database
-        keys = sorted(sessions)
+            return {}, {}
         with self._slot(self.read_slots, "read"), self._typedb_errors():
-            res = Q.run(self.db, L["session_bounds"], [{"u": uid, "sk": k} for k in keys], database=db).rows
-        out: dict[str, SessionLayout] = {}
-        gaps = []
-        for r in res:
-            lo, hi, n = int(r["lo"]), int(r["hi"]), int(r["n"])
-            if hi - lo + 1 == n:
-                out[r["k"]] = SessionLayout(lo, n)
-            else:
-                gaps.append(r["k"])
-        if gaps:
-            self.metrics.inc("search_gapped_sessions", len(gaps))
-            seqs: dict[str, list[int]] = {}
-            with self._slot(self.read_slots, "read"), self._typedb_errors():
-                for r in Q.run(self.db, L["session_seqs"], [{"u": uid, "sk": k} for k in gaps], database=db).rows:
-                    seqs.setdefault(r["sk"], []).append(int(r["s"]))
-            for k, ss in seqs.items():
-                out[k] = SessionLayout.from_seqs(ss)
-        missing = sessions - set(out)
-        if missing:
-            raise ServiceError("no layout for %d session(s) of %s" % (len(missing), user_ref(uid)))
-        return out
-
-    def _fetch_spans(self, uid: str, spans: Sequence[Span], layouts: dict[str, SessionLayout]) \
-            -> dict[tuple[str, int], Row]:
-        """Every message of the given spans, keyed (session key, seq); checks each span came back whole."""
-        if not spans:
-            return {}
-        given = []
-        for sp in spans:
-            lo, hi = layouts[sp.session].seq_range(sp.lo, sp.hi)
-            given.append({"u": uid, "sk": sp.session, "lo": lo, "hi": hi})
-        with self._slot(self.read_slots, "read"), self._typedb_errors():
-            res = Q.run(self.db, Q.LIBRARY["session_range"], given, database=self.cfg.database).rows
+            res = Q.run(self.db, Q.LIBRARY["session_index"], [{"u": uid, "sk": k} for k in sorted(sessions)],
+                        database=self.cfg.database).rows
         prefix = _user_prefix(uid)
-        out: dict[tuple[str, int], Row] = {}
+        seqs: dict[str, list[int]] = {}
+        index: dict[tuple[str, int], str] = {}
         for r in res:
-            sk = r["sk"]
+            sk, sq = r["sk"], int(r["s"])
             if not sk.startswith(prefix):
-                raise ServiceError("window member outside the user's sessions (%s)" % user_ref(uid))
-            out[(sk, int(r["s"]))] = Row(r["mid"], r["c"], r.get("t"), int(r["s"]), sk)
+                raise ServiceError("session key of %s does not belong to the user" % user_ref(uid))
+            seqs.setdefault(sk, []).append(sq)
+            index[(sk, sq)] = r["mid"]
+        missing = sessions - set(seqs)
+        if missing:
+            raise ServiceError("no messages for %d session(s) of %s" % (len(missing), user_ref(uid)))
+        layouts = {k: SessionLayout.from_seqs(v) for k, v in seqs.items()}
+        gapped = sum(1 for lay in layouts.values() if lay.seqs is not None)
+        if gapped:  # sessions written interleaved with other sessions: positions still exact (seq order)
+            self.metrics.inc("search_gapped_sessions", gapped)
+        return layouts, index
+
+    def _fetch_members(self, uid: str, spans: Sequence[Span], layouts: dict[str, SessionLayout],
+                       index: dict[tuple[str, int], str], rows: "_FusedRows") -> dict[tuple[str, int], Row]:
+        """Every message of the given spans, keyed (session key, seq): fused candidates already fetched are reused,
+        the rest come from fetch_messages, which returns only messages the user's space owns."""
+        out: dict[tuple[str, int], Row] = {}
+        known = {(r.session, r.seq): r for r, _ in rows.rows}
+        need: dict[str, tuple[str, int]] = {}
         for sp in spans:
             lay = layouts[sp.session]
             for p in range(sp.lo, sp.hi + 1):
-                if (sp.session, lay.seq(p)) not in out:
-                    raise ServiceError("window of %s came back incomplete" % user_ref(uid))
+                key = (sp.session, lay.seq(p))
+                if key in known:
+                    out[key] = known[key]
+                else:
+                    need[index[key]] = key
+        if need:
+            with self._slot(self.read_slots, "read"), self._typedb_errors():
+                res = Q.run(self.db, Q.LIBRARY["fetch_messages"], [{"u": uid, "mid": m} for m in need],
+                            database=self.cfg.database).rows
+            for r in res:
+                sk, sq = need[r["mid"]]
+                out[(sk, sq)] = Row(r["mid"], r["c"], r.get("t"), sq, sk)
+            if len(res) != len(need):
+                raise ServiceError("window of %s came back incomplete" % user_ref(uid))
         return out
 
     # -------------------------------------------------------------------------------------------- admin

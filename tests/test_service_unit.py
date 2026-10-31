@@ -134,7 +134,7 @@ def test_library_templates_are_parameterised():
     assert Q.recall_template(200).name == "vector_recall_200"
     assert Q.recall_template(300).name == "vector_recall_400"
     assert Q.recall_template(10_000).name == "vector_recall_2000"
-    for name in ("fetch_messages_meta", "session_bounds", "session_seqs", "session_range"):  # window assembly
+    for name in ("fetch_messages_meta", "session_index"):  # window assembly
         assert Q.LIBRARY[name].kind == "read" and "has user_key == $u" in Q.LIBRARY[name].text, name
 
 
