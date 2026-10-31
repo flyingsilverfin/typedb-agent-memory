@@ -1,0 +1,109 @@
+# O1 meta-schema: a published ontology (schema.org + a Wikidata property subset) loaded as DATA, not as schema.
+# Concepts are entities, so the extractor's menu is a query over data and the ontology can grow or be swapped
+# without a schema change. Separate from schema/memory.tql (which this file does not touch); a memory-side link
+# (memory -> property_concept, subject -> class_concept) is a later step.
+# Targets the pinned vector snapshot (typedb/typedb#8014): vector attributes need @index(hnsw:cosine) and the server
+# needs --experimental-vector-search-enabled=true. No function takes a vector parameter (server/README.md).
+
+define
+
+attribute concept_id, value string;                 # "schema:Person", "wd:P569"
+attribute concept_label, value string;              # "Person", "date of birth"
+attribute concept_alias, value string;              # other names (Wikidata altLabel; schema.org's CamelCase name)
+attribute concept_description, value string;        # plain text, at most 400 characters
+attribute concept_source, value string @values("schema.org", "wikidata");
+attribute concept_datatype, value string;           # Wikidata datatype of a property (WikibaseItem, Quantity, ...)
+attribute concept_pending, value boolean;           # schema.org "pending" layer
+attribute concept_generic, value boolean;           # schema.org property with domain Thing (name, url, ...): kept off menus
+attribute concept_menu, value boolean;              # may appear on the extractor's menu (computed at load: Ontology.menu_ok)
+# One HNSW index over every concept: embedding of "label: description" (document side, no instruction).
+attribute concept_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+
+entity concept @abstract,
+    owns concept_id @key,
+    owns concept_label @card(1),
+    owns concept_alias @card(0..),
+    owns concept_description @card(0..1),
+    owns concept_source @card(1),
+    owns concept_pending @card(0..1),
+    owns concept_embedding @card(0..1),
+    owns concept_menu @card(0..1),
+    plays subsumption:subconcept,
+    plays subsumption:superconcept,
+    plays equivalence:member;
+
+entity class_concept sub concept,
+    plays domain_of:domain,
+    plays range_of:range;
+
+entity property_concept sub concept,
+    owns concept_datatype @card(0..1),
+    owns concept_generic @card(0..1),
+    plays domain_of:property,
+    plays range_of:property,
+    plays inverse_of:member,
+    plays related_property:member;
+
+# rdfs:subClassOf / subPropertyOf, Wikidata P279 / P1647: subconcept is narrower than superconcept
+# (`sub` and `super` are reserved words in TypeQL, so the roles are spelt out).
+relation subsumption,
+    relates subconcept @card(1),
+    relates superconcept @card(1);
+
+# schema.org domainIncludes / Wikidata subject-type constraint.
+relation domain_of,
+    relates property @card(1),
+    relates domain @card(1);
+
+# schema.org rangeIncludes / Wikidata value-type constraint.
+relation range_of,
+    relates property @card(1),
+    relates range @card(1);
+
+# Wikidata P1628 / P1709 cross-links to schema.org (equivalent property / class). The extractor's menu shows one
+# concept per equivalence group (tam/onto/store.py, Ontology.canonical), so one attribute never gets two keys.
+relation equivalence,
+    relates member @card(2);
+
+# schema:inverseOf / Wikidata P1696 ("parent" <-> "child"). Stored once per pair, symmetric by convention.
+relation inverse_of,
+    relates member @card(2);
+
+# Wikidata P1659 "related property": an untyped, curated proximity between properties. Loaded for a later
+# graph-expansion step of the menu (not used by O1).
+relation related_property,
+    relates member @card(2);
+
+# ---------- functions (no vector parameters) ----------
+# Every broader concept, transitively.
+fun ancestors($c: concept) -> { concept }:
+  match
+      { $_ isa subsumption, links (subconcept: $c, superconcept: $a); }
+      or
+      {
+          let $mid in ancestors($c);
+          $_ isa subsumption, links (subconcept: $mid, superconcept: $a);
+      };
+  return { $a };
+
+# Every narrower concept, transitively.
+fun descendants($c: concept) -> { concept }:
+  match
+      { $_ isa subsumption, links (superconcept: $c, subconcept: $d); }
+      or
+      {
+          let $mid in descendants($c);
+          $_ isa subsumption, links (superconcept: $mid, subconcept: $d);
+      };
+  return { $d };
+
+# Properties whose declared domain is the class or one of its ancestors ("what can a Person have?").
+fun applicable_properties($c: class_concept) -> { property_concept }:
+  match
+      { $_ isa domain_of, links (property: $p, domain: $c); }
+      or
+      {
+          let $a in ancestors($c);
+          $_ isa domain_of, links (property: $p, domain: $a);
+      };
+  return { $p };
