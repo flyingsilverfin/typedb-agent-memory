@@ -40,9 +40,10 @@ import numpy as np
 
 from tam.arms.data import Msg, Prepared
 from tam.arms.router import is_temporal
-from tam.service.core import rrf, truncate_tokens
+from tam.service.assemble import window_id
+from tam.service.core import internal_id, rrf, truncate_tokens
 from tam.service.keywords import KeywordIndex
-from tam.service.queries import RECALL_LIMITS
+from tam.service.queries import RECALL_LIMITS, TOP_K_RECALL_CAP
 from tam.tier0v2 import AML_BUDGET, FRAMING_TOKENS, Item, TokenCounter
 
 
@@ -72,8 +73,9 @@ def block_item(msgs: Sequence[Msg], score: float) -> Item:
         return single_item(msgs[0], score)
     content, spans = render_block(msgs)
     times = [m.timestamp for m in msgs if m.timestamp is not None]
+    wid = window_id(internal_id(msgs[0].service_id), internal_id(msgs[-1].service_id))  # the service's window id
     return Item(content, frozenset(m.base for m in msgs), score, spans, min(times) if times else None,
-                None, (msgs[0].sidx, msgs[0].spos))
+                wid, (msgs[0].sidx, msgs[0].spos))
 
 
 def single_item(m: Msg, score: float) -> Item:
@@ -135,7 +137,7 @@ class BackboneIndex:
     def vector_n(self, top_k: int = 100) -> int:
         """How many vector candidates the service gets: max(recall_n, min(top_k, 400)) rounded up to the smallest
         registered recall template limit (core.py _search, queries.recall_template)."""
-        want = max(self.recall_n, min(top_k, RECALL_LIMITS[-1]))
+        want = max(self.recall_n, min(top_k, TOP_K_RECALL_CAP))
         return next((lim for lim in RECALL_LIMITS if lim >= want), want)
 
     def vector_ranked(self, user_id: str, query: str, top_k: int = 100,

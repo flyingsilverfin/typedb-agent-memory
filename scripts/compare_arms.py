@@ -3,7 +3,8 @@
 
     .venv/bin/python scripts/compare_arms.py locomo_refined beam_100k --arms A0,A1,A2,A3
     .venv/bin/python scripts/compare_arms.py longmemeval_s --limit-users 20 --variants msg0,win20
-    .venv/bin/python scripts/compare_arms.py locomo_refined --parity runs/parity/search_replies.jsonl
+    .venv/bin/python scripts/compare_arms.py locomo_refined --parity runs/parity/search_replies.jsonl  # msg0
+    .venv/bin/python scripts/compare_arms.py locomo_refined --arms A2 --variants fitw0 --parity replies.jsonl
 
 Writes runs/arms/<ts>/<dataset>_<arm>.json (config, summary, per-question rows), compare_<dataset>.json/.md, and
 prints, per budget, each arm's evidence recall and all-evidence rate with the paired difference against A1 (95%
@@ -41,7 +42,7 @@ from tam.arms.data import load  # noqa: E402
 from tam.arms.embed import GuardedEmbedder  # noqa: E402
 from tam.arms.router import router_report  # noqa: E402
 from tam.tier0v2 import (BUDGETS, FRAMING_TOKENS, TokenCounter, evaluate, mcnemar, paired_diff,  # noqa: E402
-                         summarise)
+                         score_items, summarise)
 
 TMP = config.RUNS_DIR / "arms" / "tmp"
 DEFAULT_VARIANTS = "msg0,msg20,win20,win100,sess"
@@ -300,30 +301,76 @@ def run_dataset(ds: str, args, out_dir: Path) -> dict:
     return report
 
 
-def run_parity(ds: str, path: Path, args, out_dir: Path) -> None:
-    """--parity FILE: JSONL lines {"user_id", "query", "response": {"data": [...]}} captured from the live service."""
-    from tam.arms.parity import check_parity
+def run_parity(ds: str, path: Path, args, out_dir: Path) -> dict:
+    """--parity FILE: JSONL lines {"qa_id", "user_id", "query", "response": {"data": [...]}} captured from the live
+    service (scripts/capture_search.py; qa_id optional). The arm is the one A2 variant of --variants: msg0 for the
+    service's msg assembly, fit<w> for its fit assembly. FILE.meta.json, when present, holds the service's Search
+    configuration (startup["search"]), which the arm must match. With qa_ids, Tier 0 v2 is also computed from the
+    service's own replies (served recall) next to the arm's list for the same questions."""
+    from tam.arms.parity import check_parity, reply_items
     lines = [json.loads(x) for x in open(path) if x.strip()]
+    meta_path = Path(str(path) + ".meta.json")
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    service_cfg = meta.get("search")
+    variants = [v.strip() for v in (args.variants or "msg0").split(",") if v.strip()]
+    if len(variants) != 1:
+        raise SystemExit("--parity checks one A2 variant (msg0 or fit<w>), got %s" % variants)
+    budget = args.parity_budget or int((service_cfg or {}).get("answer_budget", BUDGETS[-1]))
     data = load(ds, args.limit_users)
     emb = GuardedEmbedder(make_embedder(args.embedder), args.max_uncached)
     vecs = emb.embed([m.content for m in data.msgs])
     uq = list(dict.fromkeys(x["query"] for x in lines))
     qvecs = dict(zip(uq, emb.embed_queries(uq)))
-    ix = BackboneIndex(data, vecs, lambda t: qvecs[t] if t in qvecs else emb.embed_queries([t])[0], tmp_dir=TMP)
+    ix = BackboneIndex(data, vecs, lambda t: qvecs[t] if t in qvecs else emb.embed_queries([t])[0], tmp_dir=TMP,
+                       recall_n=args.recall_n, bm25_n=args.bm25_n)
+    tok = TokenCounter()
+    arm = A2Arm(ix, **parse_variant(variants[0]), tok=tok, framing=args.framing)
+    budgets = tuple(int(b) for b in args.budgets.split(","))
     try:
-        rep = check_parity([(x["user_id"], x["query"]) for x in lines], [x["response"] for x in lines],
-                           A2Arm(ix, "msg", 0), top_k=args.top_k, key=args.parity_key)
+        rep = check_parity([(x["user_id"], x["query"]) for x in lines], [x["response"] for x in lines], arm,
+                           top_k=args.top_k, key=args.parity_key, budget=budget, service_config=service_cfg)
+        served = None
+        qs = {q["qa_id"]: q for q in data.questions}
+        scored = [x for x in lines if x.get("qa_id") in qs and qs[x["qa_id"]]["evidence"]]
+        if scored:
+            rows_s, rows_a = [], []
+            for x in scored:
+                q = qs[x["qa_id"]]
+                rows_s.append(score_items(q, reply_items(ix, x["response"].get("data", [])), budgets=budgets,
+                                          framing=args.framing, tok=tok))
+                own = (arm.search(q["user_id"], q["query"], None, args.top_k, budget=budget) if arm.gran == "fit"
+                       else arm.search(q["user_id"], q["query"], None, args.top_k))
+                rows_a.append(score_items(q, own, budgets=budgets, framing=args.framing, tok=tok))
+            ss, sa = summarise(rows_s, budgets)["all"], summarise(rows_a, budgets)["all"]
+            keys = ["budget%d" % b for b in budgets] + ["budget%d_all" % b for b in budgets] + ["recall@10",
+                                                                                              "recall@100"]
+            served = {"n": len(rows_s), "service_budget": budget, "served": {k: ss[k] for k in keys},
+                      "arm": {k: sa[k] for k in keys},
+                      "questions_differing": sum(1 for a, b in zip(rows_s, rows_a)
+                                                 if any(a[k] != b[k] for k in ("budget%d" % b_ for b_ in budgets)))}
+            rep["tier0_served"] = served
     finally:
         ix.close()
-    (out_dir / ("parity_%s.json" % ds)).write_text(json.dumps(rep, indent=1))
+    rep["config"] = {"dataset": ds, "arm": arm.label, "budget": budget, "service": service_cfg,
+                     "responses": str(path), "recall_n": ix.recall_n, "bm25_n": ix.bm25_n}
+    tag = re.sub(r"[^A-Za-z0-9_.+-]", "_", "%s_%s@%d" % (ds, arm.label, budget))
+    (out_dir / ("parity_%s.json" % tag)).write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep["summary"], indent=1))
+    if served:
+        print("Tier 0 v2 from the service's replies (n = %d questions with evidence; list made for a %s-token reader)"
+              % (served["n"], format(budget, ",")))
+        for k in served["served"]:
+            print("  %-16s served %5.1f   arm %5.1f" % (k, served["served"][k], served["arm"][k]))
+    return rep
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("datasets", nargs="+")
     ap.add_argument("--arms", default="A0,A1,A2,A3")
-    ap.add_argument("--variants", default=DEFAULT_VARIANTS, help="A2 variants: msg<N>, win<N>[r<R>], sess")
+    ap.add_argument("--variants", default=None,
+                    help="A2 variants: msg<N>, win<N>[r<R>], sess, fit, each with w<weight> (default %s; with "
+                         "--parity msg0)" % DEFAULT_VARIANTS)
     ap.add_argument("--a3-base", default="fitw0.5", help="the A2 variant(s) A3 builds on (comma-separated)")
     ap.add_argument("--a3-history", default="all", choices=["all", "temporal", "off"])
     ap.add_argument("--a1-missing", default="parent", choices=["parent", "embed", "fail"],
@@ -343,7 +390,10 @@ def main() -> None:
     ap.add_argument("--keep-tmp", action="store_true")
     ap.add_argument("--dump-items", action="store_true",
                     help="also write every question's items as JSONL for Tier 1 (<out>/items/<arm>_<dataset>.jsonl)")
-    ap.add_argument("--parity", type=Path, help="check A2 msg0 against captured live-service replies (JSONL)")
+    ap.add_argument("--parity", type=Path,
+                    help="check A2 (--variants msg0 or fit<w>) against captured live-service replies (JSONL)")
+    ap.add_argument("--parity-budget", type=int, default=None,
+                    help="the service's answer budget for fit (default: FILE.meta.json, else 117760)")
     ap.add_argument("--parity-key", default="id", choices=["id", "content"])
     args = ap.parse_args()
     out_dir = args.out or config.RUNS_DIR / "arms" / time.strftime("%Y%m%d_%H%M%S")
@@ -352,7 +402,9 @@ def main() -> None:
     if args.parity:
         for ds in args.datasets:
             run_parity(ds, args.parity, args, out_dir)
+        log("wrote", out_dir)
         return
+    args.variants = args.variants or DEFAULT_VARIANTS
     (out_dir / "args.json").write_text(json.dumps({k: str(v) for k, v in vars(args).items()}, indent=1))
     for ds in args.datasets:
         run_dataset(ds, args, out_dir)
