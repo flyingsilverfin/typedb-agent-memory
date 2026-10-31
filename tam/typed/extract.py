@@ -51,16 +51,17 @@ SCHEMA = {
                     "targets": {"type": "array", "items": {"type": "string"}},
                     "ev": {"type": "array", "items": {"type": "integer"}},
                     "subjects": {"type": "array", "items": {"type": "string"}},
+                    "updates": _NULLABLE,
                 },
                 "required": ["kind", "text", "key", "value", "card", "neg", "tense", "time", "correction",
-                             "targets", "ev", "subjects"],
+                             "targets", "ev", "subjects", "updates"],
             },
         }
     },
     "required": ["statements"],
 }
 
-PROMPT_VERSION = "v2"   # B0: specific keys, described known keys, user-only facts; v1 is in commit bf8a44c
+PROMPT_VERSION = "v3"   # B0.2: + the `updates` flag; v2 (B0) is in commit cb5679e, v1 (Phase A) in bf8a44c
 
 SYSTEM = """You read one chunk of a chat between a user and an assistant and extract what a personal memory should keep about the user. Answer with JSON only.
 
@@ -78,7 +79,8 @@ Fields:
 - correction: true only when the user says an earlier statement was wrong, a mistake rather than a change ("sorry, I meant 40, not 30", "I never actually moved").
 - targets: for a retraction, the keys to forget (from KNOWN KEYS; "thing|*" forgets everything about a thing); for a correction of a many-valued slot, the wrong "key=value"; otherwise [].
 - ev: the [index] numbers of the USER messages that state it.
-- subjects: names of the people, places, organisations or things it is about; [] if none."""
+- subjects: names of the people, places, organisations or things it is about; [] if none.
+- updates: the KNOWN KEY whose value this statement changes, only when the user says it changed or replaces it (now, moved, updated, new, instead, no longer, increased to, switched to, started); otherwise null. null for a first mention, a restatement, more detail on the same value, a correction of a mistake, or a different thing."""
 
 _EX1_IN = """USER NAME: unknown
 CHUNK:
@@ -99,21 +101,24 @@ _T0 = None   # no time phrase
 
 
 def _st(kind, text, key, value, card="one", neg=False, tense="current", time_=None, correction=False,
-        targets=(), ev=(0,), subjects=()):
+        targets=(), ev=(0,), subjects=(), updates=None):
     return {"kind": kind, "text": text, "key": key, "value": value, "card": card, "neg": neg, "tense": tense,
             "time": time_, "correction": correction, "targets": list(targets), "ev": list(ev),
-            "subjects": list(subjects)}
+            "subjects": list(subjects), "updates": updates}
 
 
 _LASTWEEK = {"expr": "last week", "start": "2026-06-01", "end": None, "prec": "week"}
 _EX1_OUT = {"statements": [
-    _st("fact", "The user lives in Munich.", "user|home_city", "Munich", time_=_LASTWEEK, subjects=["Munich"]),
+    _st("fact", "The user lives in Munich.", "user|home_city", "Munich", time_=_LASTWEEK, subjects=["Munich"],
+        updates="user|home_city"),
     _st("event", "The user moved to Munich for their partner Sam's new job at Siemens.", "user|relocation",
         "Munich", card="many", time_=_LASTWEEK, subjects=["Munich", "Sam", "Siemens"]),
-    _st("fact", "The user's partner Sam works at Siemens.", "sam|employer", "Siemens", subjects=["Sam", "Siemens"]),
+    _st("fact", "The user's partner Sam works at Siemens.", "sam|employer", "Siemens", subjects=["Sam", "Siemens"],
+        updates="sam|employer"),
     _st("fact", "The user lived in Hamburg for five years before Berlin.", "user|home_city", "Hamburg",
         tense="past", subjects=["Hamburg"]),
-    _st("fact", "The user no longer plays tennis.", "user|hobby", "tennis", card="many", neg=True, ev=[2]),
+    _st("fact", "The user no longer plays tennis.", "user|hobby", "tennis", card="many", neg=True, ev=[2],
+        updates="user|hobby"),
     _st("fact", "The user goes bouldering twice a week.", "user|hobby", "bouldering", card="many", ev=[2]),
 ]}
 
@@ -134,13 +139,13 @@ Extract only what the CHUNK messages say."""
 
 _EX2_OUT = {"statements": [
     _st("fact", "Dana Lee's portfolio gallery shows 8 project cards.", "portfolio_site|card_count", "8",
-        subjects=["portfolio site"]),
+        subjects=["portfolio site"], updates="portfolio_site|card_count"),
     _st("fact", "Dana Lee has never written any unit tests for the portfolio site.", "portfolio_site|unit_tests",
         "never", tense="ever", subjects=["portfolio site"]),
     _st("preference", "Dana Lee prefers Vitest over Jest for testing the portfolio site.",
         "portfolio_site|test_runner_preference", "Vitest", ev=[2], subjects=["Vitest", "Jest"]),
     _st("fact", "Dana Lee's search API now responds in 180ms.", "search_api|response_time_ms", "180", ev=[2],
-        subjects=["search API"]),
+        subjects=["search API"], updates="search_api|response_time_ms"),
     _st("fact", "Dana Lee's demo day is on 2024-04-02.", "user|demo_day", "2024-04-02", ev=[2]),
     _st("fact", "The portfolio site has used Tailwind since January 2024.", "portfolio_site|css_framework",
         "Tailwind", card="many", time_={"expr": "since January", "start": "2024-01", "end": None, "prec": "month"},
@@ -278,7 +283,8 @@ def validate(doc, n_msgs: int) -> tuple[list[Statement], list[str]]:
         out.append(Statement(kind=kind, text=text, key=key, value=value, card=card, neg=bool(r.get("neg")),
                              tense=tense, time_expr=expr, start=start, end=end, precision=prec,
                              correction=bool(r.get("correction")), targets=targets, evidence=ev,
-                             subjects=[str(x) for x in (r.get("subjects") or []) if str(x).strip()][:6]))
+                             subjects=[str(x) for x in (r.get("subjects") or []) if str(x).strip()][:6],
+                             updates=_s(r.get("updates"))))
     return out, issues
 
 
@@ -336,14 +342,31 @@ def supported(s: Statement, texts: list[str]) -> bool:
     return not words or sum(1 for w in words if has(w)) / len(words) >= 0.5
 
 
-def drop_echoes(stmts: list[Statement], msgs: list[ChunkMessage], known: set, user_names=()) -> list[str]:
+def text_supported(s: Statement, texts: list[str]) -> bool:
+    """Half of the statement's own content words occur in the evidence."""
+    text = " ".join(texts).lower()
+    words = [w for w in set(re.findall(r"[a-z]{4,}", s.text.lower())) if w not in _STOP]
+    return bool(words) and sum(1 for w in words if w in text) / len(words) >= 0.5
+
+
+def drop_echoes(stmts: list[Statement], msgs: list[ChunkMessage], known: set, user_names=(),
+                keep_changes: bool = False) -> list[str]:
     """Remove statements that only repeat a KNOWN KEYS line: same key and value as a current memory, and the
-    value is not in the messages given as evidence. In place; returns the issues."""
+    value is not in the messages given as evidence. With keep_changes (B0.2), a statement whose own text is in
+    the evidence and reports a change (a change word, or the `updates` flag) is kept and marked change_text: the
+    model wrote the known value, but the user said something changed ("Rachel moved back to the suburbs" with
+    the value "Chicago"). In place; returns the issues."""
+    from tam.typed.resolve import CHANGE_CUE
     notes, keep = [], []
     for k, s in enumerate(stmts):
         if s.kind != "retraction" and not s.correction:
             _, key, val = statement_key(s, user_names)
-            if (key, val) in known and not supported(s, [msgs[i].content for i in s.evidence]):
+            texts = [msgs[i].content for i in s.evidence]
+            if (key, val) in known and not supported(s, texts) and keep_changes and text_supported(s, texts) \
+                    and (s.updates or CHANGE_CUE.search(s.text)):
+                s.change_text = True
+                notes.append(f"{k}: known value but the text reports a change, kept ({s.text[:60]!r})")
+            elif (key, val) in known and not supported(s, texts):
                 notes.append(f"{k}: echo of known key dropped ({key} = {s.value!r}, ev {s.evidence})")
                 continue
         keep.append(s)
@@ -405,7 +428,7 @@ def attribute(stmts: list[Statement], msgs: list[ChunkMessage]) -> list[str]:
 
 
 def postprocess(doc, msgs: list[ChunkMessage], known: set = frozenset(), user_names=(),
-                user_only: bool = False) -> tuple[list, list]:
+                user_only: bool = False, keep_changes: bool = False) -> tuple[list, list]:
     """Model JSON (or the raw reply text) -> usable statements: validate, fill missing evidence, (B0) keep only
     the user's own statements, drop echoes of the key list."""
     pre: list[str] = []
@@ -416,18 +439,19 @@ def postprocess(doc, msgs: list[ChunkMessage], known: set = frozenset(), user_na
     issues += fallback_evidence(stmts, msgs)
     if user_only:
         issues += attribute(stmts, msgs)
-    issues += drop_echoes(stmts, msgs, known, user_names)
+    issues += drop_echoes(stmts, msgs, known, user_names, keep_changes)
     return stmts, issues
 
 
 class Extractor:
-    def __init__(self, chat=None, max_tokens: int = 3000, user_only: bool = True):
+    def __init__(self, chat=None, max_tokens: int = 3000, user_only: bool = True, keep_changes: bool = True):
         if chat is None:
             from tam.models import ChatModel
             chat = ChatModel()
         self.chat = chat
         self.max_tokens = max_tokens
         self.user_only = user_only
+        self.keep_changes = keep_changes
 
     def extract(self, msgs: list[ChunkMessage], key_lines: list[str], user_name: Optional[str],
                 known: set = frozenset()) -> Extraction:
@@ -435,5 +459,6 @@ class Extractor:
         t0 = time.time()
         res = self.chat.chat(build_messages(prompt), temperature=0.0, max_tokens=self.max_tokens,
                              json_schema=SCHEMA, schema_name="statements")
-        stmts, issues = postprocess(res.text, msgs, known, [user_name] if user_name else [], self.user_only)
+        stmts, issues = postprocess(res.text, msgs, known, [user_name] if user_name else [], self.user_only,
+                                    self.keep_changes)
         return Extraction(stmts, issues, res.text, res.prompt_tokens, res.completion_tokens, time.time() - t0)

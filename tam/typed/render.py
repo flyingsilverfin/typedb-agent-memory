@@ -83,10 +83,18 @@ def _sentence(m: dict) -> str:
     return m["text"].strip().rstrip(".")
 
 
-def render_memory(view: StoreView, m: dict, max_history: int = 3) -> str:
+def render_memory(view: StoreView, m: dict, max_history: int = 3, conflict_style: str = "said-both") -> str:
+    """conflict_style: "said-both" (B0.2) words a conflict as a contradiction in the user's own statements;
+    "versus" is the Phase A / B0 wording."""
     start = m.get("start") or {}
     partners = view.partners(m["mid"])
-    if partners:
+    if partners and conflict_style == "said-both":
+        sides = sorted([m] + partners[:2], key=lambda x: ((x.get("stated") or [""])[0], x.get("upos", 0)))
+        head = "[Memory, CONTRADICTION: the user said both of these, and they cannot both be true]"
+        parts = [head, f"The user said: \"{_sentence(sides[0])}\" ({_stated(sides[0])})."]
+        for p in sides[1:]:
+            parts.append(f"The user also said: \"{_sentence(p)}\" ({_stated(p)}).")
+    elif partners:
         head = "[Memory, CONFLICT: these statements disagree and neither is known to be newer]"
         parts = [f"{head} {_sentence(m)} ({_stated(m)})."]
         for p in partners[:2]:
@@ -126,7 +134,7 @@ def is_ordering(query: str) -> bool:
 
 
 def current_state_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[str, np.ndarray],
-                        n: int = 10, order: str = "score") -> list[Line]:
+                        n: int = 10, order: str = "score", conflict_style: str = "said-both") -> list[Line]:
     """Top-n current memories by cosine to the question, one line each. A conflict is one line: its partner,
     already shown inside it, is not repeated. order="date" puts the chosen lines in the order the user first
     stated them (for event-ordering questions); "omit" returns none."""
@@ -149,7 +157,7 @@ def current_state_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[s
         shown.add(m["mid"])
         texts.add(t)
         shown.update(p["mid"] for p in view.partners(m["mid"]))
-        out.append(Line(m["mid"], float(scores[i]), render_memory(view, m)))
+        out.append(Line(m["mid"], float(scores[i]), render_memory(view, m, conflict_style=conflict_style)))
         if len(out) >= n:
             break
     if order == "date":

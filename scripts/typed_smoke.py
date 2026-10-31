@@ -70,7 +70,7 @@ def build(a) -> None:
             cur = view.current()
             vecs = dict(zip([m["mid"] for m in cur], emb.embed([m["text"] for m in cur])))
             order = a.ordering if is_ordering(q["query"]) else "score"
-            lines = current_state_lines(view, qv, vecs, n=a.n_lines, order=order)
+            lines = current_state_lines(view, qv, vecs, n=a.n_lines, order=order, conflict_style=a.conflict_style)
             typed[q["qa_id"]] = prepend(lines, base[q["qa_id"]], budget=a.budget, suppressed=view.suppressed())
             lines_log.append({"qa_id": q["qa_id"], "governance": q["governance"], "query": q["query"], "order": order,
                               "gold": q["answer"], "lines": [l.content for l in lines],
@@ -135,6 +135,8 @@ def main(argv):
     ap.add_argument("--out", default=str(ROOT / "runs/typed/smoke"))
     ap.add_argument("--n-lines", type=int, default=10)
     ap.add_argument("--budget", type=int, default=8192)
+    ap.add_argument("--conflict-style", choices=["said-both", "versus"], default="said-both",
+                    help="how a conflict line is worded (B0.2: said-both; Phase A and B0: versus)")
     ap.add_argument("--ordering", choices=["score", "date", "omit"], default="score",
                     help="lines for event-ordering questions: cosine order (Phase A), date order or none (B0: date)")
     a = ap.parse_args(argv)

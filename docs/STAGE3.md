@@ -26,7 +26,7 @@ proposed below.
 | `scripts/typed_calibrate.py` | B0: cosine of every judged link, and the "same thing?" threshold curve |
 | `scripts/typed_review_blind.py` | B0: a blind review set (new sample + Phase A controls, shuffled, renamed) and its key |
 | `scripts/typed_pairs.py` | B0: were the statement pairs behind the BEAM contradiction questions linked? |
-| `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (config v2), `b0/review_blind.md`, `b0/labels_blind.json`, `b0/blind/key.json`, `smoke/`, `b0/smoke_dedup/` |
+| `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (v2), `b02/v3a/` and `b02/v3b/` (B0.2, one shared model pass), each round's `review_blind.md`, `labels_blind.json`, `blind/key.json`; smokes in `smoke/`, `b0/smoke_dedup/`, `b02/smoke_v3a/`, `b02/smoke_v3b/` |
 
 ## Phase A in one paragraph
 
@@ -38,9 +38,128 @@ conflicts are wrong**; the statement pairs behind the four BEAM contradiction qu
 governance questions of these users, prepending current-state lines moved knowledge-update answers from 1 of 5
 to 4 of 5 correct (two through real supersession chains, one by ranking), left contradictions unchanged (0.06 of
 1 on average both ways) and hurt event ordering (BEAM temporal 7.2 to 1.5 points), with evidence-in-context
-unchanged (0.85 both). n = 17 is a plumbing check, not a result. The lever for Phase B is key quality, not scale:
+unchanged (0.85 both). n = 17 is a plumbing check, not a result. (B0 and B0.2 below.) The lever for Phase B is key quality, not scale:
 fix the keys (prompt and a code-side "same thing?" check) and gate on supersession precision before spending
 70+ Mac-hours.
+
+## B0.2: ordered never-claims, "the user said both", and the extractor's change flag (gate failed)
+
+B0.2 implemented the three B0 proposals and the echo-guard fix, in two switchable configurations that read **one
+shared model pass** (prompt v3, 133 calls, run live as v3b and replayed as v3a):
+
+* **v3a** = v2 + never-claims ordered + "the user said both" conflict lines + the echo-guard fix. Supersession is
+  pure code, as in v2; the extractor's `updates` field is ignored.
+* **v3b** = v3a + a forward supersession (a later different value, a negation, a positive statement after a
+  never-claim, a changed text) only when the extractor's `updates` flag names the statement's own slot **and** the
+  keys, the same-thing check and the dates agree. Without the flag the two values coexist, unlinked. The model
+  still never compares memories or decides a link; history placement (past statements, late-arriving older values)
+  stays pure code.
+
+**Gate (same as B0): failed for both.** Wrong memories 14% on a fresh blind sample (the two configurations share
+every memory). Supersession precision: v3a 5/18 (28%), v3b 3/3 (100%, but n = 3, and v3b keeps 3 of v3a's 5 right
+updates). Conflicts 2/4 in both. One of the four BEAM contradiction pairs is linked and judged right.
+
+### What changed
+
+| Change | Code |
+| --- | --- |
+| `updates` field (prompt v3): the known key whose value the user says changed (now, moved, updated, instead, no longer, switched to, started), else null; examples flag a move, a new employer, a dropped hobby, a count and a latency change | `extract.SCHEMA`, `SYSTEM`, examples; `Memory.flagged` = flag names the statement's slot |
+| Ordered never-claims: a never-claim conflicts only with a positive memory said before it; a positive statement said after a never-claim supersedes it (v3b: only with the flag; otherwise they coexist) | `TypedStore(ordered_never=True)`, `_never_conflicts`, `_said_order` |
+| Change flag gate | `TypedStore(require_update_flag=True)`, `_may_supersede` |
+| Conflict line: `[Memory, CONTRADICTION: the user said both of these, and they cannot both be true] The user said: "..." (stated ...). The user also said: "..." (stated ...).`, sides in the order said | `render_memory(conflict_style="said-both")` |
+| Echo guard: a statement whose key and value repeat a current memory, but whose own text is in the cited message and reports a change (a change word or the flag), is kept, marked `change_text`, and supersedes the old memory instead of restating it ("Rachel moved back to the suburbs" written with the known value "Chicago") | `drop_echoes(keep_changes=True)`, `_resolve` |
+
+The model set `updates` on 10 of about 970 statements (9 BEAM, 1 LongMemEval).
+
+### Results: what is in-sample and what is fresh
+
+**In-sample** (the labels or questions that motivated the design, so these numbers flatter it): the 0.80
+threshold (Phase A's 43 links); the ordered-never rule and the change-word proxy (B0's labels: "5 of 10
+conflicts right", "64% precision"); the echo-guard fix and the date-ordered lines (motivated by the Rachel and the
+event-ordering questions of the same 17-question smoke). **Fresh** (blind, on this round's new extraction, labels
+`runs/typed/b02/labels_blind.json`, key `b02/blind/key.json`): everything in the next two tables. The 17-question
+smoke is the same set every round, so its gains are in-sample for B0.2.
+
+**Memories** (fresh blind sample of 50 from the shared pass, so the same for v3a and v3b; 15 B0 memories mixed in
+as controls):
+
+| | Correct | Partly | Wrong | Trivial |
+| --- | ---: | ---: | ---: | ---: |
+| Phase A (v1), 50 | 38% | 44% | 18% | 8 |
+| B0 (v2), 50 | 40% | 56% | 4% | 6 |
+| **B0.2 (prompt v3, v3a = v3b), fresh 50** | **38%** | **48%** | **14%** | 6 |
+| B0 controls re-judged this round, 15 | 47% | 40% | 13% | 0 |
+
+The controls show this round's annotators were stricter: the same 15 B0 memories were 53% correct and 0% wrong
+when B0 judged them, and are 47% / 13% now (12 of 15 labels agree). Part of the rise from 4% to 14% is that;
+the rest is LongMemEval, where 5 of 16 sampled memories are wrong (a writing request and an instruction stored as
+facts, a dish and a city taken from the assistant's lists, "October 30th" said in May resolved to the coming
+October). Top tags: wrong value 7, other 7 (key names the wrong attribute), key too generic 6, compound value 5,
+wrong kind 5, request as fact 5.
+
+**Links** (all links of both configurations, identical ones judged once; 15 B0 links mixed in as controls, 14
+of 15 verdicts agree with B0's):
+
+| Links, right / n | Phase A (v1) | B0 (v2) | **v3a** | **v3b** |
+| --- | ---: | ---: | ---: | ---: |
+| supersessions | 9/41 (22%) | 5/19 (26%) | **5/18 (28%)** | **3/3** |
+| conflicts | 0/2 | 5/15 (33%) | **2/4** | **2/4** |
+| extensions | n/a | 4/5 | 1/1 | 1/1 |
+
+v3a's wrong supersessions: different things 4, same fact 4 (Python 3.11 ↔ 3.11.2 four times, 180KB restated),
+bad extraction 3 (an HTTP status stored as a latency), not a change 2. v3a's right ones: Rachel Chicago → suburbs,
+first-sprint deadline April 1 → 5, dashboard API 300 → 250 ms, Werkzeug → bcrypt hashing, and "never implemented
+Bootstrap" → "using Bootstrap 5.3.0" (the new after-never rule). v3b keeps the first three; the other two had no
+flag and coexist. v3b's 3/3 has a 95% lower bound of 29% (n = 3): it says the flag is precise, not that it passes.
+Wrong conflicts in both: a never-claim against a merely related statement (Formspree integration vs "never tested
+with any API integration") and two statements from one message that are both true (relative and absolute favicon
+path tried).
+
+**The four BEAM contradiction pairs** (`scripts/typed_pairs.py`; v3a and v3b are identical here):
+
+| Question | Phase A | B0 | B0.2 (v3a, v3b) |
+| --- | --- | --- | --- |
+| conv-1 cr:0 Flask routes | no | no | no (the never-claim was not extracted) |
+| conv-1 cr:1 Flask-Login | no | linked, judged wrong | no (no Flask-Login never-claim conflict this pass) |
+| conv-3 cr:0 Bootstrap | no | linked, right | **linked, judged right** |
+| conv-3 cr:1 contact-form API | no | related conflict, wrong | related conflict (Formspree vs "never tested with API"), judged wrong |
+
+### Answer smoke (17 questions, 8,192 tokens; in-sample)
+
+| | No lines | Phase A | B0 | **v3a** | **v3b** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| knowledge update (5) | 1/5 | 4/5 | 3/5 | **4/5** | **4/5** |
+| contradiction (4), mean s_i | 0.06 | 0.06 | 0.00 | 0.06 | 0.06 |
+| temporal (8), mean s_i | 0.07 | 0.02 | 0.01 | 0.04 | 0.04 |
+| mean s_i × 100 (17) | 10.7 | 25.7 | 17.9 | **26.7** | **26.7** |
+
+v3a and v3b give the same answers (12 of 17 questions get identical lines; the 5 that differ in conv-3 did not
+change an answer). Rachel is answered "moved back to the suburbs" again (the echo-guard fix); commits 165, gallery
+10, dashboard 250 ms. The first-sprint deadline is still answered "2024-04-01": the update exists, but a stale
+April 1 memory under another key ranks above it. The "said both" lines did not make the reader point out a
+contradiction (0, 0, 0.25, 0; no lines: the same). Event ordering is back to the no-lines level on two questions
+and still lower on one (conv-1 eo:1 0.38 → 0.03).
+
+### Cost
+
+One call per Add, 133 calls: 5,833 prompt + 726 completion tokens on average, 2 replies at the 3,000-token cap.
+48 minutes on the Mac with two Adds in flight (21.7 s per Add). The same pass serves both configurations; the
+v3a replay is free. Embeddings as in B0.
+
+### Reading
+
+* The change flag does what it was meant to: every flagged supersession was right. It is sparse (10 flags), so it
+  trades recall for precision: v3b links 3 updates where v3a links 5 right and 13 wrong.
+* The pure-code rule (v3a) stays near 25% whatever the keys, because the model's slots still merge different
+  things and restatements; ordering never-claims removed the "never, then did" conflicts as estimated.
+* Memory precision did not hold B0's 4%. Part of the rise is annotator strictness (the same 15 B0 memories went
+  from 0% to 13% wrong), the rest is LongMemEval statements taken from requests and assistant lists, which the
+  speaker filter catches only when the cited message is the assistant's.
+* For the questions that matter, the knowledge-update gain (1/5 → 4/5) holds with either configuration; nothing
+  so far helps contradiction answers, and event ordering is still hurt on one question.
+
+B1 should not start on either configuration. Per the brief, B0.2 stops here; the open questions are listed above
+for a decision.
 
 ## B0: specific keys and a "same thing?" check (gate failed)
 
@@ -496,7 +615,11 @@ that. Phase B also moves the store into TypeDB with the schema changes above, so
 
 ## Appendix: the extraction prompt
 
-System message (verbatim, `tam/typed/extract.py`):
+The Phase A prompt (v1, commit bf8a44c) is below. B0's v2 and B0.2's v3 (`PROMPT_VERSION` in
+`tam/typed/extract.py`) add the specific-key rule, the user-only rule, described known keys and the `updates` field,
+as described in their sections.
+
+System message (v1, verbatim):
 
 ```
 You read one chunk of a chat between a user and an assistant and extract what a personal memory should keep about the user. Answer with JSON only.

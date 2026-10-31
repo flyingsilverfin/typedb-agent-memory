@@ -2,6 +2,9 @@
 
     .venv/bin/python scripts/typed_review_blind.py --new runs/typed/b0/sample --old runs/typed/sample \
         --out runs/typed/b0 [--n 50] [--old-memories 20] [--old-links 15] [--seed 0]
+    # B0.2: two new configurations (links of both, identical ones shown once), memories sampled from the first
+    .venv/bin/python scripts/typed_review_blind.py --new runs/typed/b02/v3b,runs/typed/b02/v3a \
+        --old runs/typed/b0/sample --out runs/typed/b02 --old-memories 15 --old-links 15 --seed 2
 
 Memories: a fresh stratified sample of n memories from the --new stores (same stratification as
 scripts/typed_review.py) plus --old-memories drawn from the already labelled --old sample
@@ -85,20 +88,36 @@ def main(argv):
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     rng = random.Random(a.seed)
-    new, old = stores_of(Path(a.new)), stores_of(Path(a.old))
-    mems = [("new", u, mid) for u, mid in sample_memories(new, a.n, rng, a.seed)]
+    new_dirs = [d for d in a.new.split(",") if d]
+    news = {Path(d).name if len(new_dirs) > 1 else "new": stores_of(Path(d)) for d in new_dirs}
+    first = next(iter(news))
+    new, old = news[first], stores_of(Path(a.old))
+    mems = [(first, u, mid) for u, mid in sample_memories(new, a.n, rng, a.seed)]
     old_labels = json.loads((Path(a.old) / "labels_memories.json").read_text())
     mems += [("old", x["user"], x["mid"]) for x in rng.sample(old_labels, a.old_memories)]
     rng.shuffle(mems)
-    links = [("new", u, *l) for u in sorted(new) for l in links_of(new[u])]
+    links, seen, also = [], {}, {}
+    for ver, st in news.items():
+        for u in sorted(st):
+            mem = {m["mid"]: m for m in st[u]["memories"]}
+            for kind, p, q in links_of(st[u]):
+                sig = (u, kind, mem[p]["text"], mem[p]["value"], mem[q]["text"], mem[q]["value"])
+                if sig in seen:                     # the same link in another configuration: judged once
+                    also.setdefault(seen[sig], []).append((ver, p, q))
+                    continue
+                seen[sig] = len(links)
+                links.append((ver, u, kind, p, q))
     old_links = json.loads((Path(a.old) / "labels_links.json").read_text())
     for x in rng.sample(old_links, a.old_links):
-        kind = "conflict" if "<->" in x["link"] else "supersession"
+        kind = x.get("kind") or ("conflict" if "<->" in x["link"] else "supersession")
         p, q = [t.strip() for t in x["link"].replace("<->", "->").split("->")]
         links.append(("old", x["user"], kind, p, q))
-    rng.shuffle(links)
+    order = list(range(len(links)))
+    rng.shuffle(order)
+    also_by_link = {i: also.get(i, []) for i in range(len(links))}
+    links = [(links[i], also_by_link[i]) for i in order]
     msgs = {u: messages_of(u) for u in sorted(set(new) | set(old))}
-    mem_index = {("new", u): {m["mid"]: m for m in s["memories"]} for u, s in new.items()}
+    mem_index = {(ver, u): {m["mid"]: m for m in s["memories"]} for ver, st in news.items() for u, s in st.items()}
     mem_index.update({("old", u): {m["mid"]: m for m in s["memories"]} for u, s in old.items()})
     key, out = {"memories": {}, "links": {}}, ["# Blind review set", ""]
     out.append("## Memories\n")
@@ -109,9 +128,10 @@ def main(argv):
         out += mem_block(mem_index[(ver, u)][mid], msgs[u])
         out.append("")
     out.append("## Links\n")
-    for i, (ver, u, kind, p, q) in enumerate(links, 1):
+    for i, ((ver, u, kind, p, q), others) in enumerate(links, 1):
         item = f"L{i:02d}"
-        key["links"][item] = {"version": ver, "user": u, "kind": kind, "a": p, "b": q}
+        key["links"][item] = {"version": ver, "user": u, "kind": kind, "a": p, "b": q,
+                              "also": [{"version": v, "a": x, "b": y} for v, x, y in others]}
         arrow = {"supersession": "A was replaced by B", "conflict": "A and B contradict (both kept)",
                  "extension": "B adds detail to A (both kept)"}[kind]
         out.append(f"### {item} ({u}) {kind}: {arrow}")

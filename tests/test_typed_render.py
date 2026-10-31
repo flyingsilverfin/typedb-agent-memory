@@ -34,9 +34,13 @@ def test_render_supersession_and_conflict_lines():
     line = render_memory(view, by_value["Munich"])
     assert line == ("[Memory, current since week of 2026-06-01] The user lives in Munich. Stated 2026-06-09. "
                     "Earlier: The user lives in Berlin (stated 2026-03-03; replaced week of 2026-06-01).")
-    line = render_memory(view, by_value["never"])
+    line = render_memory(view, by_value["never"], conflict_style="versus")
     assert line.startswith("[Memory, CONFLICT")
     assert "Versus: The user implemented a Flask homepage route (stated 2026-03-03)." in line
+    line = render_memory(view, by_value["never"])
+    assert line == ("[Memory, CONTRADICTION: the user said both of these, and they cannot both be true] "
+                    'The user said: "The user implemented a Flask homepage route" (stated 2026-03-03). '
+                    'The user also said: "The user has never written Flask routes" (stated 2026-06-09).')
 
 
 def test_lines_rank_by_cosine_and_fold_conflicts():
@@ -131,7 +135,7 @@ def test_ordering_questions_get_lines_in_date_order():
     by_score = current_state_lines(view, q, vecs, n=10)
     by_date = current_state_lines(view, q, vecs, n=10, order="date")
     assert by_score[0].content.startswith("[Memory, current since week of 2026-06-01] The user lives in Munich")
-    assert by_date[0].content.startswith("[Memory, CONFLICT")              # dated by its 2026-03-03 side
+    assert by_date[0].content.startswith("[Memory, CONTRADICTION")         # dated by its 2026-03-03 side
     assert [l.mid for l in by_date] == [l.mid for l in reversed(by_score)]
     assert current_state_lines(view, q, vecs, order="omit") == []
     assert is_ordering("Can you list the order in which I brought up the features?")

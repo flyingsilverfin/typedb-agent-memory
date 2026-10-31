@@ -233,6 +233,14 @@ class Statement:
     targets: list = field(default_factory=list)
     evidence: list = field(default_factory=list)   # indices into the Add's messages
     subjects: list = field(default_factory=list)
+    updates: Optional[str] = None     # B0.2: the known key the user says this statement changes (model's flag)
+    change_text: bool = False         # set by the echo guard: the value repeats a known one, the text reports a change
+
+
+CHANGE_CUE = re.compile(
+    r"\b(?:now|updated?|new|newly|moved|changed?|switch(?:ed)?|instead|no longer|anymore|increased|decreased|"
+    r"reduced|improved|dropped|raised|grew|upgrad\w*|downgrad\w*|revised|postponed|pushed back|delayed|"
+    r"rescheduled|replac\w*|reached|back to|again|from \S+ to)\b", re.IGNORECASE)
 
 
 def statement_key(s: "Statement", user_names: Iterable[str] = ()) -> tuple[str, str, str]:
@@ -279,6 +287,7 @@ class Memory:
     status: str = "activated"
     corrects: list = field(default_factory=list)       # mids this memory corrected
     upos: int = 0                     # stream position of its first evidence message (date order of lines)
+    flagged: bool = False             # the extractor said this statement changes a known value (B0.2)
 
     @property
     def open(self) -> bool:
@@ -326,7 +335,8 @@ class TypedStore:
     """One user's typed memories and the governance relations between them (one memory_space)."""
 
     def __init__(self, user_id: str, user_names: Iterable[str] = (), suppress_on_correction: bool = False,
-                 same_thing: Optional[float] = None, extend_on_superset: bool = False):
+                 same_thing: Optional[float] = None, extend_on_superset: bool = False,
+                 ordered_never: bool = False, require_update_flag: bool = False):
         """same_thing: cosine threshold of the "same thing?" check (B0). With it, apply() needs one vector per
         statement; a one-valued statement joins the variant of its slot whose memories it is most similar to
         (at or above the threshold), else it opens a new variant (`slot#2`, ...), so unrelated facts that the
@@ -339,6 +349,12 @@ class TypedStore:
         self.suppress_on_correction = suppress_on_correction
         self.same_thing = same_thing
         self.extend_on_superset = extend_on_superset
+        # B0.2. ordered_never: a never-claim conflicts only with a positive memory stated before it; a positive
+        # statement after a never-claim supersedes it. require_update_flag: a forward supersession (a later
+        # different value, a negation, a positive after a never-claim) needs the extractor's `updates` flag naming
+        # this slot; without it the two values coexist, unlinked. History placement stays pure code.
+        self.ordered_never = ordered_never
+        self.require_update_flag = require_update_flag
         self.vec: dict = {}                               # mid -> unit vector of the memory's text
         self.pos_vec: dict = {}                           # never-claim mid -> vector of its positive form
         self.extensions: list[Extension] = []
@@ -541,7 +557,8 @@ class TypedStore:
                    nvalue=polarity, card="many" if many else "one", neg=bool(s.neg), tense=tense, start=start,
                    time_expression=s.time_expr, recorded_at=rec, add_index=add_index,
                    evidence=[e.message_id for e in ev], stated=[ev[0].said_at.date().isoformat()],
-                   subjects=list(s.subjects or []), upos=ev[0].upos)
+                   subjects=list(s.subjects or []), upos=ev[0].upos,
+                   flagged=bool(s.updates) and norm_slot(s.updates, self.user_names) == slot)
         end = self._end_span(s, utter)
         if end is not None and s.kind != "event":
             m.valid_to, m.valid_to_kind = end.label, "stated"
@@ -593,6 +610,16 @@ class TypedStore:
 
         # 1. restatement: the same value, current (or, for a statement about the past, in the key's history)
         for m in current:
+            if m.nvalue == new.nvalue and new.tense != "past" and s.change_text and self._may_supersede(new) \
+                    and before(m.start, new.start):
+                # the value repeats the current one but the text reports a change ("Rachel moved back to the
+                # suburbs" written with the known value "Chicago"): the newer statement replaces the older one
+                self.memories[new.mid] = new
+                m.valid_to, m.valid_to_kind = new.start.label, "successor"
+                self._supersede(m, new, rec)
+                self._note("supersede", i, add_index, old=m.mid, new=new.mid, key=new.key, old_value=m.value,
+                           new_value=new.value, valid_to=m.valid_to, via="changed-text")
+                return
             if m.nvalue == new.nvalue and new.tense != "past":
                 self._add_evidence(m, ev)
                 m.corrects += [x for x in new.corrects if x not in m.corrects]
@@ -602,7 +629,8 @@ class TypedStore:
                 # the restatement is a new statement too: a different current value that certainly started
                 # before it is superseded by the restated memory (this is how a conflict gets resolved later)
                 for c in current:
-                    if c is not m and c.nvalue != new.nvalue and before(c.start, new.start):
+                    if c is not m and c.nvalue != new.nvalue and before(c.start, new.start) \
+                            and self._may_supersede(new) and not (self.ordered_never and _is_never(c) != _is_never(m)):
                         c.valid_to, c.valid_to_kind = new.start.label, "successor"
                         self._supersede(c, m, rec)
                         self._note("supersede", i, add_index, old=c.mid, new=m.mid, key=m.key, old_value=c.value,
@@ -665,16 +693,22 @@ class TypedStore:
         for c in current:
             if c.nvalue == new.nvalue:
                 continue
+            if self.ordered_never and _is_never(c) != _is_never(new):
+                continue                       # a never-claim and a positive statement: _never_conflicts orders them
             if self.extend_on_superset and _superset(new.nvalue, c.nvalue) and not _is_never(c):
                 self.extensions.append(Extension(c.mid, new.mid, rec))
                 self._note("extend", i, add_index, base=c.mid, addition=new.mid, key=new.key, base_value=c.value,
                            value=new.value)
                 continue
             if before(c.start, new.start):
+                if not self._may_supersede(new):
+                    self._note("coexist", i, add_index, old=c.mid, new=new.mid, key=new.key, old_value=c.value,
+                               new_value=new.value, reason="no update flag")
+                    continue
                 c.valid_to, c.valid_to_kind = new.start.label, "successor"
                 self._supersede(c, new, rec)
                 self._note("supersede", i, add_index, old=c.mid, new=new.mid, key=new.key,
-                           old_value=c.value, new_value=new.value, valid_to=c.valid_to)
+                           old_value=c.value, new_value=new.value, valid_to=c.valid_to, flagged=new.flagged)
             elif before(new.start, c.start):
                 succ = self._splice_before(new, c, rec)
                 new.valid_to, new.valid_to_kind = succ.start.label, "successor"
@@ -746,9 +780,27 @@ class TypedStore:
         same_slot = [c for c in cands if c[1].slot == new.slot]
         other = sorted((c for c in cands if c[1].slot != new.slot), key=lambda c: -c[0])[:1]
         for sim, m in same_slot + other:
+            never, positive = (new, m) if neg_new else (m, new)
+            if self.ordered_never and _said_order(positive) > _said_order(never):
+                # the user said they never did it, then that they did: a change, not a contradiction
+                if self._may_supersede(positive):
+                    never.valid_to, never.valid_to_kind = positive.start.label, "successor"
+                    self._supersede(never, positive, rec)
+                    self._note("supersede", i, add_index, old=never.mid, new=positive.mid, key=positive.key,
+                               old_value=never.value, new_value=positive.value, valid_to=never.valid_to,
+                               via="after-never", cosine=round(sim, 3))
+                else:
+                    self._note("coexist", i, add_index, old=never.mid, new=positive.mid, key=positive.key,
+                               reason="positive after never-claim, no update flag", cosine=round(sim, 3))
+                continue
             self.conflicts.append(Conflict(m.mid, new.mid, rec))
             self._note("conflict-never", i, add_index, a=m.mid, b=new.mid, a_key=m.key, b_key=new.key,
                        a_value=m.value, b_value=new.value, cosine=round(sim, 3))
+
+    def _may_supersede(self, new: Memory) -> bool:
+        """A forward supersession by `new` is allowed: always in pure-code configs; with require_update_flag only
+        when the extractor flagged the statement as changing this slot."""
+        return not self.require_update_flag or new.flagged
 
     def _splice_before(self, new: Memory, c: Memory, rec: str) -> Memory:
         """Put new into c's chain at its place by start: walk back while a predecessor certainly starts after
@@ -847,6 +899,11 @@ def _is_never(m: Memory) -> bool:
     """A claim that something never happened / never held ("I have never used Flask-Login")."""
     first = (m.nvalue.split() or [""])[0]
     return first in _NEVER_FIRST or (m.tense == "ever" and (m.neg or first in _NEG_FIRST))
+
+
+def _said_order(m: Memory) -> tuple:
+    """When a memory was first said: (date, position in the user's stream)."""
+    return ((m.stated or [""])[0], m.upos)
 
 
 def _superset(a: str, b: str) -> bool:

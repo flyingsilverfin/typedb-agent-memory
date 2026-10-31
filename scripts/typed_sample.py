@@ -68,9 +68,16 @@ class Budget:
 
 # Resolver and prompt configurations. v1 = Phase A (commit bf8a44c); v2 = B0: described keys, user-only facts,
 # the "same thing?" check (threshold calibrated by scripts/typed_calibrate.py on the Phase A links), extensions.
+_BASE = {"ordered_never": False, "require_update_flag": False, "keep_changes": False}
 CONFIGS = {
-    "v1": {"same_thing": None, "describe_keys": False, "user_only": False, "extend": False, "max_keys": 80},
-    "v2": {"same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60},
+    "v1": {**_BASE, "same_thing": None, "describe_keys": False, "user_only": False, "extend": False, "max_keys": 80},
+    "v2": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60},
+    # B0.2: v2 + never-claims ordered + the echo-guard fix; v3b also needs the extractor's `updates` flag for a
+    # forward supersession. Both read the same model replies (prompt v3); v3a ignores the flag.
+    "v3a": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60,
+            "ordered_never": True, "keep_changes": True},
+    "v3b": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60,
+            "ordered_never": True, "keep_changes": True, "require_update_flag": True},
 }
 
 
@@ -91,7 +98,8 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
         adds = adds[:max_adds]
     name = user_name(adds)
     store = TypedStore(user_id, [name] if name else [], same_thing=cfg["same_thing"],
-                       extend_on_superset=cfg["extend"])
+                       extend_on_superset=cfg["extend"], ordered_never=cfg["ordered_never"],
+                       require_update_flag=cfg["require_update_flag"])
     upos = 0
     stats = {"user_id": user_id, "adds": len(adds), "calls": 0, "replayed": 0, "stopped_at": None}
     with open(path, "a", encoding="utf-8") as fout:
@@ -107,7 +115,7 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
             if ai in cached:
                 rec = cached[ai]
                 stmts, issues = postprocess(rec.get("raw") or "{}", msgs, store.known_pairs(), store.user_names,
-                                            cfg["user_only"])
+                                            cfg["user_only"], cfg["keep_changes"])
                 stats["replayed"] += 1
             else:
                 if not budget.take():
@@ -176,13 +184,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--threads", type=int, default=3)
     ap.add_argument("--max-adds", type=int)
     ap.add_argument("--config", choices=sorted(CONFIGS), default="v1",
-                    help="v1 = Phase A, v2 = B0 (prompt v2 is the module's prompt; v1 replays need no calls)")
+                    help="v1 = Phase A, v2 = B0, v3a/v3b = B0.2 (live calls use the module's prompt, v3; replays "
+                         "of older replies need no calls)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     users = [u.strip() for u in a.users.split(",") if u.strip()]
     cfg = CONFIGS[a.config]
-    extractor = Extractor(user_only=cfg["user_only"])
+    extractor = Extractor(user_only=cfg["user_only"], keep_changes=cfg["keep_changes"])
     embedder = None
     if cfg["same_thing"] is not None:
         from tam.models import Embedder

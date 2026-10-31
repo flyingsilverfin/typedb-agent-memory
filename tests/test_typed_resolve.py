@@ -456,3 +456,55 @@ def test_a_past_tense_never_claim_is_a_whole_past_claim():
     c.add("2024-05-01", [st("project|code_reviews", "never", tense="past")])
     (m,) = c.current()
     assert m.tense == "ever"
+
+
+# ------------------------------------------------------------------------------------------------ B0.2
+def test_never_claim_after_a_positive_statement_conflicts_before_it_is_superseded():
+    c = VConv(ordered_never=True)
+    c.addv("2024-03-15", [(st("portfolio|framework", "Bootstrap 5.3.0", text="The user uses Bootstrap."),
+                           _v(1, 0, 0))])
+    log = c.addv("2024-03-16", [(st("portfolio|bootstrap_used", "never", tense="ever",
+                                    text="The user has never used Bootstrap."), _v(1, 0.1, 0))])
+    assert [e["action"] for e in log] == ["insert", "conflict-never"]
+    c2 = VConv(ordered_never=True)
+    c2.addv("2024-03-15", [(st("portfolio|bootstrap_used", "never", tense="ever"), _v(1, 0.1, 0))])
+    log = c2.addv("2024-04-10", [(st("portfolio|framework", "Bootstrap 5.3.0"), _v(1, 0, 0))])
+    assert [e["action"] for e in log] == ["insert", "supersede"] and log[1]["via"] == "after-never"
+    assert [m.value for m in c2.current()] == ["Bootstrap 5.3.0"]
+
+
+def test_update_flag_gates_forward_supersession():
+    c = VConv(require_update_flag=True)
+    c.addv("2024-03-15", [(st("sprint_1|deadline", "2024-04-01"), _v(1, 0, 0))])
+    log = c.addv("2024-03-16", [(st("sprint_1|deadline", "2024-04-03"), _v(1, 0, 0))])
+    assert [e["action"] for e in log] == ["coexist"] and len(c.current()) == 2
+    log = c.addv("2024-03-17", [(st("sprint_1|deadline", "2024-04-05", updates="sprint_1|deadline"), _v(1, 0, 0))])
+    assert [e["action"] for e in log] == ["supersede", "supersede"]
+    assert [m.value for m in c.current()] == ["2024-04-05"]
+    log = c.addv("2024-03-18", [(st("sprint_1|deadline", "2024-04-09", updates="sprint_2|deadline"), _v(1, 0, 0))])
+    assert [e["action"] for e in log] == ["coexist"]          # the flag names another slot: keys disagree
+
+
+def test_a_known_value_with_a_text_that_reports_a_change_supersedes():
+    c = VConv(ordered_never=True)
+    c.addv("2023-05-24", [(st("rachel|home", "Chicago", text="Rachel moved to Chicago."), _v(1, 0, 0))])
+    s = st("rachel|home", "Chicago", text="Rachel moved back to the suburbs.")
+    s.change_text = True
+    log = c.addv("2023-05-27", [(s, _v(1, 0.1, 0))])
+    assert [e["action"] for e in log] == ["supersede"] and log[0]["via"] == "changed-text"
+    assert [m.text for m in c.current()] == ["Rachel moved back to the suburbs."]
+
+
+def test_echo_guard_keeps_a_statement_whose_text_reports_a_change():
+    from tam.typed.extract import ChunkMessage, drop_echoes
+    from tam.typed.resolve import statement_key
+    msgs = [ChunkMessage("User: My friend Rachel actually just moved back to the suburbs again.", "user", "2023-05-27")]
+    s = st("rachel|home", "Chicago", text="Rachel moved back to the suburbs.", evidence=[0])
+    echo = st("user|meeting_timezone", "CET", text="The user's meetings are in CET.", evidence=[0])
+    known = {statement_key(s)[1:], statement_key(echo)[1:]}
+    stmts = [s, echo]
+    drop_echoes(stmts, msgs, known, keep_changes=True)
+    assert stmts == [s] and s.change_text
+    stmts = [st("rachel|home", "Chicago", text="Rachel moved back to the suburbs.", evidence=[0])]
+    drop_echoes(stmts, msgs, known)                           # B0 behaviour: dropped
+    assert stmts == []
