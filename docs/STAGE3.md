@@ -1,0 +1,421 @@
+# Stage 3: does the typed governance layer improve answers?
+
+Stage 3 asks whether typed memories with validity, supersession, conflict and retraction, resolved by code,
+improve answers on the questions they target (knowledge updates, contradictions, dates) without harming the rest.
+**Phase A** (this document) is the smallest offline check before any service change: the design, a prototype of
+the extractor, resolver and renderer, an extraction run over a small sample, a 50-memory precision check, and a
+plumbing smoke at answer level. Nothing in `tam/service`, `schema/` or the arms changed; schema changes are
+proposed below.
+
+```
+.venv/bin/python -m pytest tests/test_typed_resolve.py tests/test_typed_render.py -q        # no model, < 1 s
+.venv/bin/python scripts/typed_sample.py --users beam_100k:conv-3,beam_100k:conv-1,longmemeval_s:q368
+.venv/bin/python scripts/typed_review.py > runs/typed/sample/review.md                     # precision sample
+.venv/bin/python scripts/typed_smoke.py build && .venv/bin/python scripts/typed_smoke.py run \
+    && .venv/bin/python scripts/typed_smoke.py report
+```
+
+| Piece | What it does |
+| --- | --- |
+| `tam/typed/extract.py` | Prompt, JSON schema, validation and the echo guard. One Add + the user's current keys in, statements out |
+| `tam/typed/resolve.py` | The resolver: pure code over an in-memory store (dataclasses) that mirrors `schema/memory.tql` |
+| `tam/typed/render.py` | Current-state lines for a question, and `prepend` onto an arm's item list within the budget |
+| `scripts/typed_sample.py` | Extract and resolve every Add of a few users; replies cached per Add, so reruns re-resolve for free |
+| `scripts/typed_review.py` | The stratified precision sample with each memory's source messages; all supersessions and conflicts |
+| `scripts/typed_smoke.py` | Tier 1 at 8,192 tokens: A2 `fitw0` items with and without current-state lines |
+| `runs/typed/` | `sample/<user>/{extractions.jsonl, store.json, issues.jsonl}`, `sample/review.md`, `smoke/` |
+
+## Phase A in one paragraph
+
+On 3 users (BEAM 100K conv-3 and conv-1, LongMemEval-S q368; 133 Adds, one extractor call each) the extractor's
+memories are mostly true but loosely keyed: of 50 sampled memories 19 are fully correct, 22 true but with a wrong
+field, 9 wrong (**38% strict precision, 82% true claims, 18% wrong**). The resolver applied the rule as written,
+but because keys are generic it linked unrelated facts: **9 of 41 supersessions are right (22%), and both
+conflicts are wrong**; the statement pairs behind the four BEAM contradiction questions were never linked as conflicts. On the 17
+governance questions of these users, prepending current-state lines moved knowledge-update answers from 1 of 5
+to 4 of 5 correct (two through real supersession chains, one by ranking), left contradictions unchanged (0.06 of
+1 on average both ways) and hurt event ordering (BEAM temporal 7.2 to 1.5 points), with evidence-in-context
+unchanged (0.85 both). n = 17 is a plumbing check, not a result. The lever for Phase B is key quality, not scale:
+fix the keys (prompt and a code-side "same thing?" check) and gate on supersession precision before spending
+70+ Mac-hours.
+
+## Phase A results
+
+### The sample run
+
+Users: BEAM 100K **conv-3** (34 Adds; 2 knowledge-update, 2 contradiction, 4 temporal questions) and **conv-1**
+(37 Adds; same mix), LongMemEval-S **q368** (62 Adds; one knowledge-update question, "Where did Rachel move to
+after her recent relocation?"). The fewest-Add users with those question types; three BEAM plus three LongMemEval
+users would have been about 300 calls, so the sample was cut to 2 + 1 (133 calls, within the 150 budget). Every
+Add was extracted, in platform order, two users at a time, on the shared Mac (the Stage 2 Tier 1 batch was
+running on the same model).
+
+| User | Adds | Statements kept per Add | Memories | Current | Restatements | Supersession links | Conflicts | Past statements | Echoes dropped | Cardinality fixed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| beam_100k:conv-1 | 37 | 7.1 | 195 | 175 | 67 | 17 | 1 | 2 (+1 "used to" closed a value) | 46 | 20 |
+| beam_100k:conv-3 | 34 | 7.2 | 191 | 167 | 53 | 22 | 1 | 2 | 15 | 24 |
+| longmemeval_s:q368 | 62 | 4.9 | 279 | 270 | 25 | 2 (1 late-arriving) | 0 | 7 | 8 | 11 |
+
+The model emitted no retraction or correction in the sample; those paths are covered by the unit
+tests only. The stores are `runs/typed/sample/<user>/store.json`. They are a replay of the cached model replies
+through the final code: the resolver was fixed after a review (forget-after-correction, chain splicing,
+corrections shown on reopened values, `key=value` targets, conflicts resolved by a later restatement, stated ends
+of current facts) and gained the slot-cardinality rule after the run, so the key lists the model saw during the run
+came from the earlier code; they differ only in those edge cases.
+
+### Cost per Add
+
+| | BEAM 100K | LongMemEval-S | All |
+| --- | ---: | ---: | ---: |
+| model calls per Add | 1 | 1 | 1 |
+| prompt tokens (Qwen), mean | 4,571 | 4,440 | 4,510 |
+| completion tokens, mean | 772 | 504 | 647 |
+| wall seconds per call, median (2 in flight, shared Mac) | | | 53.5 |
+| effective seconds per Add over the run | | | 33.3 (26.5 without one 15-minute stall in Ollama) |
+| estimated single-stream compute (370 tok/s prefill, 20 tok/s generation, TIER1.md) | 50.9 | 37.2 | 44.5 |
+
+The prompt is about 2,700 tokens of instructions and examples plus the chunk (assistant turns cut at 500 characters,
+user turns at 2,000) and up to 80 key lines. Output dominates. One reply ran away to the 3,000-token cap (30
+statements); the cut reply is salvaged by keeping its complete statements. The run took 74 minutes for 133 Adds.
+
+### Precision of 50 memories
+
+Sampled with `scripts/typed_review.py` (seed 0): 17 per BEAM user and 16 for the LongMemEval user, stratified by
+kind (facts 36, preferences 11, events 3). Each memory was checked against its cited messages (text, key, value,
+start and precision, kind, tense, cardinality) by three annotator agents with one rubric, and the lead labelled
+the one top-up draw. **correct**: every field right. **partly**: the claim is true and supported, but a field
+would mislead resolution or a reader. **wrong**: not supported by the user's words (assistant's suggestion,
+wrong value, evidence that does not say it) or false as dated. Labels: `runs/typed/sample/labels_memories.json`.
+
+| | Correct | Partly | Wrong | Strict precision | True claims |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| beam_100k:conv-1 (17) | 8 | 7 | 2 | 47% | 88% |
+| beam_100k:conv-3 (17) | 7 | 7 | 3 | 41% | 82% |
+| longmemeval_s:q368 (16) | 4 | 8 | 4 | 25% | 75% |
+| facts (36) | 16 | 14 | 6 | 44% | 83% |
+| preferences (11) | 2 | 6 | 3 | 18% | 73% |
+| events (3) | 1 | 2 | 0 | 33% | 100% |
+| **all (50)** | **19** | **22** | **9** | **38%** | **82%** |
+
+8 of the 50 are trivial (a help request or meta-chat kept as a memory). Error tags (a memory can have several):
+
+| Error | n | Example |
+| --- | ---: | --- |
+| key too generic | 8 | `user\|response_time` holds a homepage time, a DB query time and the dashboard API time; `user\|debugging_method` holds getComputedStyle, an image script and a CORS fix |
+| request or question stored as a fact | 6 | "wants to limit the dropdown height ..." from a one-off CSS question |
+| wrong value | 5 | RBAC role stored as "admin" where the user said "specifically for the 'user' role"; value "thoroughly" for "I watered my snake plant thoroughly today" |
+| assistant's words attributed to the user | 5 | cafe names from the assistant's list; "outdated" from the assistant's verdict, stored as a negation |
+| unsupported or mis-cited evidence | 5 | the cited message is the assistant turn before the user's statement |
+| compound value | 4 | "login, logout, session validation, Gravatar, LDAP, CAS, OAuth ..." as one value |
+| wrong cardinality | 4 | `code_review_status` as many-valued, so "approved" and "never" never meet |
+| wrong kind | 3 | a current setup task stored as a preference |
+| key names the value | 2 | `css_cdn_usage=cdn` |
+| wrong time | 1 | "attend on March 1st" said on 2023-04-30 stored as 2023-03-01 |
+
+### Resolver outcomes, judged
+
+Every supersession and conflict the resolver created (43 links) was judged against the sources:
+`runs/typed/sample/labels_links.json`.
+
+| | Links | Right | Wrong |
+| --- | ---: | ---: | ---: |
+| supersessions (incl. history placement) | 41 | 9 (22%) | 32 |
+| conflicts | 2 | 0 | 2 |
+
+Wrong links by cause: **different things under one generic key 20** (two response times, two sprints, two trips),
+**not a change 9** (a refinement or a compatible statement in other words: "semantic HTML5" then "WCAG 2.1 AA"),
+same fact written differently 2 ("Python 3.11.2" vs "3.11"; "3.19.0" vs "Marshmallow"), a side that is itself a
+bad extraction 2, other 1 (a restated "I've been using Bootstrap 5.3.0" undid the 5.3.1 upgrade). The right ones
+are the real updates: first-sprint deadline April 1 to April 5, gallery 6 to 8 to 10 cards, dashboard API 300 ms to
+250 ms, coverage goal 85% to 90%, Bootstrap 5.3.0 to 5.3.1, GitHub Pages to Netlify, peer review April 2 to
+April 15, Rachel Chicago to the suburbs. The rule itself did what it says on every link; the errors come from the
+keys it was given.
+
+**Contradictions were missed by key drift.** None of the statement pairs behind the four contradiction questions became a conflict.
+The never-claim and the positive statement got different keys (`user|deployment_platform = never` against
+`user|render_com_deployment = Render.com`), or one was an event and events are many-valued, so the never-claim
+`user|code_review_status = never` never met the event "approved on May 3". Knowledge updates were missed the same
+way: the April 5 sprint deadline superseded `user|project_deadline` while `user|first_sprint_deadline = April 1`
+stayed current, and the 150 and 165 commit counts sit under two keys.
+
+### Answer-level smoke (17 questions, 8,192 tokens)
+
+`scripts/typed_smoke.py`: A2 `fitw0` @8192 items from the Stage 2 dumps, with and without the top 10 current-state
+lines, through Tier 1 (reader qwen3-30b, judge qwen3-14b). The lines took 600 to 1,000 tokens from the end of the
+list; **evidence in context was 0.85 in both arms** (no labelled evidence message was pushed out).
+Per-question rows: `runs/typed/smoke/report.md`.
+
+| Question | Gold | A2 fitw0 | + lines | Answer without // with |
+| --- | --- | ---: | ---: | --- |
+| conv-1 knowledge_update:0 dashboard API time | 250 ms | 1 | 1 | 250ms // 250ms |
+| conv-1 knowledge_update:1 commits merged | 165 | 0 | **1** | 150 // 165 (ranking: 150 and 165 sit under two keys) |
+| conv-3 knowledge_update:0 first-sprint deadline | April 5 | 0 | 0 | April 1 // April 1 (the stale `first_sprint_deadline` line ranked first) |
+| conv-3 knowledge_update:1 gallery cards | 10 | 0 | **1** | 6 // 10 (supersession chain 6 → 8 → 10) |
+| q368 knowledge-update, Rachel's move | the suburbs | 0 | **1** | Chicago // the suburbs (supersession) |
+| 4 contradiction questions | "you said both ..." | 0, 0, 0.25, 0 | same | "Yes"/"No" both ways; no conflict line existed |
+| 4 temporal_reasoning (day counts) | | 0 ×4 | 0 ×4 | wrong both ways |
+| 4 event_ordering | | 0.00, 0.38, 0.17, 0.03 | 0.00, **0.03**, **0.00**, 0.09 | the lines (topical, not dated in order) reshuffled the reader's list |
+
+Mean s_i: 10.7 without lines, 25.7 with (n = 17). By tag: knowledge update 1/5 → 4/5, contradiction 0.06 → 0.06,
+temporal 0.07 → 0.02. Read as: the line format works when the store holds the right chain; knowledge updates are
+where it pays; event-ordering questions need the lines in time order or not at all.
+
+
+## Design
+
+### Where the typed layer sits
+
+The Add path gains steps 4 to 6 of the plan (report section 2): **extract** (one model call per Add, JSON only),
+**resolve** (code), **write** (Phase B: TypeDB through the query library). The Search path gains step 3: the user's
+current memories ranked by cosine to the question become current-state lines in front of the backbone's items.
+No model runs at Search time. Phase A runs extract and resolve offline, in Add order per user, exactly as the
+service would: the extractor sees the keys the resolver holds after the previous Add.
+
+### The extractor's contract
+
+One call per Add. Input: the Add's messages, each as `[i] (YYYY-MM-DD) <content with its speaker label>`, then
+the user's current fact keys with their current values, then a one-line reminder. Output: `{"statements": [...]}`
+under a strict JSON schema (Ollama's structured output), at most 10 statements per Add. Per statement:
+
+| Field | Meaning | Code's use |
+| --- | --- | --- |
+| `kind` | fact, preference, event, retraction | memory subtype (user_memory, preference_memory, event_memory); retraction triggers the retraction path |
+| `text` | one self-contained third-person sentence | memory `content`, the rendered line, the embedding text |
+| `key` | `subject\|property`, snake_case, the slot not the value | normalised by code (`norm_slot`): case, punctuation, articles, the user's own name and I/me/my map to `user` |
+| `value` | the shortest value; dates as ISO | normalised by code (`norm_value`): case, punctuation, articles, `250 ms` = `250ms`, `April 5, 2024` = `2024-04-05`, `1,200` = `1200` |
+| `card` | one or many | many: the value joins the key (`user\|hobby=tennis`); events are always many |
+| `neg` | a many-valued item does not or no longer hold | polarity is what a many-valued key compares |
+| `tense` | current, past (has ended), ever (a claim about the whole past) | how the start is set (below) |
+| `time` | null, or `{expr, start, end, prec}`: the phrase, the resolved date (YYYY, YYYY-MM, YYYY-MM-DD) and its precision | a span; a date without a phrase is dropped ("never invents a date") |
+| `correction` | the user says an earlier statement was wrong, not that it changed | the correction path |
+| `targets` | keys to forget (retraction), or the wrong `key=value` (many-valued correction) | which memories are retracted |
+| `ev` | indices of the messages that state it | `sourcing` evidence; a missing index falls back to the user message with most shared words |
+| `subjects` | names it is about | `mention` (Phase B) |
+
+The prompt is about 540 words plus three short synthetic worked examples (a move with a past city, a changed
+employer, a dropped and a new hobby; a count update, a never-claim, a preference, a scheduled date, a dated
+many-valued fact; a count correction, a many-valued correction and a retraction). It is in full at the end of
+this document. Two prompt facts learned on the sample:
+
+* **The model echoed the key list.** With the keys before the chunk, and examples whose keys all reappeared in
+  the chunk, the model re-emitted every known key as a new statement citing an unrelated message, using up its
+  10 statements. Fixes, all kept: the chunk comes first and the keys after it under "only for choosing keys,
+  they are not part of this chunk"; each example's key list includes unrelated keys that are not echoed; and a
+  code-side **echo guard** drops a statement whose key and value equal a current memory's when the value is not in
+  the cited messages (a small number also needs half the statement's words there).
+* **Dates as values.** A deadline's date went into `time` as if the fact started on that day. The prompt now
+  says a date that is the value (deadline, due date, scheduled day) stays in `value`, and events are one-off
+  occurrences; a movable date is a fact.
+
+Ollama's grammar emits the schema's properties in alphabetical order (card, correction, ev, key, kind, neg,
+subjects, targets, tense, text, time, value), so the examples are serialised in the same order.
+
+### The resolution rule
+
+Implemented exactly as specified; the only model output code relies on is the JSON above.
+
+| Case (same normalised key) | Outcome |
+| --- | --- |
+| same normalised value as a current memory | **restatement**: the message joins its evidence; no new memory. An earlier explicit start refines `valid_from` |
+| different value, its start certainly after the current one's start, the current one open | **supersession**: the old memory gets `valid_to` = the new start and a supersession link; the new one is current |
+| different value, its start certainly before the current one's | **late-arriving history**: inserted with `valid_to` = the current start, linked as superseded by it (spliced into an existing chain if it falls between two values) |
+| different value, starts that cannot be ordered | **conflict**: both stay current, linked by a conflict |
+| `kind` retraction | **retraction** of every memory whose key matches a target (`slot`, `slot=value`, or `subject\|*`), history included; their evidence messages are suppressed. The request message itself stays visible |
+
+**Time.** A start is a span of instants, an instant being (day, seconds into the day, the message's position in
+the user's stream). A statement with no time phrase starts at its first evidence message: a point. An explicit
+time is a span at its precision (day, week = 7 days, month, year); a span that contains the moment it was said
+ends there ("this week"). Unknown (a never/ever claim, an undated past state) spans everything. Two starts are
+ordered only when one span ends before the other begins. Consequences:
+
+* An update inside one session is ordered by message position. BEAM gives every message of a batch the batch's
+  time and LongMemEval every message of a session the session's time, so without this every same-session update
+  (all four BEAM knowledge-update questions in the sample) would be a conflict.
+* "In 2024" against a statement made in March 2024 cannot be ordered: conflict.
+* "I have never written Flask routes" against "I implemented the homepage route" is a conflict whichever comes
+  first, which is what BEAM's contradiction questions ask the reader to notice.
+
+"now" for `current` is the latest message time seen for the user; a memory whose `valid_to` is before now is not
+current, and a memory whose end is only bounded ("ended no later than") is not current from that day.
+
+### The gaps, and what was decided
+
+1. **Restated values merge.** Same key, same normalised value is a restatement whatever the dates. A past-tense
+   restatement of a history value adds evidence to that history memory. Values are normalised in code; the model
+   is also asked for the shortest form and ISO dates.
+2. **Many-valued properties.** The model says `card`. For many, the value joins the key, so tennis and bouldering
+   are different keys that never conflict or supersede each other; what is compared is the polarity, so only a
+   negation ("no longer plays tennis") supersedes `user|hobby=tennis`, and a later re-assertion supersedes the
+   negation. Events are forced to many: an occurrence never makes another untrue. A slot keeps the cardinality
+   of its first statement (added after the run: "Rachel moved to Chicago" came as one-valued and "moved back to
+   the suburbs" as many-valued, so the two never met).
+3. **Statements about the past** (`tense: past`). Inserted closed: `valid_to` = the stated end, else the moment
+   it was said as an upper bound (`valid_to_kind: bound`). Linked as superseded by the current value of the key
+   when there is one (its `valid_to` then becomes that value's start), or by the next value that arrives. Never
+   current. "I used to work at Acme" while Acme is current closes the Acme memory instead.
+4. **Corrections vs updates.** `correction: true` retracts the wrong value (one-valued: the current memories of
+   the key with a different value; many-valued: the `targets`), voids the supersession links that point at it
+   and reopens the memories it had replaced, then resolves the new statement normally, which usually makes it a
+   restatement of the reopened value. "I never moved, I still live in Berlin" leaves Berlin current with no
+   history, Munich retracted. **Decision: a correction does not suppress messages** (option
+   `suppress_on_correction`). The "no harm" rule says the backbone hides a message only when it is evidence for
+   something the user asked us to forget; a correction is not a forget request, the message may hold other true
+   facts, and the current-state line carries "Corrected: the earlier statement ... was wrong".
+5. **The existing-key list.** The extractor gets the user's current keys with their current values (many-valued
+   slots as one line, `user|hobby (many) = tennis; chess`; conflicting values marked). Over 80 keys, the 60 sharing
+   most words with the chunk plus the 20 most recent are shown. Code still normalises every key, and the echo
+   guard removes repeats of the list.
+6. **Further decisions.** Retraction targets also accept `slot=value` and `subject|*`. A late-arriving older value
+   is history, not a supersession of the newer one (LongMemEval: 211 of 500 haystacks are not chronological).
+   Statements in one Add resolve in the order of their first evidence message, not the model's order. A
+   restatement is also a new statement: a different current value that certainly started before it is
+   superseded by the restated memory, which is how a conflict is resolved later. Two values from the same
+   message cannot be ordered and conflict.
+
+### Current-state lines
+
+`render.current_state_lines`: the user's current memories, ranked by cosine between the question (query
+instruction, as Stage 2) and the memory text (document embedding, cached), top 10, one item each. A conflict is one
+item: its partner is shown inside it and not repeated. Format, chosen so a reader that sees only content strings
+can use it:
+
+```
+[Memory, current since week of 2026-06-01] The user lives in Munich. Stated 2026-06-09. Earlier: The user lives in Berlin (stated 2026-03-03; replaced week of 2026-06-01).
+[Memory, current] Craig Baker's first-sprint deadline is 2024-04-05. Stated 2024-03-15. Earlier: Craig Baker's first-sprint deadline is 2024-04-01 (stated 2024-03-15; replaced 2024-03-15).
+[Memory, CONFLICT: these statements disagree and neither is known to be newer] The user has never written Flask routes in this project (stated 2024-03-15). Versus: The user implemented a homepage route with Flask (stated 2024-03-15).
+[Memory, current; a claim about the user's whole past] ...
+... Corrected: the earlier statement "..." (stated ...) was wrong.
+```
+
+`render.prepend(lines, items, budget)` puts the lines first, drops arm items that hold a suppressed message (a
+multi-message window is dropped whole: deliberate over-suppression, as `suppressed_messages`), keeps AML's 100
+items, and drops arm items from the end until the list fits the budget (o200k tokens plus 4 per item, Stage 2's
+count). The lines' `message_ids` are `mem:<id>`, so Tier 1's evidence-in-context still counts only raw messages.
+
+### Schema changes this design needs (proposed, not made)
+
+`schema/memory.tql` v0.2 holds most of it. Phase B needs:
+
+1. Corrections reopen the old value: the correction marks the supersession into the wrong value `void` (an
+   attribute on `supersession`) or deletes it, and `current_memories` and `superseded_chain` ignore void links:
+   `not { $s isa supersession, links (superseded: $memory); not { $s has void true; }; };`. A forget does not
+   reopen anything (the older value stays superseded), and `superseded_chain` passes through, but never returns,
+   a retracted memory. Splicing a late value into a chain voids one link the same way.
+2. `retraction` owns `reason` (`forget` | `correction`), and `suppressed_messages` follows only `forget`.
+3. `memory` owns `claim_scope` (`current` | `past` | `ever`), `cardinality` (`one` | `many`), `fact_value`
+   (normalised) and `polarity` (boolean), so restatement and supersession candidates are a key lookup:
+   `fact_key` holds `slot` or `slot=value`.
+4. `valid_to_kind` (`successor` | `stated` | `bound`) and a granularity for `valid_to` (`time_granularity` today
+   describes `valid_from` only); `current_memories` treats `bound` as ended on that day.
+5. `time_granularity` gains `message`: the start is the moment of the first evidence message, ordered by `said_at`
+   then `seq`; `seq` must then be the position in the user's stream, not only in the session, or the function joins
+   through sourcing to the message's session order.
+6. `event_memory`'s `occurred_from` is what `valid_from` holds today for events; keep one of them.
+
+## Error analysis: what to fix before Phase B
+
+In order of effect on the questions Stage 3 targets:
+
+1. **Keys too generic, and drifting** (20 of 32 wrong links, 8 memory errors, every missed contradiction). The
+   slot must name the thing as well as the property: `dashboard_api|response_time`, `sprint_1|deadline`,
+   `contact_form|api_testing`, not `user|response_time`. Fixes: (a) prompt: the subject is the thing the value
+   belongs to (a project part, a person, a place), with two examples of a generic key being wrong; (b) code, still
+   no second model call: before superseding or conflicting, require the two memories to be about the same thing,
+   by cosine between their texts (the embedder already embeds every memory for Search) above a threshold set on
+   these 43 judged links; below it, store the new value under a disambiguated key; (c) a never-claim (`tense:
+   ever`, value never/no) conflicts with any current memory or event of the same slot.
+2. **Not a change** (9 wrong links): a compatible restatement in other words supersedes. The same-thing check
+   does not catch these; a value-overlap check does part of it ("WCAG 2.1 AA" contains the earlier goal); the rest
+   needs the prompt to say a value changes only when the user says it did (now, updated, moved, no longer, instead).
+3. **Questions and the assistant's words stored as user facts** (11 memory errors). Prompt: skip a question
+   unless it states a fact, never take a value from an assistant turn, and an example of each; code: drop a
+   statement whose only evidence is an assistant turn (the cited turn's role is known).
+4. **Wrong cardinality** (4) is partly fixed by the slot rule (first statement fixes it); status, count and
+   preferred-X slots should be listed as one-valued in the prompt.
+5. **Event-ordering questions**: render lines in time order when the router marks a question as ordering or
+   temporal (Stage 2's `tam/arms/router.py`), or leave them out; measured in Phase B.
+
+## Phase B plan and cost
+
+Phase B answers the Stage 3 question on enough questions to see an effect, then checks no harm. Rates are the
+ones measured above (shared Mac, two Adds in flight, the other job running): about **31 s per BEAM Add, 22 s per
+LongMemEval Add, 17 s per LoCoMo Add** (estimated from its shorter chunks), and Tier 1 at 8,192 about 45 s per
+BEAM question and 27 s per LongMemEval question per arm (TIER1.md). Adds without a user message are skipped
+(4.5% of BEAM 100K, 8.5% of LongMemEval-S). Hours are Mac wall-clock; an idle Mac with Ollama serving two to four
+requests in parallel should be 1.5 to 2 times faster, to be measured in a 10-minute probe first.
+
+| Step | What | Model calls | Mac hours |
+| --- | --- | ---: | ---: |
+| **B0 gate** | Fixes 1 to 4 above; rerun the same 3 users; re-judge 50 memories and all links (agents, no Mac). **Go only if** supersession precision ≥ 70%, wrong memories ≤ 10%, and at least half of the sample's KU and contradiction pairs are linked | 133 | 1.2 |
+| **B1 BEAM 100K**, all 20 users | 1,031 Adds; Tier 1 on all 400 questions × 2 arms at 8,192 (100 baseline answers are already cached from Stage 2). 160 targeted questions (40 KU, 40 contradiction, 80 temporal) and 240 others as the no-harm set | 1,031 + 700 Tier 1 | 8.9 + 8.8 = **17.7** |
+| **B2 LongMemEval-S**, the 78 knowledge-update users | 4,820 Adds; Tier 1 on 78 questions × 2 arms | 4,820 + 156 | 29.5 + 1.2 = **30.7** |
+| **B3 BEAM 1M**, 5 of 35 conversations | about 2,000 Adds (400 per user: tests the 80-key cap and key drift at length); 40 governance + 60 other questions × 2 arms | ≈ 2,000 + 200 | 17.2 + 2.5 = **19.7** |
+| **No harm, LoCoMo-Refined** | 399 Adds (needs a two-speaker prompt variant: both speakers are people); 200 stratified questions × 2 arms | 399 + 400 | 1.9 + 2.2 = **4.1** |
+| **Total** | | ≈ 8,400 extraction calls | **≈ 73** |
+
+All 35 BEAM 1M conversations would add about 104 hours of extraction (14,106 Adds); that belongs with the paid
+extractor in Stage 4 (gpt-4o-mini, roughly $15 for those Adds at $0.15 / $0.60 per million input / output tokens), not on the Mac, and no dataset
+text leaves the machine before then. Memory embeddings are a few thousand short texts per dataset, minutes.
+
+Order and stopping rules: B0 first, and stop if it misses its gate (the prompt and the same-thing check need
+another round, not more data). B1 alone answers the question for BEAM, overnight plus a day; read it per tag
+(knowledge update, contradiction, temporal) and per no-harm category with the paired CI of `tier1.py compare`. B2
+only if B1 shows a knowledge-update gain, since 78 questions cost 62 extraction calls each. B3 and LoCoMo after
+that. Phase B also moves the store into TypeDB with the schema changes above, so the Search path runs
+`current_memories` and `suppressed_messages` as functions instead of the in-memory store.
+
+## Appendix: the extraction prompt
+
+System message (verbatim, `tam/typed/extract.py`):
+
+```
+You read one chunk of a chat between a user and an assistant and extract what a personal memory should keep about the user. Answer with JSON only.
+
+Make one statement for each fact, preference or event that a message in CHUNK states about the user, the people they know, or their projects and things. KNOWN KEYS lists what earlier chunks already said: it is only there so you can reuse the right key. Never output a statement because it is in KNOWN KEYS; output it only if a CHUNK message says it (again or differently). The user is the speaker who is not "Assistant". Skip the assistant's advice, explanations and code, general knowledge, and the user's questions, unless a question reveals a fact ("How do I speed up my Flask 2.3 app?" -> the user's app uses Flask 2.3). At most 10 statements: keep what the user could later ask about (names, places, dates, numbers, counts, scores, versions, deadlines, choices, plans, and changes to any of these).
+
+Fields:
+- kind: fact (a state that holds over time, including plans, deadlines and counts), preference (likes, dislikes, wants), event (a one-off thing that happened), retraction (the user asks to forget or not keep something).
+- text: one self-contained sentence in the third person ("The user ..."), keeping exact names, numbers and dates.
+- key: "subject|property" in snake_case. subject is "user" for the user, else a short name ("rachel", "portfolio_site"). property names the slot, never the value: "user|home_city", not "user|munich". REUSE a key from KNOWN KEYS whenever the statement is about the same slot, also when the value changed or contradicts it.
+- value: the shortest value: "Munich", "250ms", "165", "2024-04-05" (dates as YYYY-MM-DD). For a one-valued yes/no slot write "yes" or "never"/"no".
+- card: "one" if the slot holds one value at a time (home city, employer, a deadline, a count, a score, the version in use); "many" if it holds several at once (hobbies, allergies, pets, tools used, places visited).
+- neg: true when a many-valued item does not or no longer hold ("no longer plays tennis").
+- tense: current (true as of the message), past (was true and has ended: "used to", "before I moved", "previously"), ever (a claim about the whole past: "I have never ...", "I have always ...").
+- time: null unless the text says when the fact became true (or the event happened) or stopped being true. A date that is itself the value (a deadline, a due date, the day something is scheduled for) goes in value, and time stays null. Otherwise expr = the exact time phrase, start/end = the resolved date (YYYY, YYYY-MM or YYYY-MM-DD) from the message date in parentheses; prec = its precision. Only for a real time phrase ("in 2019", "last week", "on March 3", "since January"); for now, currently, recently, just, today, time is null (the message date is used). Never guess a date.
+- correction: true only when the user says an earlier statement was wrong, a mistake rather than a change ("sorry, I meant 40, not 30", "I never actually moved").
+- targets: for a retraction, the keys to forget (from KNOWN KEYS; "subject|*" forgets everything about a subject); for a correction of a many-valued slot, the wrong "key=value"; otherwise [].
+- ev: the [index] numbers of the messages that state it.
+- subjects: names of the people, places, organisations or things it is about; [] if none.
+```
+
+Then three worked examples as user/assistant turns; the second (the assistant turn is the JSON, one statement per line here for reading):
+
+~~~
+USER NAME: Dana Lee
+CHUNK:
+[0] (2024-03-15) Dana Lee: I've added two more projects, so the gallery now shows 8 project cards. I've never written any unit tests for this site.
+[1] (2024-03-15) Assistant: Great progress! Here is how you could add tests with Jest: ```js test('renders', () => {...})```
+[2] (2024-03-15) Dana Lee: I prefer Vitest over Jest. My demo day is on April 2, and the site has used Tailwind since January.
+
+KNOWN KEYS (from earlier chunks; only for choosing keys, they are not part of this chunk):
+portfolio_site|layout_width = 1200px
+portfolio_site|project_card_count = 6
+user|css_framework (many) = Tailwind
+user|meeting_timezone = CET
+user|unit_tests_written = yes
+
+Extract only what the CHUNK messages say.
+~~~
+
+```
+{"statements": [
+{"card": "one", "correction": false, "ev": [0], "key": "portfolio_site|project_card_count", "kind": "fact", "neg": false, "subjects": ["portfolio site"], "targets": [], "tense": "current", "text": "Dana Lee's portfolio gallery shows 8 project cards.", "time": null, "value": "8"},
+{"card": "one", "correction": false, "ev": [0], "key": "user|unit_tests_written", "kind": "fact", "neg": false, "subjects": ["portfolio site"], "targets": [], "tense": "ever", "text": "Dana Lee has never written any unit tests for the portfolio site.", "time": null, "value": "never"},
+{"card": "one", "correction": false, "ev": [2], "key": "user|test_framework_preference", "kind": "preference", "neg": false, "subjects": ["Vitest", "Jest"], "targets": [], "tense": "current", "text": "Dana Lee prefers Vitest over Jest for testing.", "time": null, "value": "Vitest"},
+{"card": "one", "correction": false, "ev": [2], "key": "user|demo_day", "kind": "fact", "neg": false, "subjects": [], "targets": [], "tense": "current", "text": "Dana Lee's demo day is on 2024-04-02.", "time": null, "value": "2024-04-02"},
+{"card": "many", "correction": false, "ev": [2], "key": "user|css_framework", "kind": "fact", "neg": false, "subjects": ["Tailwind"], "targets": [], "tense": "current", "text": "The portfolio site has used Tailwind since January 2024.", "time": {"end": null, "expr": "since January", "prec": "month", "start": "2024-01"}, "value": "Tailwind"}
+]}
+```
+
+The user turn of a real call has the same layout: `USER NAME`, `CHUNK` with `[i] (date) <content>`, the `KNOWN KEYS` lines, and the reminder. The JSON schema is `extract.SCHEMA` (strict; `time` is null or an object; enums for kind, card, tense and precision).
+

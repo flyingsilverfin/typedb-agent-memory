@@ -1,0 +1,162 @@
+"""Current-state lines: the typed layer's contribution to a Search reply.
+
+For a question, the user's current memories are ranked by cosine to the question and the top N (default 10)
+become one item each, written so that a reader who sees only content strings can use them:
+
+    [Memory, current since week of 2026-06-01] The user lives in Munich. Stated 2026-06-09.
+        Earlier: The user lives in Berlin (stated 2026-03-03; replaced week of 2026-06-01).
+    [Memory, CONFLICT: these statements disagree and neither is known to be newer] The user has never written
+        Flask routes in this project (stated 2024-03-15). Versus: The user implemented a homepage route with
+        Flask (stated 2024-03-15).
+
+(one line each in the real output). `prepend` puts the lines in front of an arm's item list: the lines take their
+tokens from the end of the list, the list keeps AML's 100-item cap, and items that hold a suppressed message
+(evidence of something the user asked to forget) are dropped.
+
+The renderer reads a store dump (TypedStore.dump(), the JSON written by scripts/typed_sample.py), so it runs
+without the resolver's in-memory state.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
+
+import numpy as np
+
+from tam.tier1.items import TOP_K, Item
+
+FRAMING_TOKENS = 4      # per item, as Tier 0 / Stage 2 count the reader's budget
+
+
+class StoreView:
+    """Read-only functions over a store dump (mirrors current_memories, superseded_chain, conflict_partners,
+    suppressed_messages)."""
+
+    def __init__(self, dump: dict):
+        self.dump = dump
+        self.mem = {m["mid"]: m for m in dump["memories"]}
+        self.retracted = {mid for r in dump["retractions"] for mid in r["memories"]}
+        self.corrections = [r for r in dump["retractions"] if r["reason"] == "correction"]
+        self.links = [s for s in dump["supersessions"] if not s.get("void")]
+
+    def current(self) -> list[dict]:
+        return [m for m in self.dump["memories"] if m.get("current")]
+
+    def chain(self, mid: str) -> list[dict]:
+        out, seen, todo = [], {mid}, [mid]
+        while todo:
+            cur = todo.pop(0)
+            for s in self.links:
+                if s["successor"] == cur and s["superseded"] not in seen:
+                    seen.add(s["superseded"])
+                    if s["superseded"] not in self.retracted:       # pass through, never show, a retracted value
+                        out.append(self.mem[s["superseded"]])
+                    todo.append(s["superseded"])
+        return out
+
+    def partners(self, mid: str) -> list[dict]:
+        out = []
+        for c in self.dump["conflicts"]:
+            other = c["b"] if c["a"] == mid else c["a"] if c["b"] == mid else None
+            if other and other not in self.retracted and self.mem[other].get("current"):
+                out.append(self.mem[other])
+        return out
+
+    def corrected(self, mid: str) -> list[dict]:
+        return [self.mem[w] for w in self.mem[mid].get("corrects", [])]
+
+    def suppressed(self) -> set:
+        return set(self.dump.get("suppressed_messages", []))
+
+
+def _stated(m: dict) -> str:
+    st = m.get("stated") or []
+    if not st:
+        return ""
+    if len(st) == 1:
+        return f"stated {st[0]}"
+    return f"stated {st[0]}, again {', '.join(st[1:4])}"
+
+
+def _sentence(m: dict) -> str:
+    return m["text"].strip().rstrip(".")
+
+
+def render_memory(view: StoreView, m: dict, max_history: int = 3) -> str:
+    start = m.get("start") or {}
+    partners = view.partners(m["mid"])
+    if partners:
+        head = "[Memory, CONFLICT: these statements disagree and neither is known to be newer]"
+        parts = [f"{head} {_sentence(m)} ({_stated(m)})."]
+        for p in partners[:2]:
+            parts.append(f"Versus: {_sentence(p)} ({_stated(p)}).")
+    else:
+        if m.get("tense") == "ever":
+            head = "[Memory, current; a claim about the user's whole past]"
+        elif start.get("source") == "explicit" and start.get("label"):
+            head = f"[Memory, current since {start['label']}]"
+        else:
+            head = "[Memory, current]"
+        parts = [f"{head} {_sentence(m)}. {_stated(m).capitalize()}."]
+    hist = view.chain(m["mid"])[:max_history]
+    for h in hist:
+        span = _stated(h)
+        if h.get("valid_to"):
+            span += f"; {'replaced' if h.get('valid_to_kind') == 'successor' else 'ended'} {h['valid_to']}"
+        parts.append(f"Earlier: {_sentence(h)} ({span}).")
+    for w in view.corrected(m["mid"]):
+        parts.append(f"Corrected: the earlier statement \"{_sentence(w)}\" ({_stated(w)}) was wrong.")
+    return " ".join(parts)
+
+
+@dataclass
+class Line:
+    mid: str
+    score: float
+    content: str
+
+
+def current_state_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[str, np.ndarray],
+                        n: int = 10) -> list[Line]:
+    """Top-n current memories by cosine to the question, one line each. A conflict is one line: its partner,
+    already shown inside it, is not repeated."""
+    cur = [m for m in view.current() if m["mid"] in mem_vecs]
+    if not cur:
+        return []
+    mat = np.stack([mem_vecs[m["mid"]] for m in cur])
+    scores = mat @ query_vec
+    order = np.argsort(-scores, kind="stable")
+    out: list[Line] = []
+    shown: set = set()
+    for i in order:
+        m = cur[int(i)]
+        if m["mid"] in shown:
+            continue
+        shown.add(m["mid"])
+        shown.update(p["mid"] for p in view.partners(m["mid"]))
+        out.append(Line(m["mid"], float(scores[i]), render_memory(view, m)))
+        if len(out) >= n:
+            break
+    return out
+
+
+def prepend(lines: list[Line], items: list[Item], budget: Optional[int] = None, suppressed: set = frozenset(),
+            top_k: int = TOP_K, count=None) -> list[Item]:
+    """Current-state lines first, then the arm's items minus any that hold a suppressed message. The lines take
+    their budget from the end of the list: arm items are dropped from the end until the list fits `budget`
+    (o200k tokens of content plus FRAMING_TOKENS per item) and AML's top_k."""
+    if count is None:
+        from tam.tier1.reader import count_tokens as count
+    head = [Item(l.content, [f"mem:{l.mid}"], round(l.score, 6)) for l in lines]
+    tail = [it for it in items if not (set(it.message_ids) & suppressed)]
+    out = (head + tail)[:top_k]
+    if budget is not None:
+        used, keep = 0, []
+        for it in out:
+            cost = count(it.content) + FRAMING_TOKENS
+            if used + cost > budget:
+                break
+            keep.append(it)
+            used += cost
+        out = keep
+    return out
