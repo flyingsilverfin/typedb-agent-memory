@@ -96,7 +96,7 @@ class Embedder:
     send_dimensions: bool = False  # True for providers that take a `dimensions` parameter (text-embedding-v4)
     query_task: str = DEFAULT_QUERY_TASK
     timeout: float = 600.0
-    cache_path: Path | None = field(default_factory=lambda: config.VAR_DIR / "cache" / "embeddings.sqlite")
+    cache_path: Path | None = field(default_factory=lambda: config.CACHE_DIR / "embeddings.sqlite")
 
     def __post_init__(self):
         self._cache = EmbeddingCache(self.cache_path) if self.cache_path else None
@@ -194,3 +194,69 @@ class ChatModel:
             return json.loads(res.text), res
         except json.JSONDecodeError as e:
             raise ModelError(f"model returned invalid JSON: {e}: {res.text[:300]!r}") from None
+
+
+_HASH_TOKEN_RE = None
+
+
+class HashEmbedder:
+    """Deterministic, model-free 1024-d unit vectors for tests and load runs (no network, no GPU).
+
+    v = normalise(0.85 * normalise(bag of words) + 0.15 * normalise(text noise)), where the bag of words is a
+    signed feature-hashing of lower-cased word tokens (sublinear tf, 4 slots per token) and the noise is seeded by
+    sha256 of the exact text. Identical texts give bit-identical vectors (like a real embedder with a cache), texts
+    that share words are similar, and different texts with the same words still differ slightly. Same interface as
+    Embedder: embed(texts) and embed_queries(queries); queries carry no instruction prefix.
+    """
+
+    SLOTS_PER_TOKEN = 4
+
+    def __init__(self, dims: int = config.EMBED_DIM, bow_weight: float = 0.85):
+        self.dims = dims
+        self.model = "hash-bow-v1"
+        self.bow_weight = bow_weight
+        self._token_cache: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        self._lock = threading.Lock()
+
+    def _token_slots(self, tok: str) -> tuple[np.ndarray, np.ndarray]:
+        hit = self._token_cache.get(tok)
+        if hit is not None:
+            return hit
+        d = hashlib.blake2b(tok.encode("utf-8"), digest_size=4 * self.SLOTS_PER_TOKEN).digest()
+        raw = np.frombuffer(d, dtype="<u4")
+        idx = (raw % self.dims).astype(np.int64)
+        sign = np.where((raw >> 31) & 1, -1.0, 1.0)
+        out = (idx, sign)
+        with self._lock:
+            if len(self._token_cache) > 100_000:
+                self._token_cache.clear()
+            self._token_cache[tok] = out
+        return out
+
+    def _one(self, text: str) -> np.ndarray:
+        global _HASH_TOKEN_RE
+        if _HASH_TOKEN_RE is None:
+            import re
+            _HASH_TOKEN_RE = re.compile(r"\w+", re.UNICODE)
+        counts: dict[str, int] = {}
+        for tok in _HASH_TOKEN_RE.findall(text.lower()):
+            counts[tok] = counts.get(tok, 0) + 1
+        bow = np.zeros(self.dims, dtype=np.float64)
+        for tok, n in counts.items():
+            idx, sign = self._token_slots(tok)
+            np.add.at(bow, idx, sign * (1.0 + np.log(n)))
+        seed = int.from_bytes(hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()[:8], "little")
+        noise = np.random.default_rng(seed).standard_normal(self.dims)
+        noise /= np.linalg.norm(noise)
+        nb = np.linalg.norm(bow)
+        v = (self.bow_weight * bow / nb if nb > 0 else 0.0) + (1.0 - self.bow_weight) * noise
+        v = v / np.linalg.norm(v)
+        return v.astype(np.float32)
+
+    def embed(self, texts: list[str], progress: bool = False) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dims), dtype=np.float32)
+        return np.stack([self._one(t) for t in texts])
+
+    def embed_queries(self, queries: list[str]) -> np.ndarray:
+        return self.embed(queries)

@@ -18,12 +18,14 @@ from __future__ import annotations
 import http.client
 import json
 import re
+import select
+import threading
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Iterable, Literal, Mapping, Optional, Sequence
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from tam import config
 
@@ -131,47 +133,140 @@ class QueryResult:
 
 
 # ------------------------------------------------------------------------------------------------ client
+class _ConnectionPool:
+    """Keep-alive HTTP/1.1 connections to one server, shared by threads (LIFO). An idle connection the server has
+    closed (readable at checkout) is dropped instead of reused."""
+
+    def __init__(self, base: str, max_idle: int):
+        u = urlsplit(base)
+        self.https = u.scheme == "https"
+        self.host = u.hostname or "127.0.0.1"
+        self.port = u.port or (443 if self.https else 80)
+        self.prefix = u.path.rstrip("/")
+        self.max_idle = max_idle
+        self._idle: list[http.client.HTTPConnection] = []
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def _stale(c: http.client.HTTPConnection) -> bool:
+        sock = c.sock
+        if sock is None:
+            return False
+        try:
+            readable, _, _ = select.select([sock], [], [], 0)
+            return bool(readable)  # an idle keep-alive socket with data or EOF pending is unusable
+        except (OSError, ValueError):
+            return True
+
+    def get(self, timeout: float) -> tuple[http.client.HTTPConnection, bool]:
+        with self._lock:
+            while self._idle:
+                c = self._idle.pop()
+                if self._stale(c):
+                    c.close()
+                    continue
+                c.timeout = timeout
+                if c.sock is not None:
+                    c.sock.settimeout(timeout)
+                return c, True
+        cls = http.client.HTTPSConnection if self.https else http.client.HTTPConnection
+        return cls(self.host, self.port, timeout=timeout), False
+
+    def put(self, c: http.client.HTTPConnection) -> None:
+        with self._lock:
+            if len(self._idle) < self.max_idle:
+                self._idle.append(c)
+                return
+        c.close()
+
+    def close(self) -> None:
+        with self._lock:
+            idle, self._idle = self._idle, []
+        for c in idle:
+            c.close()
+
+
 class TypeDB:
+    """pooled=True (default) reuses keep-alive connections across requests and threads; pooled=False opens a new
+    connection per request (urllib), the original behaviour."""
+
     def __init__(self, url: str = config.TYPEDB_HTTP, username: str = config.TYPEDB_USER,
-                 password: str = config.TYPEDB_PASSWORD, timeout: float = 600.0):
+                 password: str = config.TYPEDB_PASSWORD, timeout: float = 600.0, *, pooled: bool = True,
+                 pool_max_idle: int = 128):
         self.base = url.rstrip("/")
         self.username = username
         self.password = password
         self.timeout = timeout
         self._token: Optional[str] = None
+        self._pool = _ConnectionPool(self.base, pool_max_idle) if pooled else None
+
+    def close(self) -> None:
+        """Close idle pooled connections (the client stays usable)."""
+        if self._pool is not None:
+            self._pool.close()
 
     # -------------------------------------------------------------------------------------------- transport
+    def _exchange(self, method: str, path: str, data: Optional[bytes], headers: dict[str, str],
+                  timeout: float) -> tuple[int, bytes, str]:
+        """One HTTP exchange -> (status, body, reason). Raises OSError / HTTPException on transport failure."""
+        if self._pool is None:
+            req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    return resp.status, resp.read(), resp.reason
+            except urllib.error.HTTPError as e:
+                return e.code, e.read(), str(e.reason)
+        for attempt in (0, 1):
+            conn, reused = self._pool.get(timeout)
+            try:
+                conn.request(method, self._pool.prefix + path, body=data, headers=headers)
+                resp = conn.getresponse()
+                body = resp.read()
+            except (http.client.RemoteDisconnected, BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                conn.close()
+                if reused and attempt == 0:  # the server closed this idle connection before reading the request
+                    continue
+                raise
+            except BaseException:
+                conn.close()
+                raise
+            if resp.will_close:
+                conn.close()
+            else:
+                self._pool.put(conn)
+            return resp.status, body, resp.reason
+        raise AssertionError("unreachable")
+
     def _request(self, method: str, path: str, body: Any = None, *, raw: Optional[bytes] = None,
                  timeout: Optional[float] = None, auth: bool = True) -> Any:
         if auth and self._token is None:
             self.signin()
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         for attempt in (0, 1):
-            req = urllib.request.Request(self.base + path, data=data, method=method)
-            req.add_header("Content-Type", "application/json")
+            headers = {"Content-Type": "application/json"}
             if auth and self._token:
-                req.add_header("Authorization", "Bearer " + self._token)
+                headers["Authorization"] = "Bearer " + self._token
             try:
-                with urllib.request.urlopen(req, timeout=timeout or self.timeout) as resp:
-                    text = resp.read().decode()
-                    return json.loads(text) if text else None
-            except urllib.error.HTTPError as e:
-                text = e.read().decode(errors="replace")
-                if e.code == 401 and auth and attempt == 0:  # token expired: sign in again once
-                    self.signin()
-                    continue
-                try:
-                    err = json.loads(text) if text else {}
-                except json.JSONDecodeError:
-                    err = {}
-                code = err.get("code", "") if isinstance(err, dict) else ""
-                msg = err.get("message", text) if isinstance(err, dict) else text
-                raise TypeDBError(e.code, code, msg or e.reason, path) from None
+                status, payload, reason = self._exchange(method, path, data, headers, timeout or self.timeout)
             except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, OSError) as e:
                 time.sleep(0.5)
                 if self.health():
                     raise TypeDBConnectionError("%s %s failed but the server is up: %r" % (method, path, e)) from e
                 raise ServerDied("%s %s failed and %s/health does not answer: %r" % (method, path, self.base, e)) from e
+            if status < 300:
+                text = payload.decode()
+                return json.loads(text) if text else None
+            if status == 401 and auth and attempt == 0:  # token expired (or server restarted): sign in again once
+                self.signin()
+                continue
+            text = payload.decode(errors="replace")
+            try:
+                err = json.loads(text) if text else {}
+            except json.JSONDecodeError:
+                err = {}
+            code = err.get("code", "") if isinstance(err, dict) else ""
+            msg = err.get("message", text) if isinstance(err, dict) else text
+            raise TypeDBError(status, code, msg or reason, path)
         raise AssertionError("unreachable")
 
     def health(self, timeout: float = 2.0) -> bool:
