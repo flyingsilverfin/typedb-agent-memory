@@ -75,7 +75,8 @@ To try the harness without the real service:
  checkpoint (every 5 min) ──► progress.jsonl, plus /admin/user_stats on 25 finished users
  no Add work left, --max-passes reached, time not up ──► steady state: random Searches of finished users at
                                                         full concurrency + byte-identical re-sends of
-                                                        acknowledged Adds at 20/s; restarts continue
+                                                        acknowledged Adds at 20/s + new Adds of fresh
+                                                        users at 0.5/s; restarts continue
  end (duration, natural end, or Ctrl-C) ──► /admin/user_stats for every user ──► gate.json
 ```
 
@@ -178,13 +179,23 @@ or Ctrl-C:
   disk and sent byte for byte as the first time, through the same `--adds` slots (so a slow service lowers the
   rate rather than piling up requests). Each must answer the same success, and none may change any
   `user_stats`: the final verification expects exactly the ingest phase's state.
+* **Fresh writes** at `--steady-fresh-add-rate` new Adds per second (default 0.5) so that restarts happen under
+  write load, not on a quiet, checkpointed index. They go to `--steady-fresh-users` (default 4) scratch users at a
+  time, `<run tag>:fresh<k>:<source user>`, built from the passes after the last one sent (`make_pass(n)` for
+  n > `--max-passes`, shuffled so the datasets mix) so the content is realistic. Each fresh user gets its Adds in
+  order, one in flight, with AML's retry rules; when one is finished the next starts. Fresh Adds are acknowledged
+  writes like any other: the final verification checks every fresh user exactly like an ingest user
+  (`user_stats` and digest; an Add cut off by the end of the run counts as indeterminate), and once a fresh user
+  is complete its questions join the steady Search pool. At 0.5/s, 12 hours of steady state add at most ≈21,600
+  Adds (≈150k messages) on top of the capped database.
 * **Restarts, checkpoints, the health and PID watch and the sampled `user_stats` check** carry on.
 
 progress.jsonl lines carry `phase` (`ingest`, `steady`, then `draining`, `verifying`, `done`); from the switch on,
-a `steady` block has the steady Searches and re-sends (counts, throughput, latency over the window and since the
-switch) and their owner checks. gate.json has a `phases` block with `ingest` and `steady` side by side (duration,
-counts, latency percentiles, restarts, owner checks), and two extra criteria, `steady_search_p99_s` and
-`steady_add_p99_s`.
+a `steady` block has the steady Searches, the re-sends and the fresh writes (`steady.fresh`: users, Adds and
+messages acknowledged, failures, throughput and latency over the window and since the switch) and their owner
+checks. gate.json has a `phases` block with `ingest` and `steady` side by side (duration, counts, latency
+percentiles, restarts, owner checks; `steady.fresh` adds Adds, messages, latency percentiles, attempts and
+statuses), and two extra criteria, `steady_search_p99_s` and `steady_add_p99_s`.
 
 | Aspect | AML (source) | Soak |
 | --- | --- | --- |
@@ -209,7 +220,11 @@ counts, latency percentiles, restarts, owner checks), and two extra criteria, `s
 | service faults | (the mock's `--faults`) | the client's retry paths |
 
 Each restart writes `restart-<n>.log` (the command's output) and records exit code, command time, ready time and
-when `/health` was first seen failing (proof the restart really took the service down).
+when `/health` was first seen failing (proof the restart really took the service down). The command should return
+once the restart is under way or done; readiness is timed to the first 2xx `/health` after it exits. A command that
+also restarts the service must rewrite the service's pid file (`var/service.pid`): a PID change inside a restart
+window (plus `--restart-grace`) is expected, but without the new PID the watch loses the service's RSS and crash
+detection for the rest of the run.
 
 ## Outputs
 
@@ -231,12 +246,12 @@ when `/health` was first seen failing (proof the restart really took the service
 | Criterion | Passes when | Why |
 | --- | --- | --- |
 | `no_crash` | no watched PID dies or changes outside a restart window (plus `--restart-grace` 30 s); `/health` never fails for `--outage-threshold` 30 s or more outside one; `/health` is 2xx at the end | a crash mid-run fails AML's evaluation |
-| `no_failed_requests` | every Add ended in a valid 200 within 32 attempts, every Search within 6 attempts × (1 + 3 requeues), every duplicate and steady-state re-send succeeded, every steady-state Search succeeded | AML fails the stage on a failed or invalid response |
+| `no_failed_requests` | every Add (fresh ones included) ended in a valid 200 within 32 attempts, every Search within 6 attempts × (1 + 3 requeues), every duplicate and steady-state re-send succeeded, every steady-state Search succeeded | AML fails the stage on a failed or invalid response |
 | `no_lost_or_duplicated_write` | for every user, `/admin/user_stats` equals the acknowledged Adds: `messages`, `add_requests`, `sessions`, `content_digest` (also on the users sampled at checkpoints) | AML only scores what was stored; a lost write is a missing memory, a duplicate skews ranking |
 | `no_cross_user_row` | every id returned by every Search (`--owner-sample 1.0`) resolves through `/admin/owner` to the searching user; unknown ids count too; at least one id was checked and none was left unchecked | `user_id` is AML's only isolation field |
 | `search_p99_s` < 30 | p99 of Search rounds, end to end (retry waits and restart windows included) | the Stage 1 latency budget for Search |
 | `add_p99_s` < 60 | p99 of Adds, end to end (retry waits and restart windows included), leaving out the Adds whose first attempt the soak timed out on purpose and the duplicate re-sends; the all-Adds p99 is shown next to it | the Stage 1 budget for Add; the injected faults would otherwise put the soak's own 10 s backoff right at p99 |
-| `steady_search_p99_s` < 30, `steady_add_p99_s` < 60 | the same latency budgets for steady-state Searches and re-sends (only when the steady state ran) | load on a full database, through restarts |
+| `steady_search_p99_s` < 30, `steady_add_p99_s` < 60 | the same latency budgets for steady-state Searches and, separately, for fresh Adds and for re-sends (each p99 under 60 s; end to end, restart windows included; only when the steady state ran) | load on a full database, through restarts under write load. Each restart stalls up to `--steady-fresh-users` fresh Adds for the length of the outage plus AML's backoff, so frequent long restarts show up in the fresh p99 first |
 | `restart_ready_s` < 300 | every restart got back to a 2xx `/health` in under 5 minutes, and `/health` was seen failing during at least one restart (otherwise the command restarted nothing, or `/health` does not check TypeDB) | the recovery budget. A run without restarts FAILs this criterion unless `--restart-optional` is given (then SKIP) |
 
 How the write check works: the soak hashes every message of every acknowledged Add when it indexes the dataset,
@@ -294,6 +309,7 @@ drops connections after committing (gate PASS, with retries recorded), a mock th
 acknowledged write (`no_lost_or_duplicated_write` FAIL), a mock that leaks one row from another user
 (`no_cross_user_row` FAIL), a Ctrl-C mid-run (final report written, verification clean, and the gate failing only on
 the restarts it was never given), a service without admin endpoints (setup error, exit 2), a one-pass run that
-then holds about 40 s of steady state through restarts (gate PASS, database unchanged), and a steady state against a
+then holds about 40 s of steady state with fresh writes through restarts (gate PASS; fresh Adds retried across
+the restarts; every fresh user verified), and a steady state against a
 service that stores every retry again (`no_lost_or_duplicated_write` FAILs on duplicates that only the steady
 re-sends could have caused).

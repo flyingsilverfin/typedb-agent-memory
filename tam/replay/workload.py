@@ -200,12 +200,14 @@ class Plan:
     opaque: bool
     big: list[PlannedUser] = field(default_factory=list)
 
-    def make_pass(self, n: int) -> list[PlannedUser]:
+    def make_pass(self, n: int, label: Optional[str] = None) -> list[PlannedUser]:
+        """Every dataset user once, under `<run tag>:<label>:` (label `pass<n>` unless given, e.g. `fresh<k>`)."""
+        label = label or f"pass{n}"
         users = []
         for d in self.datasets:
             for su in d.users.values():
-                prefix = f"{self.run_tag}:pass{n}:"
-                users.append(PlannedUser(label=f"pass{n}", group=d.name, readable_uid=prefix + su.user_id,
+                prefix = f"{self.run_tag}:{label}:"
+                users.append(PlannedUser(label=label, group=d.name, readable_uid=prefix + su.user_id,
                                          prefix=prefix, sources=[su], opaque=self.opaque))
         return _ordered(users, self.order, random.Random(f"{self.seed}:pass{n}"))
 

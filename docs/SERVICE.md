@@ -26,9 +26,11 @@ for byte. Return only after the write is persisted and searchable.
   deterministically; log it).
 - `timestamp` is optional Unix milliseconds. Content is stored verbatim, whitespace included.
 - Invalid payloads return `400` with a message. Never `200` with `success: false`.
-- `role` is not interpreted. AML's scored LoCoMo traffic sends every message as `user`, with the speaker only in
-  the content label, so the service stores the role as given when the schema allows it (`user`, `assistant`,
-  `system`, `tool`) and keeps any other or missing role as `user`. It never rejects an Add because of the role.
+- `role` is required but not interpreted. A missing or non-string role is malformed (400), as the contract says
+  every message includes one. Any role string is accepted, because AML never retries a 400 and a rejected chunk
+  would be lost: the service stores it as the speaker when the schema allows it (`user`, `assistant`, `system`,
+  `tool`) and as `user` otherwise. AML's scored LoCoMo traffic sends every message as `user`, with the speaker
+  only in the content label, so nothing reads meaning into the role.
 - AML retries Add on 408, 409, 425, 429, 500, 502, 503, 504 and 524, up to 32 attempts with the same payload.
 
 ## `POST /search`
@@ -124,8 +126,10 @@ One `memory_space` per AML `user_id` (`user_key` is the user_id verbatim). Per A
 - one `add_request`: `request_id` = 32 hex of sha256 over (user_id, request_id), `payload_hash` = sha256 of the
   canonical JSON of the payload (sorted keys, contract fields only), `recorded_at`; owned by the space.
 
-Stored keys are hashes, not the platform's ids, so they share no long prefixes (the alpha's string lookups scan
-values that share their first 8 bytes) and are scoped by user.
+`message_id` and `request_id` are stored as hashes, so they are scoped by user and never parsed. `user_key` is the
+platform's user_id verbatim. Long ids that share a prefix are not a lookup problem on this build: a string
+attribute's id is an 8-byte prefix plus an 8-byte hash, and equality lookups seek on both (see
+`encoding/graph/thing/vertex_attribute.rs` in the pinned branch).
 
 ## Add
 

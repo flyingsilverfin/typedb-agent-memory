@@ -391,7 +391,6 @@ class ContractCheck:
             ("empty content", base("h", messages=[m("")])),
             ("missing content", base("i", messages=msg_drop("content"))),
             ("content a number", base("j", messages=[{"role": "user", "content": 42}])),
-            ("bad role", base("k", messages=[m("Caroline: hi", role="system")])),
             ("missing role", base("l", messages=msg_drop("role"))),
             ("timestamp a string", base("m", messages=[dict(m("Caroline: hi"), timestamp="yesterday")])),
             ("empty user_id", base("n", user_id="")),

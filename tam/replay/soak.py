@@ -221,7 +221,7 @@ class OwnerChecker:
 # ------------------------------------------------------------------------------------------------ scheduling
 class UserState:
     __slots__ = ("user", "state", "n_acked", "early", "early_i", "late", "adds_done", "complete", "pending_dups",
-                 "rng", "sampled")
+                 "rng", "sampled", "next_i", "busy")
 
     def __init__(self, user: PlannedUser, early: list, late: list, rng: random.Random):
         self.user = user
@@ -231,6 +231,7 @@ class UserState:
         self.adds_done = self.complete = self.sampled = False
         self.pending_dups = 0
         self.rng = rng
+        self.next_i, self.busy = 0, False  # fresh users: next Add to send, one in flight
 
     @property
     def quiescent(self) -> bool:
@@ -310,7 +311,9 @@ class Soak:
         self.stats = {"add": EndpointStats("add"), "add_clean": EndpointStats("add_clean"),
                       "search": EndpointStats("search"),
                       # steady state: random Searches of finished users, re-sends of acknowledged Adds
-                      "steady_search": EndpointStats("steady_search"), "steady_add": EndpointStats("steady_add")}
+                      "steady_search": EndpointStats("steady_search"), "steady_add": EndpointStats("steady_add"),
+                      # steady state: new Adds of fresh users (real writes, so restarts happen under write load)
+                      "steady_fresh": EndpointStats("steady_fresh")}
         self.steady_t0: Optional[float] = None
         self.steady_t1: Optional[float] = None
         self.ingest_t1: Optional[float] = None
@@ -798,14 +801,18 @@ class Soak:
         questions = [(st, q) for st in self.states.values() if st.complete for q in st.user.questions]
         acked = [(st, i) for st in self.states.values() for i, v in enumerate(st.state) if v == ACKED]
         print(f"[soak] steady state at {self.elapsed():.0f}s: random Searches over {len(questions)} questions of "
-              f"finished users, re-sending {len(acked)} acknowledged Adds at {self.a.steady_add_rate}/s", flush=True)
+              f"finished users, re-sending {len(acked)} acknowledged Adds at {self.a.steady_add_rate}/s, new Adds "
+              f"of fresh users at {self.a.steady_fresh_add_rate}/s", flush=True)
         workers = []
-        if questions:
+        fresh = self.a.steady_fresh_add_rate > 0
+        if questions or fresh:
             self.search_tasks = [loop.create_task(self._steady_searcher(questions, k))
                                  for k in range(self.a.searches)]
             workers.extend(self.search_tasks)
         if acked and self.a.steady_add_rate > 0:
             workers.append(loop.create_task(self._steady_resender(acked)))
+        if fresh:
+            workers.append(loop.create_task(self._steady_fresh(questions)))
         if workers:
             await asyncio.gather(*workers, return_exceptions=True)
         else:
@@ -817,6 +824,9 @@ class Soak:
     async def _steady_searcher(self, pool: list, k: int) -> None:
         rng = random.Random(f"{self.a.seed}:steady-search:{k}")
         while not self.stopping.is_set():
+            if not pool:  # only fresh users so far; their questions join once one is complete
+                await self._wait(self.stopping, 1.0)
+                continue
             try:
                 st, q = rng.choice(pool)
                 payload = st.user.search_payload(q, self.a.top_k)
@@ -869,6 +879,83 @@ class Soak:
                 next_t = now
             if next_t > now and await self._wait(self.stopping, next_t - now):
                 break
+
+    def _fresh_users(self, rng: random.Random):
+        """Users of the passes after the last one sent (make_pass(n), n > --max-passes) as `<tag>:fresh<k>:`."""
+        n, k = self.dispatch.next_pass, 1
+        while True:
+            users = self.plan.make_pass(n, label=f"fresh{k}")
+            rng.shuffle(users)  # a mix of datasets, not the largest users first
+            yield from users
+            n, k = n + 1, k + 1
+
+    async def _steady_fresh(self, pool: list) -> None:
+        """New Adds at --steady-fresh-add-rate over --steady-fresh-users users, one Add in flight per user."""
+        loop = asyncio.get_running_loop()
+        rng = random.Random(f"{self.a.seed}:fresh")
+        users = self._fresh_users(rng)
+        active: list[UserState] = []
+        interval = 1.0 / self.a.steady_fresh_add_rate
+        next_t = time.monotonic()
+        while not self.stopping.is_set():
+            while len(active) < self.a.steady_fresh_users:
+                user = next(users)
+                st = UserState(user, [], list(user.questions), random.Random(f"{self.a.seed}:{user.uid}"))
+                self.states[user.uid] = st
+                self.counts["fresh_users_started"] += 1
+                active.append(st)
+            free = [st for st in active if not st.busy and st.next_i < len(st.user.adds)]
+            if free:
+                st = rng.choice(free)
+                st.busy = True
+                task = loop.create_task(self._fresh_add(st, st.next_i, active, pool))
+                st.next_i += 1
+                self.dup_tasks.add(task)  # cancelled by the drain like the other steady requests
+                task.add_done_callback(self.dup_tasks.discard)
+            next_t += interval
+            now = time.monotonic()
+            if next_t < now - 1.0:
+                next_t = now
+            if next_t > now and await self._wait(self.stopping, next_t - now):
+                break
+
+    async def _fresh_add(self, st: UserState, i: int, active: list, pool: list) -> None:
+        user = st.user
+        try:
+            payload = user.add_payload(i, self.plan.datasets)
+            body = encode_json(payload)
+            async with self.add_slots:
+                st.state[i] = INFLIGHT
+                try:
+                    res = await self.client.add(payload, body=body)
+                except asyncio.CancelledError:
+                    st.state[i] = FAILED  # sent, never acknowledged: indeterminate
+                    self.counts["fresh_adds_cancelled"] += 1
+                    raise
+            n_msgs = user.adds[i].n_messages
+            self.stats["steady_fresh"].record(res, units=n_msgs)
+            self._log(res, "fresh")
+            if res.ok:
+                st.state[i] = ACKED
+                st.n_acked += 1
+                self.counts["fresh_adds_acked"] += 1
+                self.counts["fresh_messages_acked"] += n_msgs
+            else:
+                st.state[i] = FAILED
+                self.counts["fresh_adds_failed"] += 1
+            if st.next_i >= len(user.adds):  # that was the user's last Add
+                st.adds_done = True
+                st.complete = all(v == ACKED for v in st.state)
+                active.remove(st)
+                self.counts["fresh_users_completed" if st.complete else "fresh_users_with_failures"] += 1
+                if st.complete:
+                    pool.extend((st, q) for q in user.questions)  # searchable from now on
+        except asyncio.CancelledError:
+            pass
+        except Exception:
+            self._harness_error("fresh add")
+        finally:
+            st.busy = False
 
     async def _steady_resend(self, st: UserState, i: int) -> None:
         try:
@@ -1120,6 +1207,10 @@ class Soak:
                 "resends": {"ok": c["steady_resends_ok"], "failed": c["steady_resends_failed"],
                             "cancelled": c["steady_resends_cancelled"],
                             **self.stats["steady_add"].snapshot(win, span)},
+                "fresh": {"users_started": c["fresh_users_started"], "users_completed": c["fresh_users_completed"],
+                          "adds_acked": c["fresh_adds_acked"], "adds_failed": c["fresh_adds_failed"],
+                          "adds_cancelled": c["fresh_adds_cancelled"], "messages_acked": c["fresh_messages_acked"],
+                          **self.stats["steady_fresh"].snapshot(win, span)},
                 "owner_check": dict(self.owner.by_phase.get("steady", {}))}
 
     def _write_progress(self, final: bool, sampled: Optional[dict] = None) -> dict:
@@ -1131,12 +1222,13 @@ class Soak:
         rss = " ".join(f"rss={p['rss_mb']}MB" for p in rec["processes"].values() if p.get("rss_mb"))
         st = rec.get("steady")
         if st and rec["phase"] == "steady":
-            ss, sr = st["searches"], st["resends"]
+            ss, sr, sf = st["searches"], st["resends"], st["fresh"]
             print(f"[soak {rec['elapsed_s']:>8.0f}s] steady {st['elapsed_s']:.0f}s | searches ok {ss['ok']} fail "
                   f"{ss['failed']} ({ss['window']['per_s']}/s, p99 {ss['window']['latency_s'].get('p99', '-')}) | "
                   f"re-sends ok {sr['ok']} fail {sr['failed']} ({sr['window']['per_s']}/s, p99 "
-                  f"{sr['window']['latency_s'].get('p99', '-')}) | restarts {len(self.restarts)} | owner x-user "
-                  f"{self.owner.cross_user} {rss}".rstrip(), flush=True)
+                  f"{sr['window']['latency_s'].get('p99', '-')}) | fresh ok {sf['adds_acked']} fail "
+                  f"{sf['adds_failed']} (p99 {sf['window']['latency_s'].get('p99', '-')}) | restarts "
+                  f"{len(self.restarts)} | owner x-user {self.owner.cross_user} {rss}".rstrip(), flush=True)
             return rec
         print(f"[soak {rec['elapsed_s']:>8.0f}s] users {rec['users']['started']}/{rec['users']['completed']} "
               f"adds ok {a['acked']} fail {a['failed']} ({aw['per_s']}/s, p99 {aw['latency_s'].get('p99', '-')}) | "
@@ -1167,9 +1259,11 @@ class Soak:
         failed = {"adds_failed": self.counts["adds_failed"], "searches_failed": self.counts["searches_failed"],
                   "duplicate_resends_failed": self.faults["dup_failed"],
                   "steady_searches_failed": self.counts["steady_searches_failed"],
-                  "steady_resends_failed": self.counts["steady_resends_failed"]}
+                  "steady_resends_failed": self.counts["steady_resends_failed"],
+                  "steady_fresh_adds_failed": self.counts["fresh_adds_failed"]}
         add("no_failed_requests", sum(failed.values()) == 0,
-            f"{failed['adds_failed']} Adds, {failed['searches_failed']} Searches, "
+            f"{failed['adds_failed'] + failed['steady_fresh_adds_failed']} Adds, "
+            f"{failed['searches_failed']} Searches, "
             f"{failed['duplicate_resends_failed'] + failed['steady_resends_failed']} re-sends, "
             f"{failed['steady_searches_failed']} steady Searches", failed, "0",
             "every Add (after up to 32 attempts) and Search (6 attempts x requeues) ended in a valid 200; AML "
@@ -1212,11 +1306,16 @@ class Soak:
             "end to end per Add, retry waits and restart windows included; Adds whose first attempt the soak "
             "timed out on purpose, and duplicate re-sends, are left out of the gated figure")
         if self.steady_t0 is not None:
-            ss99, sa99 = self.stats["steady_search"].p99(), self.stats["steady_add"].p99()
+            ss99 = self.stats["steady_search"].p99()
+            re99, fr99 = self.stats["steady_add"].p99(), self.stats["steady_fresh"].p99()
             add("steady_search_p99_s", None if ss99 is None else ss99 < a.gate_search_p99, f"{ss99}", ss99,
                 f"< {a.gate_search_p99:g}", "steady state: random Searches of finished users, end to end")
-            add("steady_add_p99_s", None if sa99 is None else sa99 < a.gate_add_p99, f"{sa99}", sa99,
-                f"< {a.gate_add_p99:g}", "steady state: re-sends of acknowledged Adds, end to end")
+            seen = [x for x in (re99, fr99) if x is not None]
+            add("steady_add_p99_s", None if not seen else all(x < a.gate_add_p99 for x in seen),
+                f"fresh {fr99}, re-sends {re99}", {"fresh_p99": fr99, "resends_p99": re99},
+                f"< {a.gate_add_p99:g} each",
+                "steady state, end to end with restart windows: new Adds of fresh users (real writes) and "
+                "re-sends of acknowledged Adds, each held to the Add budget")
 
         readies = [r.get("ready_s") for r in self.restarts]
         went_down = [r for r in self.restarts if r.get("down_observed_at_s") is not None]
@@ -1268,7 +1367,15 @@ class Soak:
                 "resends_ok": c["steady_resends_ok"], "resends_failed": c["steady_resends_failed"],
                 "resends_per_s": round(c["steady_resends_ok"] / span, 3) if span > 0 else None,
                 "resend_latency_s": percentiles(self.stats["steady_add"].latency),
-                "restarts": restarts.get("steady", 0), "owner_check": dict(self.owner.by_phase.get("steady", {}))}
+                "restarts": restarts.get("steady", 0), "owner_check": dict(self.owner.by_phase.get("steady", {})),
+                "fresh": {"users_started": c["fresh_users_started"], "users_completed": c["fresh_users_completed"],
+                          "adds_acked": c["fresh_adds_acked"], "adds_failed": c["fresh_adds_failed"],
+                          "adds_cancelled": c["fresh_adds_cancelled"], "messages_acked": c["fresh_messages_acked"],
+                          "adds_per_s": round(c["fresh_adds_acked"] / span, 3) if span > 0 else None,
+                          "add_latency_s": percentiles(self.stats["steady_fresh"].latency),
+                          "attempts_hist": {str(k): v for k, v in
+                                            sorted(self.stats["steady_fresh"].attempts_hist.items())},
+                          "statuses": dict(self.stats["steady_fresh"].status)}}
         return out
 
     def _finish(self) -> int:
@@ -1285,6 +1392,9 @@ class Soak:
                          "users_completed": self.counts["users_completed"],
                          "adds_acked": self.counts["adds_acked"], "messages_acked": self.counts["messages_acked"],
                          "searches_ok": ss,
+                         "fresh_users_started": self.counts["fresh_users_started"],
+                         "fresh_adds_acked": self.counts["fresh_adds_acked"],
+                         "fresh_messages_acked": self.counts["fresh_messages_acked"],
                          "searches_before_last_add_share": round(self.counts["searches_before_last_add"] / ss, 3)
                          if ss else None},
             "last_progress": last, "faults": dict(self.faults), "restarts": self.restarts,
@@ -1361,6 +1471,10 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
                    help="steady state: re-sends of acknowledged Adds per second")
     g.add_argument("--steady-owner-sample", type=float, default=0.2,
                    help="steady state: share of Searches whose ids are owner-checked")
+    g.add_argument("--steady-fresh-add-rate", type=float, default=0.5,
+                   help="steady state: new Adds per second for fresh users (writes under restarts); 0 = none")
+    g.add_argument("--steady-fresh-users", type=int, default=4,
+                   help="steady state: fresh users written at once, one Add in flight each")
     g = p.add_argument_group("faults")
     g.add_argument("--dup-rate", type=float, default=0.05, help="re-send this share of acknowledged Adds")
     g.add_argument("--dup-delay", type=float, default=2.0, help="max seconds before a duplicate re-send")

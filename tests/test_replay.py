@@ -350,11 +350,13 @@ def scenarios(tmp_path_factory, synth):
                            ["--hours", "1", "--adds", "4", "--searches", "2", "--min-users", "13",
                             "--signal-drain-seconds", "5"]),
         "noadmin": Scenario(tmp, "noadmin", synth, ["--no-admin"], ["--hours", "0", "--min-users", "13"]),
-        # one pass, then steady state (random Searches, re-sends of acknowledged Adds) with restarts until --hours
+        # one pass, then steady state (random Searches, re-sends of acknowledged Adds, new Adds of fresh users)
+        # with restarts landing while fresh writes are in flight, until --hours
         "steady": Scenario(tmp, "steady", synth, ["--latency", "0.01,0.03"],
                            ["--hours", str(45 / 3600), "--max-passes", "1", "--min-users", "13", "--adds", "4",
-                            "--searches", "2", "--steady-add-rate", "40", "--restart-every", "0.25",
-                            "--restart-cmd", restart, "--drain-seconds", "20"]),
+                            "--searches", "2", "--steady-add-rate", "40", "--steady-fresh-add-rate", "5",
+                            "--steady-fresh-users", "3", "--restart-every", "0.25", "--restart-cmd", restart,
+                            "--drain-seconds", "20"]),
         # a service that stores every retry again: only the steady re-sends can duplicate anything here
         "steady_dup": Scenario(tmp, "steady_dup", synth, ["--broken", "dup-write"],
                                ["--hours", str(25 / 3600), "--max-passes", "1", "--min-users", "13", "--adds", "4",
@@ -472,7 +474,7 @@ def test_two_minute_soak_with_restarts(scenarios):
     assert rep["workload"]["searches_before_last_add_share"] > 0.1
 
 
-def test_steady_state_keeps_load_without_growing(scenarios):
+def test_steady_state_with_fresh_writes_through_restarts(scenarios):
     sc = scenarios["steady"]
     assert sc.wait(150) == 0, sc.soak.text()[-3000:]
     gate, rep = sc.gate(), sc.report()
@@ -482,8 +484,14 @@ def test_steady_state_keeps_load_without_growing(scenarios):
     assert steady["elapsed_s"] > 15 and steady["searches_ok"] > 50 and steady["resends_ok"] > 50
     assert steady["searches_failed"] == steady["resends_failed"] == 0
     assert steady["restarts"] >= 1 and steady["owner_check"]["ids"] > 0
-    assert {c["name"] for c in gate["criteria"]} >= {"steady_search_p99_s", "steady_add_p99_s"}
-    assert rep["verification"]["users"] == 15 and rep["verification"]["mismatches"] == 0
+    fresh = steady["fresh"]
+    assert fresh["adds_acked"] > 20 and fresh["messages_acked"] > fresh["adds_acked"] and fresh["adds_failed"] == 0
+    assert fresh["users_completed"] >= 1
+    assert set(fresh["statuses"]) - {"200"}, fresh  # fresh writes were in flight during a restart, and retried
+    p99 = next(c for c in gate["criteria"] if c["name"] == "steady_add_p99_s")
+    assert p99["pass"] and p99["value"]["fresh_p99"] is not None and p99["value"]["resends_p99"] is not None
+    # fresh users are verified exactly like the ingest users
+    assert rep["verification"]["users"] == 15 + fresh["users_started"] and rep["verification"]["mismatches"] == 0
     lines = [json.loads(x) for x in (sc.out / "progress.jsonl").read_text().splitlines()]
     assert lines[0]["phase"] == "ingest" and any(x["phase"] == "steady" and x["steady"] for x in lines)
 

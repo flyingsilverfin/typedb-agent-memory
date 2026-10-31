@@ -44,7 +44,6 @@ from tam.typedb import ServerDied, TypeDB, TypeDBConnectionError, TypeDBError
 log = logging.getLogger("tam.service")
 
 ROLES = ("user", "assistant", "system", "tool")  # schema @values of `speaker`
-AML_ROLES = ("user", "assistant")  # what AML sends; anything else is rejected
 # speaker_name: the first "<label>: " prefix, on the first line and under 100 characters. Informational only: AML's
 # scored LoCoMo traffic sends every message as role "user" with the speaker only in this label, and some datasets
 # start content with non-speaker prefixes ("Corpus: {json}"). Nothing in Add or Search depends on role or label.
@@ -241,11 +240,14 @@ def parse_add(body: Any, max_messages: int = 2000) -> AddRequest:
         if not isinstance(m, dict):
             raise BadRequest(where + " must be an object")
         role_raw = m.get("role")
-        # AML: "The message role is user or assistant." Anything else is a malformed payload (400). The role is
-        # validated only; nothing downstream reads meaning into it.
-        if role_raw not in AML_ROLES:
-            raise BadRequest("%s.role must be \"user\" or \"assistant\"" % where)
-        role = role_raw
+        # AML: "Each item includes role and non-empty content." A missing or non-string role is malformed (400).
+        # Any role string is accepted, because AML never retries a 400 and a rejected chunk would be lost: it is
+        # stored as the speaker when the schema allows it (user, assistant, system, tool), otherwise as "user".
+        # Nothing downstream reads meaning into the role.
+        _check_text(where + ".role", role_raw)
+        role = role_raw.strip().lower()
+        if role not in ROLES:
+            role = "user"
         content = _check_text(where + ".content", m.get("content"))
         ts = timestamp_to_datetime(m.get("timestamp"), where)
         cm: dict[str, Any] = {"content": content}

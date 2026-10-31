@@ -42,12 +42,13 @@ def test_parse_add_rejects(bad):
         parse_add(bad)
 
 
-def test_parse_add_accepts_only_aml_roles():
-    """AML sends role "user" or "assistant". Other values are malformed (400); the role carries no meaning."""
-    req = parse_add(add_body(messages=[{"role": "user", "content": "Gina: a"}, {"role": "assistant", "content": "b"}]))
-    assert [m.role for m in req.messages] == ["user", "assistant"]
-    for bad in ({"role": "Assistant", "content": "x"}, {"role": "system", "content": "x"},
-                {"role": "narrator", "content": "x"}, {"content": "x"}, {"role": None, "content": "x"}):
+def test_parse_add_roles_required_but_not_interpreted():
+    """A role is required (400 without one); any role string is accepted and never drives behaviour."""
+    req = parse_add(add_body(messages=[{"role": "user", "content": "Gina: a"}, {"role": "Assistant", "content": "b"},
+                                       {"role": "system", "content": "c"}, {"role": "narrator", "content": "d"}]))
+    assert [m.role for m in req.messages] == ["user", "assistant", "system", "user"]
+    for bad in ({"content": "x"}, {"role": None, "content": "x"}, {"role": 3, "content": "x"},
+                {"role": "", "content": "x"}):
         with pytest.raises(BadRequest):
             parse_add(add_body(messages=[bad]))
 
