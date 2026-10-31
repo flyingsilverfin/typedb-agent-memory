@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# datasets, embeddings caches and run outputs are reproducible from scripts/ and never committed
+data/
+runs/
+# TypeDB binaries and database files
+server/dist/
+var/
+.env
+.ruff_cache/

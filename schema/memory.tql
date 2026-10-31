@@ -1,0 +1,233 @@
+# AML structured memory on TypeDB: schema draft v0 (2026-10-30)
+# Base: "Structure in Agentic Memory" (TypeDB blog, 2026-10-26). Changes from the blog are marked "NEW" or "CHANGED".
+# Targets the vector-search branch (typedb/typedb PR #8014, snapshot ecb0ed89):
+# vector attributes need @index(hnsw:cosine), and the server needs --experimental-vector-search-enabled=true.
+
+define
+
+# ---------- attributes (blog) ----------
+attribute content, value string;
+attribute recorded_at, value datetime;          # when the system learned it
+attribute valid_from, value datetime;
+attribute valid_to, value datetime;
+attribute status, value string @values("activated", "resolving", "archived", "deleted");
+attribute confidence, value double @range(0.0..100.0);
+attribute name, value string;
+attribute speaker, value string @values("user", "assistant", "system", "tool");
+attribute message_id, value string;
+
+# ---------- attributes (NEW / CHANGED) ----------
+# CHANGED: the blog's single `embedding` becomes two indexed types, so messages and memories get separate
+# HNSW indexes. Search is per exact attribute type, and the blog's line is rejected without @index.
+attribute mem_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+attribute msg_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+attribute user_key, value string;               # AML user_id, the isolation scope
+attribute session_key, value string;            # AML session_id, scoped by user
+attribute request_id, value string;             # AML Add request_id (idempotency)
+attribute payload_hash, value string;
+attribute speaker_name, value string;           # "Caroline", parsed from the platform's content prefix
+attribute said_at, value datetime;              # message timestamp (platform Unix ms)
+attribute seq, value integer;                   # order within the session
+attribute occurred_from, value datetime;        # NEW event time, resolved to an absolute date
+attribute occurred_to, value datetime;
+attribute time_granularity, value string @values("instant", "day", "week", "month", "year", "unknown");
+attribute time_expression, value string;        # original phrase, e.g. "last Tuesday"
+attribute fact_key, value string;               # normalised subject|property, e.g. "user|employer", for supersession candidates
+attribute subject_kind, value string @values("person", "place", "organisation", "object", "activity", "topic", "other");
+attribute sensitive, value boolean;
+
+# ---------- isolation root (NEW) ----------
+entity memory_space,
+    owns user_key @key,
+    plays ownership:owner;
+
+# ---------- raw episodic layer: provenance AND the verbatim backbone that Search returns ----------
+entity source_record @abstract,
+    owns recorded_at,
+    plays sourcing:evidence;
+
+entity chat_source sub source_record,           # one platform message
+    owns message_id @key,                       # short scoped hash (user, session, request, index)
+    owns speaker @card(1),
+    owns speaker_name,
+    owns content @card(1),
+    owns msg_embedding,
+    owns said_at,
+    owns seq @card(1),
+    plays ownership:owned,
+    plays containment:part,
+    plays mention:mentioner,
+    plays retraction:request,
+    plays retraction:retracted;
+
+entity session,
+    owns session_key @key,                      # scoped: "<user hash>:<session_id>"
+    plays ownership:owned,
+    plays containment:whole;
+
+entity add_request,                             # NEW idempotency ledger for Add retries
+    owns request_id @key,
+    owns payload_hash,
+    owns recorded_at,
+    plays ownership:owned;
+
+entity subject,                                 # NEW people, places and things mentioned (per memory_space)
+    owns name @card(1..),
+    owns subject_kind,
+    plays ownership:owned,
+    plays mention:subject;
+
+# ---------- structured memory layer (blog, extended) ----------
+entity memory @abstract,
+    owns content @card(1),
+    owns mem_embedding @card(1),
+    owns recorded_at @card(1),
+    owns status @card(1),
+    owns valid_from,
+    owns valid_to,
+    owns time_granularity,                       # v0.2 (2026-10-30): moved up from event_memory so valid_from carries a precision on every memory kind; not yet re-run on the alpha
+    owns time_expression,
+    owns confidence,
+    owns fact_key,
+    owns sensitive,
+    plays ownership:owned,
+    plays sourcing:sourced,
+    plays supersession:superseded,
+    plays supersession:successor,
+    plays extension:base,
+    plays extension:addition,
+    plays derivation:premise,
+    plays derivation:conclusion,
+    plays causation:cause,
+    plays causation:effect,
+    plays conditioning:condition,
+    plays conditioning:dependent,
+    plays conflict:claim,
+    plays succession:predecessor,
+    plays succession:follower,
+    plays grouping:member,
+    plays mention:mentioner,
+    plays retraction:retracted;
+
+entity long_term_memory sub memory;
+entity user_memory sub memory;
+entity preference_memory sub memory;
+entity skill_memory sub memory;
+entity tool_trajectory_memory sub memory;
+entity summary_memory sub memory,
+    plays grouping:summary;
+entity event_memory sub memory,                 # NEW something that happened, with event time
+    owns occurred_from,
+    owns occurred_to;
+
+# ---------- relations (blog) ----------
+relation ownership,
+    relates owner @card(1),
+    relates owned @card(1);
+
+relation sourcing,
+    relates evidence @card(1..),
+    relates sourced @card(1);
+
+relation supersession,
+    relates superseded @card(1),
+    relates successor @card(1),
+    owns recorded_at;
+
+relation extension,
+    relates base @card(1),
+    relates addition @card(1);
+
+relation derivation,
+    relates premise @card(1..),
+    relates conclusion @card(1);
+
+relation causation,
+    relates cause @card(1),
+    relates effect @card(1);
+
+relation conditioning,
+    relates condition @card(1),
+    relates dependent @card(1);
+
+relation conflict,
+    relates claim @card(2),
+    owns recorded_at;
+
+relation succession,
+    relates predecessor @card(1),
+    relates follower @card(1);
+
+relation grouping,
+    relates summary @card(1),
+    relates member @card(1..);
+
+# ---------- relations (NEW) ----------
+relation containment,                           # session contains message
+    relates whole @card(1),
+    relates part @card(1);
+
+relation mention,                               # memory or message mentions a subject
+    relates mentioner @card(1),
+    relates subject @card(1);
+
+relation retraction,                            # "forget that" / "don't keep X": suppress memories and messages
+    relates request @card(1),
+    relates retracted @card(1..),
+    owns recorded_at;
+
+# ---------- functions ----------
+# Blog's current_memories, scoped to a memory_space; also excludes facts whose validity ended before $now.
+# AML Search sends no clock, so $now = the latest said_at seen for this user (the conversation's present).
+fun current_memories($space: memory_space, $now: datetime) -> { memory }:
+  match
+      $_ isa ownership, links (owner: $space, owned: $memory);
+      $memory isa memory, has status "activated";
+      not { $_ isa supersession, links (superseded: $memory); };
+      not { $memory has valid_to $end; $end < $now; };
+      not { $_ isa retraction, links (retracted: $memory); };   # v0.1: validation found retracted memories stayed current
+  return { $memory };
+
+# Everything a memory replaced, transitively, for "[CURRENT …; earlier: …]" rendering (D1).
+fun superseded_chain($m: memory) -> { memory }:
+  match
+      { $_ isa supersession, links (successor: $m, superseded: $old); }
+      or
+      {
+          let $mid in superseded_chain($m);
+          $_ isa supersession, links (successor: $mid, superseded: $old);
+      };
+  return { $old };
+
+# The other side of a recorded contradiction (D2).
+fun conflict_partners($m: memory) -> { memory }:
+  match
+      $_ isa conflict, links (claim: $m, claim: $other);
+      not { $other is $m; };
+  return { $other };
+
+# Messages that must not be returned: retracted directly, or the evidence for a retracted memory (D3, H2).
+# Deliberately over-suppresses: a message that also supports a live memory is hidden too, because the raw text
+# would leak the retracted detail; the live memory is still returned as its own record.
+fun suppressed_messages($space: memory_space) -> { chat_source }:
+  match
+      $_ isa ownership, links (owner: $space, owned: $msg);
+      $msg isa chat_source;
+      {
+          $_ isa retraction, links (retracted: $msg);
+      } or {
+          $_ isa retraction, links (retracted: $rm);
+          $_ isa sourcing, links (sourced: $rm, evidence: $msg);
+      };
+  return { $msg };
+
+# Blog's recursive evidence trace (B2/B3 explanations).
+fun evidence($memory: memory) -> { memory }:
+  match
+      { $_ isa derivation, links (premise: $premise, conclusion: $memory); }
+      or
+      {
+          let $step in evidence($memory);
+          $_ isa derivation, links (premise: $premise, conclusion: $step);
+      };
+  return { $premise };

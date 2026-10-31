@@ -1,0 +1,54 @@
+{
+  "comment": "Pinned TypeDB vector-search snapshot. server/fetch.py downloads and verifies it; server/ctl.py runs it. Keep this pin until a newer snapshot has passed tests/test_schema.py and scripts/check_vector_scale.py.",
+  "pinned": {
+    "commit": "ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb",
+    "sha12": "ecb0ed89b9f8",
+    "commit_date": "2026-10-29T18:01:29Z",
+    "commit_title": "wip",
+    "reports_version": "TypeDB CE 3.14.1",
+    "pr": "typedb/typedb#8014",
+    "pr_url": "https://github.com/typedb/typedb/pull/8014",
+    "pr_title": "Introduce vector value type and HNSW-indexed cosine similarity search",
+    "branch": "vector-search-impl-indexing",
+    "required_flags": [
+      "--experimental-vector-search-enabled=true",
+      "--development-mode.enabled=true"
+    ],
+    "validated": "2026-10-30 on the alpha (research validation, schema v0.1); 2026-10-31 with this pin (schema v0.2, see server/VALIDATION.md)"
+  },
+  "platforms": {
+    "linux-arm64": {
+      "url": "https://repo.typedb.com/public/public-snapshot/raw/names/typedb-all-linux-arm64/versions/ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb/typedb-all-linux-arm64-ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb.tar.gz",
+      "archive": "tar.gz",
+      "size": 34738341,
+      "sha256": "7829d38dc6e29802567a42c29f943ef7a79f5c72b5c81aea5afb0f68d98089bc",
+      "server_bin_sha256": "aa6326af90fd24d5bfe16cf2793ca77dff2747f77dd1f5aea89658f0e9371f79"
+    },
+    "linux-x86_64": {
+      "url": "https://repo.typedb.com/public/public-snapshot/raw/names/typedb-all-linux-x86_64/versions/ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb/typedb-all-linux-x86_64-ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb.tar.gz",
+      "archive": "tar.gz",
+      "size": 35520073,
+      "sha256": "3a6d59c97ac7a4d92e8f95ca95c70ce9756c38b63280daa44feb4802013adf29",
+      "server_bin_sha256": "4462faf83661b02d65bd12a3de0a258a39acb0cf5b2c7eb674a689d884a8d3ff"
+    },
+    "mac-arm64": {
+      "url": "https://repo.typedb.com/public/public-snapshot/raw/names/typedb-all-mac-arm64/versions/ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb/typedb-all-mac-arm64-ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb.zip",
+      "archive": "zip",
+      "size": 31817199,
+      "sha256": "2bb6f73df8e34adb7f26481855ca70185b7cc36217bda37cb377ecf7de83c8d5",
+      "server_bin_sha256": "ad096199cb692faacfe33aedb0874582047086e0eb1769e3bcbed4174cebef70"
+    }
+  },
+  "candidate_newer": null,
+  "last_check": {
+    "date": "2026-10-31",
+    "pr_head": "ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb",
+    "pr_updated_at": "2026-10-29T18:01:38Z",
+    "pr_state": "OPEN, review decision CHANGES_REQUESTED",
+    "branch_head": "ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb",
+    "newest_snapshot_for_branch": "ecb0ed89b9f8949db8be56bd48b4a37501b0e1cb (uploaded 2026-10-29T19:26Z, linux-arm64)",
+    "newest_snapshot_overall": "77d1bd0e11fbd94fdebc5537573320e81d8b8bc5 (2026-10-29) is master HEAD, not the vector branch. It adds one commit the branch lacks: 'Don't let transaction services excessively hold query manager refs (#8040)'. It has no vector support",
+    "checksums": "all three sha256 values match the checksum_sha256 that the Cloudsmith API reports for the same files",
+    "how": "gh pr view 8014 -R typedb/typedb --json headRefOid,updatedAt,commits; https://api.cloudsmith.io/v1/packages/typedb/public-snapshot/?query=name:typedb-all-<platform>&sort=-date"
+  }
+}

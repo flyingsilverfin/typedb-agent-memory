@@ -1,0 +1,27 @@
+[project]
+name = "typedb-agent-memory"
+version = "0.0.1"
+description = "Agent memory on TypeDB: a verbatim message backbone plus a typed governance layer, built for the Agent Memory Leaderboard"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "numpy>=2.0",
+    "tiktoken>=0.8",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tam", "server"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "server: needs the pinned TypeDB server running (python -m server.ctl start)",
+    "ollama: needs the model server reachable at TAM_MODEL_URL",
+]
