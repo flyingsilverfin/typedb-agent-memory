@@ -140,3 +140,16 @@ def test_ordering_questions_get_lines_in_date_order():
     assert current_state_lines(view, q, vecs, order="omit") == []
     assert is_ordering("Can you list the order in which I brought up the features?")
     assert not is_ordering("What is my sprint deadline?")
+
+
+def test_timeline_lines_list_values_in_the_order_said():
+    from tam.typed.render import timeline_lines
+    view = StoreView(_store().dump())
+    vecs = {m["mid"]: np.ones(4, dtype=np.float32) / 2 for m in view.dump["memories"]}
+    lines = timeline_lines(view, np.ones(4, dtype=np.float32) / 2, vecs, n=10)
+    text = {l.content.split(":")[0] + ":" + l.content.split(":")[1] for l in lines}
+    city = next(l.content for l in lines if "home city" in l.content)
+    assert city == ("[Memory timeline] user: home city: Berlin (said 2026-03-03) → "
+                    "Munich (from week of 2026-06-01; said 2026-06-09, latest)")
+    flask = next(l.content for l in lines if "flask routes" in l.content)
+    assert "The user has never written Flask routes (said 2026-06-09, latest)" in flask and text

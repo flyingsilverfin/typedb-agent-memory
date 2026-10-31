@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from tam import config  # noqa: E402
 from tam.tier1.items import Item, normalise_items, write_items  # noqa: E402
-from tam.typed.render import StoreView, current_state_lines, is_ordering, prepend  # noqa: E402
+from tam.typed.render import StoreView, current_state_lines, is_ordering, prepend, timeline_lines  # noqa: E402
 
 ITEMS = {
     "beam_100k": ROOT / "runs/arms/t1items/items/A2_fitw0@8192_beam_100k.jsonl",
@@ -43,6 +43,23 @@ def load_items_for(path: Path, qa_ids: set) -> dict[str, list[Item]]:
             if rec["qa_id"] in qa_ids:
                 out[rec["qa_id"]] = normalise_items(rec)
     return out
+
+
+_POS: dict = {}
+
+
+def positions(user_id: str) -> dict:
+    """message id -> (date, position in the user's stream), to order timeline values by their latest mention."""
+    if user_id not in _POS:
+        from scripts.typed_sample import load_adds
+        from tam.typed.resolve import ms_to_datetime
+        out, upos = {}, 0
+        for add in load_adds(user_id):
+            for m, mid in zip(add["messages"], add["_message_ids"]):
+                out[mid] = (ms_to_datetime(m.get("timestamp")).date().isoformat(), upos)
+                upos += 1
+        _POS[user_id] = out
+    return _POS[user_id]
 
 
 def build(a) -> None:
@@ -67,10 +84,16 @@ def build(a) -> None:
         qvecs = emb.embed_queries([q["query"] for q in qs])
         for q, qv in zip(qs, qvecs):
             view = StoreView(stores[q["user_id"]])
-            cur = view.current()
-            vecs = dict(zip([m["mid"] for m in cur], emb.embed([m["text"] for m in cur])))
             order = a.ordering if is_ordering(q["query"]) else "score"
-            lines = current_state_lines(view, qv, vecs, n=a.n_lines, order=order, conflict_style=a.conflict_style)
+            if a.render == "timeline":
+                ms = [m for m in view.dump["memories"] if m["mid"] not in view.retracted]
+                vecs = dict(zip([m["mid"] for m in ms], emb.embed([m["text"] for m in ms])))
+                lines = timeline_lines(view, qv, vecs, n=a.n_lines, order=order, pos=positions(q["user_id"]))
+            else:
+                cur = view.current()
+                vecs = dict(zip([m["mid"] for m in cur], emb.embed([m["text"] for m in cur])))
+                lines = current_state_lines(view, qv, vecs, n=a.n_lines, order=order,
+                                            conflict_style=a.conflict_style)
             typed[q["qa_id"]] = prepend(lines, base[q["qa_id"]], budget=a.budget, suppressed=view.suppressed())
             lines_log.append({"qa_id": q["qa_id"], "governance": q["governance"], "query": q["query"], "order": order,
                               "gold": q["answer"], "lines": [l.content for l in lines],
@@ -135,6 +158,8 @@ def main(argv):
     ap.add_argument("--out", default=str(ROOT / "runs/typed/smoke"))
     ap.add_argument("--n-lines", type=int, default=10)
     ap.add_argument("--budget", type=int, default=8192)
+    ap.add_argument("--render", choices=["lines", "timeline"], default="lines",
+                    help="current-state lines (Phase A to B0.2) or per-slot timelines (v3c)")
     ap.add_argument("--conflict-style", choices=["said-both", "versus"], default="said-both",
                     help="how a conflict line is worded (B0.2: said-both; Phase A and B0: versus)")
     ap.add_argument("--ordering", choices=["score", "date", "omit"], default="score",

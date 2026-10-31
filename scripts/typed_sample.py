@@ -78,6 +78,11 @@ CONFIGS = {
             "ordered_never": True, "keep_changes": True},
     "v3b": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60,
             "ordered_never": True, "keep_changes": True, "require_update_flag": True},
+    # v3c: v3a's store (the same "same thing?" grouping); Search renders per-slot timelines instead of
+    # current-state lines and uses none of the resolver's supersession or conflict links
+    # (scripts/typed_smoke.py --render timeline).
+    "v3c": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60,
+            "ordered_never": True, "keep_changes": True},
 }
 
 

@@ -26,7 +26,7 @@ proposed below.
 | `scripts/typed_calibrate.py` | B0: cosine of every judged link, and the "same thing?" threshold curve |
 | `scripts/typed_review_blind.py` | B0: a blind review set (new sample + Phase A controls, shuffled, renamed) and its key |
 | `scripts/typed_pairs.py` | B0: were the statement pairs behind the BEAM contradiction questions linked? |
-| `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (v2), `b02/v3a/` and `b02/v3b/` (B0.2, one shared model pass), each round's `review_blind.md`, `labels_blind.json`, `blind/key.json`; smokes in `smoke/`, `b0/smoke_dedup/`, `b02/smoke_v3a/`, `b02/smoke_v3b/` |
+| `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (v2), `b02/v3a/`, `b02/v3b/`, `b02/v3c/` (B0.2 and v3c, one shared model pass), each round's `review_blind.md`, `labels_blind.json`, `blind/key.json`; smokes in `smoke/`, `b0/smoke_dedup/`, `b02/smoke_v3a/`, `b02/smoke_v3b/`, `b02/smoke_v3c/` |
 
 ## Phase A in one paragraph
 
@@ -41,6 +41,58 @@ to 4 of 5 correct (two through real supersession chains, one by ranking), left c
 unchanged (0.85 both). n = 17 is a plumbing check, not a result. (B0 and B0.2 below.) The lever for Phase B is key quality, not scale:
 fix the keys (prompt and a code-side "same thing?" check) and gate on supersession precision before spending
 70+ Mac-hours.
+
+## v3c: per-slot timelines instead of current-state lines (replay only)
+
+v3c reuses the B0.2 extraction (no new model calls) and v3a's store, so the same "same thing?" grouping (variants
+`slot#n` at cosine ≥ 0.80), but Search ignores every supersession and conflict decision. For the 10 slot variants
+most similar to the question (best cosine of any of their memories), one line lists every value the user gave in
+the order they last said it, with dates and explicit starts, and marks the latest; never-claims, yes/no values and
+negations appear as their sentence; a many-valued slot lists its items without an order; retracted memories are
+left out; event-ordering questions get the lines in the order first said (`render.timeline_lines`,
+`scripts/typed_smoke.py --render timeline`, config `v3c`).
+
+```
+[Memory timeline] dashboard api: response time ms: 300 (said 2024-04-05) → 250 (said 2024-04-05, latest)
+[Memory timeline] user: friend location: Chicago (said 2023-05-24) → suburbs (said 2023-05-27, latest)
+[Memory, several values] budget tracker project: flask login integration: Flask-Login (said 2024-04-05); Craig Baker has never actually integrated Flask-Login into the budget tracker project (said 2024-04-05)
+```
+
+**Smoke (17 questions, in-sample):** no lines 10.7, v3a 26.7, v3b 26.7, **v3c 26.0**. Knowledge update 4/5 in all
+three; contradiction 0.06 in all (and with no lines); temporal 0.07 / 0.04 / 0.04 / 0.02.
+
+| Question | No lines | v3a / v3b | v3c | Why |
+| --- | --- | --- | --- | --- |
+| KU dashboard API time | 250ms ✓ | 250ms ✓ | 250 ms ✓ | the raw messages already suffice |
+| KU commits merged | 150 ✗ | 165 ✓ | 165 ✓ | 165 and 150 sit under two keys (`commit count`, `commits count`); the 165 line ranks first in every rendering |
+| KU first-sprint deadline | April 1 ✗ | 2024-04-01 ✗ | 2024-04-01 ✗ | v3c shows `sprint 1: deadline: 2024-04-01 → 2024-04-05 (latest)`, but a second line `portfolio site: sprint 1 deadline: 2024-04-01` (another key) and the raw messages repeat April 1; the reader takes April 1 |
+| KU gallery cards | 6 ✗ | 10 ✓ | 10 ✓ | a "10 cards" line in every rendering |
+| KU Rachel's move | Chicago ✗ | suburbs ✓ | suburbs ✓ | v3a/v3b: supersession via the echo-guard fix; v3c: the timeline `Chicago → suburbs (latest)` |
+| CR Flask routes | Yes ✗ | Yes ✗ | Yes ✗ | the never-claim was not extracted, so no line can show it |
+| CR Flask-Login | Yes ✗ | No ✗ | No ✗ | the never-claim is in the lines (a conflict line in v3a/v3b, a two-value line in v3c); the reader switches to "No" instead of saying the user said both |
+| CR Bootstrap | No (0.25) | No (0.25) | No (0.25) | both sides are shown in every rendering; the reader answers with one side |
+| CR contact-form API | No ✗ | No ✗ | No ✗ | the gold contradiction pairs two statements the extractor never linked or kept together |
+
+So timelines match current-state lines on knowledge updates without any link decision, do no better on
+contradictions (the reader picks one side whatever the format), and are slightly worse on event ordering (conv-3
+eo:0 0.17 → 0.02, conv-3 eo:1 0.09 → 0.15, conv-1 eo:1 0.03 → 0.00).
+
+**How much harm do v3a's wrong supersessions do?** In current-state lines a superseded memory is no longer a
+current line; it appears only as "Earlier: … (replaced …)" inside its successor's line, marked outdated. Of v3a's
+13 wrong supersessions:
+
+* **6 mark a value that is still true as replaced**: 4 different things under one key (the 150KB CSS+JS budget
+  "replaced" by a 100KB CSS-only budget; the 200KB per-image cap by one profile image's 45KB; the April 2 peer
+  review by a separate April 15 one; the 85% function-coverage goal by a 90% module-coverage goal), one where the
+  current line understates (Marshmallow 3.19.0 in use → "wants to use Marshmallow"), and one where a true 250 ms
+  latency is "replaced" by a test result without it.
+* **7 are harmless to the reader**: the current memory says the same thing (1.4 s / 1400 ms; 180KB twice; three
+  Python 3.11 ↔ 3.11.2 flips, with another current memory saying 3.11 and Flask 2.3.1) or the links cycle among
+  restatements of one Formspree test.
+
+None of the 6 harmful links touched a smoke question. Timelines (v3c) have no such failure mode: every value stays
+visible with its date, and the cost moves to the reader, who must pick the latest (which it did on Rachel and the
+counts, and did not on the sprint deadline).
 
 ## B0.2: ordered never-claims, "the user said both", and the extractor's change flag (gate failed)
 

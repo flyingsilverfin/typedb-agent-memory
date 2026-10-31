@@ -188,3 +188,81 @@ def prepend(lines: list[Line], items: list[Item], budget: Optional[int] = None, 
             used += cost
         out = keep
     return out
+
+
+# ------------------------------------------------------------------------------------------------ timelines (v3c)
+_WEAK_VALUES = {"yes", "no", "never", "none", "true", "false", "not", ""}
+
+
+def _label(slot: str) -> str:
+    thing, _, attr = slot.partition("|")
+    return f"{thing.replace('_', ' ')}: {attr.replace('_', ' ')}" if attr else thing.replace("_", " ")
+
+
+def _entry(m: dict) -> str:
+    """One value of a timeline: the value (or, for a never-claim, a yes/no value or a negation, the sentence),
+    with when it was said and, for an explicit time, its start at its precision."""
+    first = (m.get("nvalue", "").split() or [""])[0]
+    if m["value"].strip().lower() in _WEAK_VALUES or first == "never" or m.get("tense") == "ever" or m.get("neg"):
+        what = _sentence(m)
+    else:
+        what = m["value"].strip()
+    when = []
+    st = m.get("start") or {}
+    if st.get("source") == "explicit" and st.get("label"):
+        when.append(f"from {st['label']}")
+    stated = m.get("stated") or []
+    if stated:
+        when.append("said " + stated[0] + (f", again {', '.join(stated[1:3])}" if len(stated) > 1 else ""))
+    if m.get("tense") == "past":
+        when.append("ended")
+    return f"{what} ({'; '.join(when)})" if when else what
+
+
+def timeline_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[str, np.ndarray], n: int = 10,
+                   order: str = "score", pos: Optional[dict] = None, max_entries: int = 5) -> list[Line]:
+    """v3c: one line per slot variant, listing every value the user gave it in the order they said it, with no
+    supersession or conflict decision. Variants come from the resolver's "same thing?" grouping (key `slot#n`);
+    a many-valued slot lists its items without an order. Groups are ranked by the best cosine of their memories
+    to the question; order="date" puts the lines in the order their first value was said. Retracted memories are
+    left out. pos maps a message id to (date, stream position), to order values by their latest mention."""
+    groups: dict[str, list[dict]] = {}
+    for m in view.dump["memories"]:
+        if m["mid"] in view.retracted or m["mid"] not in mem_vecs:
+            continue
+        groups.setdefault(m["key"] if m["card"] == "one" else m["slot"], []).append(m)
+    if not groups:
+        return []
+
+    def last_said(m):
+        if pos:
+            ps = [pos[e] for e in m["evidence"] if e in pos]
+            if ps:
+                return max(ps)
+        return ((m.get("stated") or [""])[-1], m.get("upos", 0))
+
+    def first_said(m):
+        return ((m.get("stated") or [""])[0], m.get("upos", 0))
+
+    scored = []
+    for g, ms in groups.items():
+        best = max(float(mem_vecs[m["mid"]] @ query_vec) for m in ms)
+        scored.append((best, g, ms))
+    scored.sort(key=lambda x: -x[0])
+    out = []
+    for best, g, ms in scored[:n]:
+        ms = sorted(ms, key=last_said)
+        many = ms[0]["card"] == "many"
+        shown = ms[-max_entries:]
+        entries = [_entry(m) for m in shown]
+        if not many and len(entries) > 1:
+            entries[-1] = entries[-1][:-1] + ", latest)" if entries[-1].endswith(")") else entries[-1] + " (latest)"
+        body = ("; " if many else " → ").join(entries)
+        if len(ms) > len(shown):
+            body = f"({len(ms) - len(shown)} earlier values) " + body
+        head = "[Memory timeline]" if not many else "[Memory, several values]"
+        out.append((min(first_said(m) for m in ms), Line(ms[-1]["mid"], best, f"{head} {_label(ms[0]['slot'])}: {body}")))
+    if order == "date":
+        out.sort(key=lambda x: x[0])
+    return [l for _, l in out]
+
