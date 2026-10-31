@@ -7,13 +7,30 @@ code is `tam/datasets/`; the contract tests are `tests/test_datasets.py`.
 ```
 python scripts/prepare_datasets.py all            # or: locomo_refined longmemeval_s beam_100k beam_1m
 python scripts/prepare_datasets.py beam_1m --force # re-download and rebuild
-python -m pytest tests/test_datasets.py            # contract checks over every prepared dataset
+python scripts/prepare_datasets.py locomo_refined --locomo-shape official   # default: alluser
+python scripts/prepare_datasets.py beam_100k --beam-markers strip           # default: keep
+python -m pytest tests/test_datasets.py            # fixture end-to-end tests + contract checks
 ```
 
 Raw downloads land in `data/raw/<name>/`, outputs in `data/prepared/<name>/` (both gitignored). Every input
 is pinned (git commit + sha256 or git blob id, Hugging Face commit + LFS sha256) and verified on download. A
-re-run is a no-op unless the pinned inputs or the loader code changed. A full first run takes a few minutes,
-mostly downloads (≈450 MB raw); data/ then holds ≈900 MB (raw + prepared).
+re-run is a no-op unless the pinned inputs, the rendering options or the loader code changed. A full first run
+takes a few minutes, mostly downloads (≈450 MB raw); data/ then holds ≈900 MB (raw + prepared).
+
+Rendering options (recorded in each manifest and in its `input_fingerprint`, so switching rebuilds):
+
+| Option | Dataset | Values | Effect |
+| --- | --- | --- | --- |
+| `--locomo-shape` | locomo_refined | `alluser` (default), `official` | `alluser`: every message role `user`, speaker only in the content label. `official`: the dataset's roles. Content, ids, chunks and evidence are byte-identical between the two (checked on the full dataset). |
+| `--beam-markers` | beam_100k, beam_1m | `keep` (default), `strip` | `strip` removes BEAM's `->-> b,n` turn markers (`beam.strip_markers`; all 31,734 markers in both splits, none left behind, no message emptied). Shorter content can move Add boundaries. |
+
+`TAM_LOCOMO_LOCAL_DIR` (optional, `os.pathsep`-separated) names local copies of LoCoMo-Refined: they are used
+only if the pinned download fails, and their sha256 match is recorded in the manifest (`local_copy_matches`).
+
+Tests: `tests/test_datasets.py` runs each loader end to end on tiny synthetic raw inputs in `tests/fixtures/`
+(source formats mimicked: captions, labels, persona names, the system → `user:` fold, BEAM id restarts,
+LongMemEval label hygiene, both LoCoMo shapes, both marker modes) and the same contract validator over every
+prepared dataset. Contract checks on prepared data skip, with the reason, when a dataset is not prepared.
 
 ## Summary
 
@@ -76,16 +93,18 @@ Choices where AML's behaviour is unknown, applied the same way in every loader:
 * **Source**: github.com/mem-eval-suite/LoCoMo_refined @ `887091190789e8d6760e70b9edd696539923dc4f` (v1.0.0,
   current main), `data/public/conversations.jsonl` (sha256 `abbe2200…`) and `questions.jsonl`
   (sha256 `4dd84cf6…`). Downloaded from GitHub; byte-identical to both local copies in the AML study
-  (recorded in `manifest.json` → `local_copy_matches`).
+  (recorded in `manifest.json` → `local_copy_matches` when `TAM_LOCOMO_LOCAL_DIR` names them).
 * **Licence**: CC BY-NC 4.0 (derived from snap-research/locomo, also CC BY-NC 4.0). Non-commercial: fine for
   local evaluation, check with counsel before any other use.
 * **Shape**: 10 users (conversations, two humans each); one Add session per LoCoMo session (session ids keep
   LoCoMo's 1-based numbering, `…:s1`); message ids are LoCoMo's `dia_id` (`locomo_refined:conv-26:D1:3`).
 * **Rendering**:
-  * Roles come from the dataset's own `role` field (speaker_a → `user`, speaker_b → `assistant`), content
-    `"<real name>: <text>"`. **Alternative to confirm**: the third-party capture saw its scored LoCoMo and
-    ScriptMem users with *every* message as role `user` (names only in content). That pool may be the Streaming
-    variant, and the same capture's default shape keeps the source roles, so we keep them.
+  * Content `"<real name>: <text>"`. **Roles: `alluser` by default**: every message is role `user` and the
+    speaker is only in the content label. The third-party capture saw the scored LoCoMo pool (23/23 scored
+    users, which is the Streaming pool) at 100% role `user` (`adapters/harness-TianXiMem/eval/harness/
+    add_shape.py`, `tests/test_harness.py:240`). `--locomo-shape official` uses the dataset's own `role` field
+    instead (speaker_a → `user`, speaker_b → `assistant`); that harness's default shape keeps source roles
+    (82.9% of all captured messages, across datasets, kept theirs). Only `role` differs between the two.
   * **Image turns** (1,226 turns with a BLIP caption, 910 of them with an image URL): AML's rendering is
     unpublished, so the caption is appended as `" [shares a photo: <caption>]"` (the AML study's local-harness
     rendering; LoCoMo's own scripts use `" and shared <caption>."` or `"[shares <caption>]"`). Image URLs and
@@ -155,7 +174,8 @@ Choices where AML's behaviour is unknown, applied the same way in every loader:
 * **Rendering**: user turns `"<persona name>: <text>"` (name from `Name:` in main_spec.txt, e.g. `Craig Baker`),
   assistant turns `"Assistant: <text>"`, as seen in the capture. Text is verbatim, including BEAM's
   `->-> <batch>,<n>` turn markers at the end of most user turns (2,199 messages in 100K, 29,535 in 1M); whether
-  AML strips them is unknown. Timestamp: the batch's `time_anchor` (`March-15-2024`, on the batch's first
+  AML strips them is unknown. They are kept by default; `--beam-markers strip` removes them. (The prepared BEAM
+  files of 2026-10-31 were built with `keep`, before the switch existed; their content equals `keep`.) Timestamp: the batch's `time_anchor` (`March-15-2024`, on the batch's first
   message) as midnight UTC on every message of the batch; every batch has one. Long turns are split at 8,000
   characters (20 turns in 100K, 213 in 1M); 7 messages in 100K and 6 in 1M are over 2,000 words (all ≤ 8,000
   chars) and sit alone in their Add.
@@ -176,6 +196,22 @@ Choices where AML's behaviour is unknown, applied the same way in every loader:
   ambiguous. They are not guessed: they go to `_evidence_ambiguous` as candidate pairs and are counted in
   `evidence_ambiguous`; 16 questions are left with no unambiguous evidence. (A word-overlap check suggests
   the earlier copy is meant in about 4 of 5 cases, which is not reliable enough to label with.)
+
+## Label noise in the sources
+
+Hand-reading a sample of questions against their evidence found about 5% questionable evidence in the
+datasets themselves (not introduced by the loaders). Examples:
+
+* `beam_100k:conv-14:knowledge_update:1` "How many cupcakes did I order for the event?" (gold "30 cupcakes"):
+  `source_chat_ids` point at messages 132 and 156, which are about Netflix buffering and a movie-marathon
+  list. The cupcake turns are messages 66 and 118.
+* `locomo_refined:conv-42:q43` "What is something Nate gave to Joanna that brings her a lot of joy?" (stuffed
+  toy pup): evidence D13:9 fits, D24:2 (Joanna revising a recipe) does not.
+* `locomo_refined:conv-50:q53` "Where was Calvin located in the last week of October 2023?" (Boston): evidence
+  D28:1 mentions a party at his Japanese house, not Boston.
+
+Evidence recall is therefore an upper-bounded, slightly noisy proxy: a few percent of misses are label errors.
+The labels are used as given; nothing is relabelled.
 
 ## Open questions for the organisers
 

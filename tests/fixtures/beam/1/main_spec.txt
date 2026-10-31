@@ -1,0 +1,7 @@
+USER PROFILE:
+    • Name: Dana Fixture
+    • Age: 30 years old
+    • Profession: Baker
+
+    PERSONALITY OVERVIEW:
+    Synthetic persona for tests.

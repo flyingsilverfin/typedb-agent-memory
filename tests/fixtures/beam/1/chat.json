@@ -1,0 +1,86 @@
+[
+ {
+  "batch_number": 1,
+  "turns": [
+   [
+    {
+     "role": "user",
+     "id": 0,
+     "content": "I'm planning a bake sale and ordered 24 cupcakes. ->-> 1,1",
+     "index": "1,1",
+     "question_type": "main_question",
+     "time_anchor": "March-15-2024"
+    },
+    {
+     "role": "assistant",
+     "id": 1,
+     "content": "Great, 24 cupcakes it is."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "id": 2,
+     "content": "Also, I never bake bread. ->-> 1,2)",
+     "index": "1,1",
+     "question_type": "main_question"
+    },
+    {
+     "role": "assistant",
+     "id": 3,
+     "content": "Noted."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "id": 4,
+     "content": "I will also bake cookies. ->-> 1,3",
+     "index": "1,3",
+     "question_type": "main_question"
+    },
+    {
+     "role": "assistant",
+     "id": 5,
+     "content": "Cookies added."
+    }
+   ]
+  ],
+  "time_anchor": null
+ },
+ {
+  "batch_number": 2,
+  "turns": [
+   [
+    {
+     "role": "user",
+     "id": 0,
+     "content": "Update: I now ordered 30 cupcakes instead. ->-> 2,1",
+     "index": "1,1",
+     "question_type": "main_question",
+     "time_anchor": "April-05-2024"
+    },
+    {
+     "role": "assistant",
+     "id": 1,
+     "content": "Updated to 30 cupcakes."
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "id": 2,
+     "content": "Here is my bread recipe ->-> 2,2\nflour, water, salt",
+     "index": "1,1",
+     "question_type": "main_question"
+    },
+    {
+     "role": "assistant",
+     "id": 3,
+     "content": "Looks good."
+    }
+   ]
+  ],
+  "time_anchor": null
+ }
+]

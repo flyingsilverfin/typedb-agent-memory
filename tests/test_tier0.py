@@ -75,6 +75,20 @@ def test_budget_excludes_items_past_the_prefix(prepared):
     assert tier0.render(short).startswith("[2024-03-03 09:01] Ann:")
 
 
+def test_budget_cuts_evidence_past_the_token_prefix(prepared, monkeypatch):
+    """Evidence ranked after ~420 tokens of other text falls outside a 100-token budget but inside a 1,000 one."""
+    monkeypatch.setattr(tier0, "BUDGETS", (100, 1_000))
+    msgs, _, _ = tier0.load_prepared("toy")
+    long_msg = next(m for m in msgs if m.mid.endswith("#p1"))
+    short = next(m for m in msgs if m.mid == "toy:u1:1")
+    q = {"qa_id": "x", "category": None, "governance": None, "evidence": ["toy:u1:1"]}
+    row = tier0.score_question(q, [(long_msg, 0.9), (short, 0.5)], {})
+    assert row["budget100"] == 0.0 and row["budget100_all"] == 0.0
+    assert row["budget1000"] == 1.0 and row["budget1000_all"] == 1.0
+    first = tier0.score_question(q, [(short, 0.9), (long_msg, 0.5)], {})
+    assert first["budget100"] == 1.0          # same evidence ranked first fits the small budget
+
+
 def test_rank_never_crosses_users(prepared):
     msgs, _, _ = tier0.load_prepared("toy")
     emb = StubEmbedder()

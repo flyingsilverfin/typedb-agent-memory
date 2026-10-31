@@ -1,0 +1,77 @@
+{
+ "abstention": [
+  {
+   "question": "What colour were the napkins?",
+   "ideal_response": "There is no information about napkins.",
+   "difficulty": "easy",
+   "rubric": [
+    "Says there is no information"
+   ]
+  }
+ ],
+ "knowledge_update": [
+  {
+   "question": "How many cupcakes did I order?",
+   "answer": "30 cupcakes",
+   "difficulty": "easy",
+   "source_chat_ids": {
+    "original_info": [
+     0
+    ],
+    "updated_info": [
+     0
+    ]
+   },
+   "rubric": [
+    "LLM response should state: 30"
+   ]
+  }
+ ],
+ "contradiction_resolution": [
+  {
+   "question": "Do I bake bread?",
+   "ideal_answer": "You said you never bake bread but shared a bread recipe.",
+   "difficulty": "clear",
+   "source_chat_ids": {
+    "first_statement": [
+     2
+    ],
+    "second_statement": [
+     2
+    ]
+   },
+   "rubric": [
+    "Notes the contradiction"
+   ]
+  }
+ ],
+ "event_ordering": [
+  {
+   "question": "In what order did I mention cookies and the cupcake order confirmation?",
+   "answer": "cupcakes, then bread",
+   "difficulty": "easy",
+   "source_chat_ids": [
+    [
+     4
+    ],
+    1
+   ],
+   "rubric": [
+    "cupcakes first"
+   ]
+  }
+ ],
+ "information_extraction": [
+  {
+   "question": "What is in my bread recipe?",
+   "answer": "flour, water, salt",
+   "difficulty": "easy",
+   "source_chat_ids": [
+    99
+   ],
+   "rubric": [
+    "flour, water, salt"
+   ]
+  }
+ ]
+}

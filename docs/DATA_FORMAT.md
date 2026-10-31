@@ -65,8 +65,8 @@ the service must never see them. Anything that would leak a label (LongMemEval's
 ```json
 {"dataset": "locomo_refined", "source": "<url>", "revision": "<commit or file sha256>",
  "license": "...", "prepared_at": "...", "loader_version": 1,
- "counts": {"samples": 10, "sessions": 272, "messages": 5882, "adds": 310, "questions": 1540,
-            "questions_with_evidence": 1520, "evidence_unresolved": 0},
+ "counts": {"samples": 10, "sessions": 272, "messages": 5882, "adds": 399, "questions": 1382,
+            "questions_with_evidence": 1380, "evidence_unresolved": 1},
  "notes": ["anything surprising about this dataset"]}
 ```
 
@@ -101,3 +101,9 @@ the service receives; all of them are harness-side.
    `empty_sessions`, `max_add_words`, `max_message_chars`, `categories`, `governance`, plus per-dataset
    extras), and per-dataset blocks: `leak_check` (LongMemEval: label-like tokens that occur naturally in the
    source text), `local_copy_matches` (LoCoMo-Refined), `hf_equivalent` (BEAM).
+8. **Rendering options are recorded in the manifest** and are part of `input_fingerprint`, so switching one
+   rebuilds: `add_shape` (LoCoMo-Refined: `alluser`, the default, or `official`) and `markers` (BEAM: `keep`, the
+   default, or `strip`). Neither changes message ids or evidence. `add_shape` changes only `role`; `strip`
+   shortens content, so it can move Add boundaries.
+9. The manifest example above now shows the actual LoCoMo-Refined counts (it showed 310 Adds and 1,540
+   questions; the prepared dataset has 399 and 1,382).

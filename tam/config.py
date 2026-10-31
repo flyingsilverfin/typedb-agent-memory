@@ -9,6 +9,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get("TAM_DATA_DIR", REPO_ROOT / "data"))
 RUNS_DIR = Path(os.environ.get("TAM_RUNS_DIR", REPO_ROOT / "runs"))
 VAR_DIR = Path(os.environ.get("TAM_VAR_DIR", REPO_ROOT / "var"))
+# The embedding cache is shared by every instance and run, so it does not follow TAM_VAR_DIR.
+CACHE_DIR = Path(os.environ.get("TAM_CACHE_DIR", REPO_ROOT / "var" / "cache"))
 
 # Model server. Any OpenAI-compatible endpoint: Ollama on the Mac now, a paid API from Stage 4.
 MODEL_URL = os.environ.get("TAM_MODEL_URL", "http://host.docker.internal:11434/v1")

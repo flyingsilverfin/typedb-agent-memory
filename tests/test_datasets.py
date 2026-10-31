@@ -181,8 +181,12 @@ def _public(obj):
 
 @lru_cache(maxsize=None)
 def validate(name: str) -> dict:
-    """One streaming pass over a prepared dataset; returns a dict of problem lists (empty = valid) and stats."""
-    root = config.DATA_DIR / "prepared" / name
+    """Contract check of data/prepared/<name> (cached: the big datasets are read once per session)."""
+    return validate_root(config.DATA_DIR / "prepared" / name)
+
+
+def validate_root(root) -> dict:
+    """One streaming pass over a prepared directory; returns a dict of problem lists (empty = valid) and stats."""
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     problems: dict[str, list[str]] = defaultdict(list)
     leak_tokens: Counter = Counter()
@@ -324,7 +328,8 @@ def validate(name: str) -> dict:
 def _prepared(name):
     root = config.DATA_DIR / "prepared" / name
     if not all((root / f).is_file() for f in ("adds.jsonl", "questions.jsonl", "manifest.json")):
-        pytest.skip(f"{name} not prepared (python scripts/prepare_datasets.py {name})")
+        pytest.skip(f"prepared-data contract check skipped: {root} has no prepared {name} "
+                    f"(run: python scripts/prepare_datasets.py {name}); the fixture tests still cover the loader")
     return validate(name)
 
 
@@ -388,3 +393,173 @@ def test_no_label_leak_in_add_payload(name):
     assert not {t for t in allowed if LME_SESSION_ID.fullmatch(t) or LME_SESSION_ID.match(t)}
     unexpected = {t: n for t, n in r["leak_tokens"].items() if t not in allowed}
     assert not unexpected, unexpected
+
+
+# ===================================================================================== fixture end-to-end
+# Tiny synthetic raw inputs in each source's format (tests/fixtures/), run through the real loaders' build step.
+# These never need downloads or prepared data, so they cannot pass vacuously.
+from pathlib import Path  # noqa: E402
+
+from tam import datasets  # noqa: E402
+from tam.datasets import beam, locomo_refined, longmemeval_s  # noqa: E402
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _read(root):
+    adds = [json.loads(line) for line in (root / "adds.jsonl").read_text().splitlines()]
+    qs = {q["qa_id"]: q for q in map(json.loads, (root / "questions.jsonl").read_text().splitlines())}
+    manifest = json.loads((root / "manifest.json").read_text())
+    msgs = {mid: m for a in adds for m, mid in zip(a["messages"], a["_message_ids"], strict=True)}
+    return adds, qs, manifest, msgs
+
+
+def _valid(root):
+    r = validate_root(root)
+    assert not r["problems"], r["problems"]
+    return r
+
+
+def _build_locomo(tmp_path, **kw):
+    d = FIXTURES / "locomo_refined"
+    out = tmp_path / kw.get("add_shape", "default")
+    locomo_refined.build(d / "conversations.jsonl", d / "questions.jsonl", out, **kw)
+    return out
+
+
+def test_fixture_locomo_alluser_is_default_and_renders_captions(tmp_path):
+    out = _build_locomo(tmp_path)
+    _valid(out)
+    adds, qs, manifest, msgs = _read(out)
+    assert manifest["add_shape"] == "alluser" and "alluser" in manifest["notes"][0]
+    assert {m["role"] for m in msgs.values()} == {"user"}
+    u = "locomo_refined:conv-1"
+    assert msgs[f"{u}:D1:1"]["content"] == "Ann: Hi Bob! I adopted a dog named Rex yesterday."
+    assert msgs[f"{u}:D1:2"]["content"].startswith("Bob: ")
+    assert msgs[f"{u}:D1:3"]["content"] == "Ann: Here he is. [shares a photo: a photo of a small brown dog on a sofa]"
+    assert msgs[f"{u}:D1:4"]["content"].endswith("[shares a photo: a photo of a painting of a lake]")  # no URL
+    assert "example.org" not in (out / "adds.jsonl").read_text() and "brown puppy" not in (out / "adds.jsonl").read_text()
+    assert msgs[f"{u}:D1:1"]["timestamp"] == 1683554160000 and msgs[f"{u}:D2:1"]["timestamp"] == 1694563740000
+    assert [len(a["messages"]) for a in adds] == [4, 20, 2]           # session 2 (22 turns) -> 20 + 2
+    assert qs[f"{u}:q0"]["category"] == "temporal" and qs[f"{u}:q0"]["governance"] == "temporal"
+    assert qs[f"{u}:q2"]["evidence"] == [f"{u}:D1:4", f"{u}:D2:3"]    # 'D1:4; D2:03' repaired
+    assert qs[f"{u}:q3"]["evidence"] == [] and qs[f"{u}:q3"]["_evidence_unresolved"] == [f"{u}:D"]
+    assert manifest["counts"]["evidence_unresolved"] == 1 and qs[f"{u}:q1"]["_multimodal"] is True
+
+
+def test_fixture_locomo_official_shape_changes_roles_only(tmp_path):
+    a_out, o_out = _build_locomo(tmp_path, add_shape="alluser"), _build_locomo(tmp_path, add_shape="official")
+    _valid(o_out)
+    a_adds, a_qs, _, _ = _read(a_out)
+    o_adds, o_qs, o_manifest, o_msgs = _read(o_out)
+    assert o_manifest["add_shape"] == "official"
+    assert o_msgs["locomo_refined:conv-1:D1:1"]["role"] == "user"
+    assert o_msgs["locomo_refined:conv-1:D1:2"]["role"] == "assistant"
+
+    def without_roles(adds):
+        return [{**a, "messages": [{k: v for k, v in m.items() if k != "role"} for m in a["messages"]]} for a in adds]
+    assert without_roles(a_adds) == without_roles(o_adds) and a_qs == o_qs
+    assert locomo_refined.input_fingerprint("alluser") != locomo_refined.input_fingerprint("official")
+    with pytest.raises(ValueError):
+        locomo_refined.build(FIXTURES / "locomo_refined" / "conversations.jsonl",
+                             FIXTURES / "locomo_refined" / "questions.jsonl", tmp_path / "x", add_shape="native")
+
+
+def test_fixture_longmemeval_labels_evidence_and_no_label_leak(tmp_path):
+    out = tmp_path / "lme"
+    longmemeval_s.build(FIXTURES / "longmemeval_s" / "longmemeval_s_cleaned.json", out)
+    r = _valid(out)
+    adds, qs, manifest, msgs = _read(out)
+    u0, u1 = "longmemeval_s:q000", "longmemeval_s:q001"
+    assert msgs[f"{u0}:s1:t0"] == {"role": "user", "content": "User: I just moved from Porto to Lisbon for work.",
+                                   "timestamp": 1684659600000}
+    assert msgs[f"{u0}:s1:t1"]["content"].startswith("Assistant: Welcome")
+    assert msgs[f"{u0}:s2:t0"] == {"role": "user", "content": "user: You are a helpful coding assistant.",
+                                   "timestamp": 1685039400000}               # system -> role user, label "user"
+    assert f"{u0}:s2:t2" not in msgs and manifest["counts"]["empty_turns_skipped"] == 1
+    parts = [mid for mid in msgs if mid.startswith(f"{u0}:s2:t3#p")]
+    assert parts == [f"{u0}:s2:t3#p1", f"{u0}:s2:t3#p2"] and all(len(msgs[p]["content"]) <= 8000 for p in parts)
+    q0, q1 = qs[u0], qs[u1]
+    assert q0["evidence"] == [f"{u0}:s1:t0", f"{u0}:s1:t1"] and q0["_evidence_sessions"] == [f"{u0}:s1"]
+    assert q0["governance"] == "knowledge_update" and q0["question_time"] == "2023-06-02T10:00:00Z"
+    assert q1["evidence"] == [] and q1["_abstention"] is True and q1["answer"] == 3
+    assert q1["_source_id"] == "tmpfix002_abs" and q1["governance"] == "temporal"
+    assert manifest["counts"]["source_turns"] == 14 and manifest["counts"]["unique_source_turns"] == 12  # shared
+    # the non-underscore payload: no has_answer, no answer_<id> session ids, no _abs, only natural tokens
+    public = json.dumps([_public(a) for a in adds])
+    for leak in ("has_answer", "answer_deadbeef", "answer_cafebabe", "deadbeef", "_abs", "sharegpt_shared"):
+        assert leak not in public, leak
+    assert r["leak_tokens"] == {"answer_start": 1}
+    assert manifest["leak_check"]["answer_tokens_in_source_text"] == {"answer_start": 1}
+
+
+def _beam_convs():
+    d = FIXTURES / "beam" / "1"
+    return [("1", {"chat": d / "chat.json", "questions": d / "probing_questions.json", "spec": d / "main_spec.txt"})]
+
+
+def test_fixture_beam_persona_labels_and_ambiguous_restarted_ids(tmp_path):
+    out = tmp_path / "beam"
+    beam.BEAM_100K.build(_beam_convs(), out)
+    _valid(out)
+    adds, qs, manifest, msgs = _read(out)
+    u = "beam_100k:conv-1"
+    assert manifest["markers"] == "keep"
+    assert msgs[f"{u}:b1:m0"] == {"role": "user", "timestamp": 1710460800000,
+                                  "content": "Dana Fixture: I'm planning a bake sale and ordered 24 cupcakes. ->-> 1,1"}
+    assert msgs[f"{u}:b1:m1"]["content"] == "Assistant: Great, 24 cupcakes it is."
+    assert msgs[f"{u}:b2:m0"]["timestamp"] == 1712275200000                  # batch 2 anchor, ids restart at 0
+    ku = qs[f"{u}:knowledge_update:0"]
+    assert ku["evidence"] == [] and ku["_evidence_ambiguous"] == [[f"{u}:b1:m0", f"{u}:b2:m0"]]
+    assert ku["governance"] == "knowledge_update" and ku["answer"] == "30 cupcakes"
+    eo = qs[f"{u}:event_ordering:0"]
+    assert eo["evidence"] == [f"{u}:b1:m4"] and eo["_evidence_ambiguous"] == [[f"{u}:b1:m1", f"{u}:b2:m1"]]
+    assert qs[f"{u}:contradiction_resolution:0"]["governance"] == "contradiction"
+    assert qs[f"{u}:abstention:0"]["_abstention"] is True and qs[f"{u}:abstention:0"]["evidence"] == []
+    assert qs[f"{u}:information_extraction:0"]["_evidence_unresolved"] == [f"{u}:m99"]
+    c = manifest["counts"]
+    assert c["evidence_ambiguous"] == 3 and c["evidence_unresolved"] == 1
+    assert any("restart BEAM's message ids" in n for n in manifest["notes"])
+
+
+def test_fixture_beam_strip_markers(tmp_path):
+    out = tmp_path / "beam_strip"
+    beam.BEAM_100K.build(_beam_convs(), out, markers="strip")
+    _valid(out)
+    _, _, manifest, msgs = _read(out)
+    u = "beam_100k:conv-1"
+    assert manifest["markers"] == "strip" and not any("->->" in m["content"] for m in msgs.values())
+    assert msgs[f"{u}:b1:m0"]["content"] == "Dana Fixture: I'm planning a bake sale and ordered 24 cupcakes."
+    assert msgs[f"{u}:b1:m2"]["content"] == "Dana Fixture: Also, I never bake bread."
+    assert msgs[f"{u}:b2:m2"]["content"] == "Dana Fixture: Here is my bread recipe\nflour, water, salt"
+    assert beam.BEAM_100K.input_fingerprint("keep") != beam.BEAM_100K.input_fingerprint("strip")
+    with pytest.raises(ValueError):
+        beam.BEAM_100K.build(_beam_convs(), tmp_path / "x", markers="drop")
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Plan it? ->-> 1,1", "Plan it?"),
+    ("x ->-> 2,22, 24", "x"),
+    ("y ->-> 1,5)", "y"),
+    ("z ->-> 6,N/A", "z"),
+    ("w ->-> 7,Financial & Budget:Cooking Investment", "w"),
+    ("a ->-> 1,(N/A, but related to x)", "a"),
+    ("q? ->-> 7,9Please respond only in English.\nAssistant", "q? Please respond only in English.\nAssistant"),
+    ("code ->-> 3,8\n```python\nx = 1", "code\n```python\nx = 1"),
+    ("no marker -> here", "no marker -> here"),
+])
+def test_beam_strip_markers_variants(text, expected):
+    assert beam.strip_markers(text) == expected
+
+
+def test_beam_persona_regex():
+    spec = "USER PROFILE:\n    • Name: Craig Baker\n    • Age: 49 years old\n"
+    assert beam._PERSONA.search(spec).group(1).strip() == "Craig Baker"
+    assert beam._PERSONA.search("• Name: Jamie Perez · Age 25").group(1).strip() == "Jamie Perez"
+
+
+def test_prepare_rejects_unknown_options():
+    with pytest.raises(ValueError):
+        datasets.prepare("longmemeval_s", add_shape="alluser")
+    with pytest.raises(ValueError):
+        datasets.prepare("beam_1m", add_shape="alluser")

@@ -50,6 +50,12 @@ def fetch(raw_dir: Path, force: bool = False) -> Path:
 
 def prepare(raw_dir: Path, out_dir: Path, force: bool = False) -> dict:
     path = fetch(raw_dir, force)
+    return build(path, out_dir, provenance={
+        "files": {FILE: {"sha256": SHA256, "origin": common.FETCH_LOG.get(str(path), "cache")}}})
+
+
+def build(path: Path, out_dir: Path, provenance: dict | None = None) -> dict:
+    """Write the prepared files from a longmemeval_s JSON array (no fetching; used by ``prepare`` and the tests)."""
     w = PreparedWriter(NAME, out_dir)
     n_abs = n_abs_with_evidence = 0
     empty_turns = 0
@@ -96,7 +102,8 @@ def prepare(raw_dir: Path, out_dir: Path, force: bool = False) -> dict:
                     if not text.strip():
                         empty_turns += 1
                         continue
-                    rendered += common.render_message(turn["role"], LABELS[turn["role"]], text, ts, mid)
+                    # a system turn (none in the release) becomes role user, label "user" in render_message
+                    rendered += common.render_message(turn["role"], LABELS.get(turn["role"]), text, ts, mid)
                 w.add_session(session_id, pos, rendered, len(turns))
             missing = answer_sids - set(sids)
             if missing:
@@ -122,14 +129,15 @@ def prepare(raw_dir: Path, out_dir: Path, force: bool = False) -> dict:
             f"Haystacks share sessions: {total_turns} source turns in total but only {len(unique_turns)} unique "
             f"(source session id, turn) pairs across {len(session_hash)} unique source sessions; "
             f"{session_conflicts} source session ids have different content in different haystacks.",
-            "Source text contains 'answer_' only as code identifiers ("
-            + ", ".join(f"{k} x{v}" for k, v in sorted(answer_tokens.items())) + f"); 'has_answer' {has_answer_text}x.",
+            "'answer_' tokens occurring naturally in the source text (code identifiers): "
+            + (", ".join(f"{k} x{v}" for k, v in sorted(answer_tokens.items())) or "none")
+            + f"; 'has_answer' in source text: {has_answer_text}x.",
         ]
         return w.finish({
             "dataset": NAME, "source": SOURCE, "revision": REVISION, "license": LICENSE,
             "prepared_at": common.now_iso(), "loader_version": LOADER_VERSION,
             "input_fingerprint": input_fingerprint(),
-            "files": {FILE: {"sha256": SHA256, "origin": common.FETCH_LOG.get(str(path), "cache")}},
+            **(provenance or {}),
             "counts": {"source_turns": total_turns, "unique_source_turns": len(unique_turns),
                        "unique_source_sessions": len(session_hash), "empty_turns_skipped": empty_turns,
                        "abstention_questions": n_abs},
