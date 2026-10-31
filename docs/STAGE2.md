@@ -156,7 +156,7 @@ checked), then one Search (`top_k` 100) per question with evidence labels was ca
 restarted on the same database with `TAM_ANSWER_BUDGET` 32,768 and 8,192 and the Searches captured again, so every
 offline budget has a served list made for it. Each capture was checked with
 `compare_arms.py <ds> --arms A2 --variants fitw0 --parity <capture>`. The six captures below are from the final
-code (commit 462f419); an earlier plumbing (one TypeDB walk per window) gave the same lists.
+code (commit 42fd235); an earlier plumbing (one TypeDB walk per window) gave the same lists.
 
 | dataset | answer budget | Searches | identical | input-ties | different | content mismatches | served recall | offline A2 `fitw0` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
