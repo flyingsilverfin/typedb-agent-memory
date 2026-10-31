@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Collect metrics-only result files from runs/ into results/ for the repository.
+
+Only summaries and comparison tables are copied: never per-question rows with dataset text, model answers,
+extracted memories or Search contents (the datasets carry licences that do not allow republishing). The set
+of sources is an explicit list below; add to it as experiments finish. Standard library only, so it runs with
+the system python3 (the power guard pauses virtualenv pythons).
+
+    python3 scripts/collect_results.py
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RUNS = ROOT / "runs"
+OUT = ROOT / "results"
+
+
+def latest(pattern: str) -> Path | None:
+    hits = sorted(glob.glob(str(RUNS / pattern)))
+    return Path(hits[-1]) if hits else None
+
+
+def write_json(dest: Path, obj) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(obj, indent=1, sort_keys=False) + "\n")
+
+
+def copy(src: Path | None, dest: Path) -> bool:
+    if not src or not src.exists():
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dest)
+    return True
+
+
+def tier0_summary(src: Path | None, dest: Path) -> bool:
+    """Tier 0 run files carry per-question rows (qa ids and metrics); keep only the summary and run facts."""
+    if not src:
+        return False
+    d = json.loads(src.read_text())
+    keep = {k: d.get(k) for k in ("dataset", "backend", "embed_model", "top_k", "budgets", "messages",
+                                  "questions_scored", "questions_without_evidence", "summary")}
+    keep["source_file"] = src.name
+    write_json(dest, keep)
+    return True
+
+
+def typedb_check(src: Path | None, dest: Path) -> bool:
+    if not src:
+        return False
+    d = json.loads(src.read_text())
+    d.pop("examples", None)
+    d["source_file"] = src.name
+    write_json(dest, d)
+    return True
+
+
+def tier1_compare(a: Path | None, b: Path | None, dest: Path) -> bool:
+    """Paired comparison text from scripts/tier1.py compare (metrics only)."""
+    if not (a and b and a.exists() and b.exists()):
+        return False
+    py = ROOT / ".venv" / "bin" / "python"
+    state = (ROOT / "var" / "power_state")
+    if state.exists() and state.read_text().strip() != "running":
+        return dest.exists()  # the venv python would be frozen; keep the previous copy
+    try:
+        out = subprocess.run([str(py), str(ROOT / "scripts" / "tier1.py"), "compare", str(a), str(b)],
+                             capture_output=True, text=True, timeout=300, cwd=ROOT).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return dest.exists()
+    if not out.strip():
+        return dest.exists()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(out.replace(str(ROOT) + "/", ""))
+    return True
+
+
+def main() -> int:
+    done: list[str] = []
+
+    def note(ok: bool, path: Path) -> None:
+        if ok:
+            done.append(str(path.relative_to(OUT)))
+
+    # Stage 0: Tier 0 baselines (plain cosine over single messages) and the TypeDB ranking check
+    for ds in ("locomo_refined", "beam_100k", "beam_1m", "longmemeval_s"):
+        p = OUT / "stage0" / f"tier0_{ds}.json"
+        note(tier0_summary(latest(f"tier0/{ds}_numpy_*.json"), p), p)
+    p = OUT / "stage0" / "typedb_ranking_check_locomo.json"
+    note(typedb_check(latest("tier0/locomo_refined_typedb_check_*.json"), p), p)
+
+    # Stage 1: contract check, soak gates, restart timings
+    p = OUT / "stage1" / "contract_check.json"
+    note(copy(latest("contract/*.json"), p), p)
+    for name, run in (("soak_12h_stopped_at_7h", "soak/stage1_20261031_031503"),
+                      ("soak_first_attempt_20min", "soak/stage1_20261031_025122")):
+        for f in ("gate.json", "config.json"):
+            p = OUT / "stage1" / name / f
+            note(copy(RUNS / run / f, p), p)
+    p = OUT / "stage1" / "restart_cycle.log"
+    note(copy(ROOT / "var" / "restart_cycle.log", p), p)
+
+    # Stage 2: retrieval arm comparisons (Tier 0 v2) and answer accuracy (Tier 1)
+    for ds, run in (("locomo_refined", "arms/stage2_final"), ("beam_100k", "arms/stage2_final"),
+                    ("beam_1m", "arms/beam_1m_full"), ("longmemeval_s", "arms/longmemeval_s_full")):
+        for ext in ("md", "json"):
+            p = OUT / "stage2" / f"retrieval_{ds}.{ext}"
+            note(copy(RUNS / run / f"compare_{ds}.{ext}", p), p)
+    for ds in ("locomo_refined", "beam_100k"):
+        for arm in ("A1", "A2fitw0"):
+            p = OUT / "stage2" / f"answers_{ds}_{arm}_8192.summary.json"
+            note(copy(latest(f"tier1/stage2_{ds}_{arm}/{ds}_{arm}_8192.summary.json"), p), p)
+        p = OUT / "stage2" / f"answers_{ds}_A1_vs_A2fitw0_8192.txt"
+        note(tier1_compare(latest(f"tier1/stage2_{ds}_A1/{ds}_A1_8192.jsonl"),
+                           latest(f"tier1/stage2_{ds}_A2fitw0/{ds}_A2fitw0_8192.jsonl"), p), p)
+
+    # Stage 3: summaries live in docs/STAGE3.md and docs/STAGE3_ONTOLOGY.md; add metric files here as they
+    # appear (never review notes: they quote dataset text).
+    for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):
+        for src in sorted(glob.glob(str(RUNS / pat))):
+            p = OUT / "stage3" / name / Path(src).name
+            note(copy(Path(src), p), p)
+
+    index = ["# Results", "",
+             "Metrics-only outputs collected from local runs by `scripts/collect_results.py`. Per-question rows,",
+             "model answers and anything quoting dataset text stay out of the repository. See the main README for",
+             "the summary and docs/ for methods.", "",
+             f"Collected {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}.", ""]
+    index += [f"- `{f}`" for f in sorted(done)]
+    (OUT / "README.md").write_text("\n".join(index) + "\n")
+    print(f"collected {len(done)} files into {OUT.relative_to(ROOT)}/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

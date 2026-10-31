@@ -1,0 +1,29 @@
+2026-10-31T03:35:37Z restart 1: TypeDB ready in 31 s
+2026-10-31T03:55:53Z restart 2: TypeDB ready in 47 s
+2026-10-31T04:15:11Z restart 3: TypeDB ready in 5 s
+2026-10-31T04:19:23Z restart 3: service restarted, ready in 252 s
+2026-10-31T04:23Z soak change: per-user sidecar repair deployed (commit a9ab41a); service restarts from #6 load it
+2026-10-31T04:35:12Z restart 4: TypeDB ready in 6 s
+2026-10-31T04:55:13Z restart 5: TypeDB ready in 7 s
+2026-10-31T05:15:13Z restart 6: TypeDB ready in 7 s
+2026-10-31T05:15:23Z restart 6: service restarted, ready in 10 s
+2026-10-31T05:35:13Z restart 7: TypeDB ready in 7 s
+2026-10-31T05:55:13Z restart 8: TypeDB ready in 7 s
+2026-10-31T06:15:13Z restart 9: TypeDB ready in 7 s
+2026-10-31T06:15:26Z restart 9: service restarted, ready in 13 s
+2026-10-31T06:35:12Z restart 10: TypeDB ready in 6 s
+2026-10-31T06:55:13Z restart 11: TypeDB ready in 7 s
+2026-10-31T07:15:12Z restart 12: TypeDB ready in 6 s
+2026-10-31T07:15:25Z restart 12: service restarted, ready in 13 s
+2026-10-31T07:35:12Z restart 13: TypeDB ready in 6 s
+2026-10-31T07:55:17Z restart 14: TypeDB ready in 11 s
+2026-10-31T08:15:15Z restart 15: TypeDB ready in 9 s
+2026-10-31T08:15:27Z restart 15: service restarted, ready in 12 s
+2026-10-31T08:35:17Z restart 16: TypeDB ready in 11 s
+2026-10-31T08:55:14Z restart 17: TypeDB ready in 8 s
+2026-10-31T09:15:16Z restart 18: TypeDB ready in 10 s
+2026-10-31T09:15:25Z restart 18: service restarted, ready in 9 s
+2026-10-31T09:35:18Z restart 19: TypeDB ready in 12 s
+2026-10-31T09:55:16Z restart 20: TypeDB ready in 10 s
+2026-10-31T10:15:18Z restart 21: TypeDB ready in 12 s
+2026-10-31T10:15:29Z restart 21: service restarted, ready in 11 s

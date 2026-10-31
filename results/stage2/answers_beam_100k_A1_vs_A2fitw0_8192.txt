@@ -1,0 +1,13 @@
+X = A1 (runs/tier1/stage2_beam_100k_A1/beam_100k_A1_8192.jsonl)
+Y = A2fitw0 (runs/tier1/stage2_beam_100k_A2fitw0/beam_100k_A2fitw0_8192.jsonl)
+n = 100  mean X = 0.4011  mean Y = 0.3814
+diff X-Y = +0.0197  95% paired bootstrap CI [-0.0498, +0.0887]
+  contradiction_resolution     n=  12 diff=-0.0208 CI [-0.0833, +0.0417]
+  event_ordering               n=  11 diff=-0.0671 CI [-0.1345, -0.0114]
+  information_extraction       n=  11 diff=+0.1117 CI [-0.1212, +0.3542]
+  instruction_following        n=  11 diff=-0.1818 CI [-0.4545, +0.0000]
+  knowledge_update             n=  11 diff=+0.1818 CI [-0.1818, +0.5455]
+  multi_session_reasoning      n=  11 diff=+0.1136 CI [-0.0114, +0.2841]
+  preference_following         n=  11 diff=+0.0909 CI [-0.1818, +0.3636]
+  summarization                n=  11 diff=-0.0470 CI [-0.2121, +0.1212]
+  temporal_reasoning           n=  11 diff=+0.0000 CI [+0.0000, +0.0000]

@@ -1,0 +1,123 @@
+{
+ "dataset": "locomo_refined",
+ "arm": "A1",
+ "budget": 8192,
+ "scope": "prompt",
+ "overall": {
+  "n": 200,
+  "score": 0.53,
+  "score_0_100": 53.0
+ },
+ "by_category": {
+  "multi-hop": {
+   "n": 50,
+   "score": 0.52,
+   "score_0_100": 52.0
+  },
+  "open-domain": {
+   "n": 50,
+   "score": 0.6,
+   "score_0_100": 60.0
+  },
+  "single-hop": {
+   "n": 50,
+   "score": 0.78,
+   "score_0_100": 78.0
+  },
+  "temporal": {
+   "n": 50,
+   "score": 0.22,
+   "score_0_100": 22.0
+  }
+ },
+ "by_governance": {
+  "temporal": {
+   "n": 50,
+   "score": 0.22,
+   "score_0_100": 22.0
+  }
+ },
+ "by_abstention": {
+  "answerable": {
+   "n": 200,
+   "score": 0.53,
+   "score_0_100": 53.0
+  }
+ },
+ "errors": {
+  "reader": 0,
+  "judge": 0,
+  "judge_parse": 0
+ },
+ "context": {
+  "mean_items_offered": 100.0,
+  "mean_items_kept": 100.0,
+  "median_prompt_tokens_o200k": 5442,
+  "max_prompt_tokens_o200k": 6844,
+  "mean_evidence_in_context": 0.8937,
+  "n_with_evidence": 200,
+  "reader_tokens_per_o200k_token": 1.1548,
+  "context_fallbacks": 0
+ },
+ "timing": {
+  "reader": {
+   "calls": 200,
+   "cached": 0,
+   "fresh": 200,
+   "safety_cap_hits": 0,
+   "mean_s": 25.34,
+   "median_s": 25.7,
+   "p90_s": 28.1,
+   "max_s": 32.14,
+   "mean_prompt_tokens": 6223.7,
+   "mean_completion_tokens": 13.4,
+   "prompt_tok_per_s": 491.1,
+   "gen_tok_per_s": 30.3,
+   "mean_server_s": 25.31,
+   "mean_load_s": 0.0,
+   "mean_compute_s": 12.57,
+   "mean_wait_in_server_s": 12.74,
+   "calls_with_model_load": 0
+  },
+  "judge": {
+   "calls": 200,
+   "cached": 1,
+   "fresh": 199,
+   "safety_cap_hits": 0,
+   "mean_s": 3.31,
+   "median_s": 3.26,
+   "p90_s": 3.44,
+   "max_s": 11.12,
+   "mean_prompt_tokens": 665.0,
+   "mean_completion_tokens": 15.0,
+   "prompt_tok_per_s": 179.4,
+   "gen_tok_per_s": 17.2,
+   "mean_server_s": 3.3,
+   "mean_load_s": 0.06,
+   "mean_compute_s": 1.69,
+   "mean_wait_in_server_s": 1.6,
+   "calls_with_model_load": 2
+  },
+  "equivalence": {
+   "calls": 0,
+   "cached": 0,
+   "fresh": 0,
+   "safety_cap_hits": 0
+  }
+ },
+ "wall_seconds_this_invocation": 0.0,
+ "models": {
+  "reader": {
+   "api": "ollama-native",
+   "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+   "digest": "19e422b0231392335cfc49cfd172de7034bb1aeabb08aa307cce745c60b272fe"
+  },
+  "judge": {
+   "api": "ollama-native",
+   "model": "qwen3:14b",
+   "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8"
+  }
+ },
+ "items_source": "/home/user/typedb-agent-memory/runs/arms/t1items/items/A1_locomo_refined.jsonl",
+ "file": "runs/tier1/stage2_locomo_refined_A1/locomo_refined_A1_8192.jsonl"
+}

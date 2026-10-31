@@ -1,0 +1,235 @@
+{
+  "pass": true,
+  "criteria": [
+    {
+      "name": "no_crash",
+      "pass": true,
+      "shown": "0 PID events, 0 outages, /health at end 200",
+      "value": {
+        "unplanned_pid_events": [],
+        "unplanned_outages": [],
+        "health_at_end": 200
+      },
+      "threshold": "0 / 0 / 2xx",
+      "detail": "watched PIDs never die or change outside a restart window (+30s grace); /health never fails for 30s or more outside one; /health 2xx at the end"
+    },
+    {
+      "name": "no_failed_requests",
+      "pass": true,
+      "shown": "0 Adds, 0 Searches, 0 re-sends, 0 steady Searches",
+      "value": {
+        "adds_failed": 0,
+        "searches_failed": 0,
+        "duplicate_resends_failed": 0,
+        "steady_searches_failed": 0,
+        "steady_resends_failed": 0,
+        "steady_fresh_adds_failed": 0
+      },
+      "threshold": "0",
+      "detail": "every Add (after up to 32 attempts) and Search (6 attempts x requeues) ended in a valid 200; AML fails the stage otherwise"
+    },
+    {
+      "name": "no_lost_or_duplicated_write",
+      "pass": true,
+      "shown": "1826 users, 0 mismatches",
+      "value": {
+        "users_verified": 1826,
+        "mismatches": 0,
+        "kinds": {},
+        "sampled_mismatches": 0,
+        "ok_with_indeterminate": 0
+      },
+      "threshold": "0",
+      "detail": "/admin/user_stats of every user equals its acknowledged Adds: messages, add_requests, sessions, content_digest"
+    },
+    {
+      "name": "no_cross_user_row",
+      "pass": true,
+      "shown": "18917729 ids, 0 cross-user, 0 unknown, 0 errors",
+      "value": {
+        "ids_checked": 18917729,
+        "searches_checked": 189449,
+        "cross_user": 0,
+        "unknown_ids": 0,
+        "owner_errors": 0,
+        "searches_unchecked": 0
+      },
+      "threshold": "0",
+      "detail": "every id returned by every checked Search is owned by the searching user (/admin/owner)"
+    },
+    {
+      "name": "search_p99_s",
+      "pass": true,
+      "shown": "4.0674",
+      "value": 4.0674,
+      "threshold": "< 30",
+      "detail": "end to end per Search round, retry waits and restart windows included"
+    },
+    {
+      "name": "add_p99_s",
+      "pass": true,
+      "shown": "3.3487 (all Adds incl. injected faults: 6.6715)",
+      "value": {
+        "p99": 3.3487,
+        "p99_all_adds": 6.6715
+      },
+      "threshold": "< 60",
+      "detail": "end to end per Add, retry waits and restart windows included; Adds whose first attempt the soak timed out on purpose, and duplicate re-sends, are left out of the gated figure"
+    },
+    {
+      "name": "steady_search_p99_s",
+      "pass": true,
+      "shown": "2.0708",
+      "value": 2.0708,
+      "threshold": "< 30",
+      "detail": "steady state: random Searches of finished users, end to end"
+    },
+    {
+      "name": "steady_add_p99_s",
+      "pass": true,
+      "shown": "fresh 3.5002, re-sends 3.5017",
+      "value": {
+        "fresh_p99": 3.5002,
+        "resends_p99": 3.5017
+      },
+      "threshold": "< 60 each",
+      "detail": "steady state, end to end with restart windows: new Adds of fresh users (real writes) and re-sends of acknowledged Adds, each held to the Add budget"
+    },
+    {
+      "name": "restart_ready_s",
+      "pass": true,
+      "shown": "max 256.4 over 21 restarts, 21 seen down",
+      "value": {
+        "max": 256.4,
+        "all": [
+          32.21,
+          47.14,
+          256.4,
+          6.85,
+          7.85,
+          16.62,
+          8.57,
+          8.0,
+          19.7,
+          7.32,
+          8.53,
+          18.95,
+          7.48,
+          10.76,
+          20.16,
+          11.67,
+          8.82,
+          18.42,
+          11.3,
+          10.07,
+          22.69
+        ],
+        "restarts_seen_down": 21
+      },
+      "threshold": "< 300",
+      "detail": "restart command start to the first 2xx /health"
+    }
+  ],
+  "phases": {
+    "ingest": {
+      "elapsed_s": 4351.3,
+      "users_started": 1697,
+      "adds_acked": 152644,
+      "adds_failed": 0,
+      "messages_acked": 1022551,
+      "add_latency_s": {
+        "n": 151130,
+        "p50": 1.2259,
+        "p95": 2.0722,
+        "p99": 3.3487,
+        "max": 315.5068,
+        "mean": 1.439
+      },
+      "add_latency_all_s": {
+        "n": 160330,
+        "p50": 1.2373,
+        "p95": 2.2388,
+        "p99": 6.6715,
+        "max": 315.5068,
+        "mean": 1.557
+      },
+      "searches_ok": 9186,
+      "searches_failed": 0,
+      "search_latency_s": {
+        "n": 9186,
+        "p50": 0.4339,
+        "p95": 1.536,
+        "p99": 4.0674,
+        "max": 45.3793,
+        "mean": 0.6689
+      },
+      "restarts": 3,
+      "owner_check": {
+        "searches": 9186,
+        "ids": 891429
+      }
+    },
+    "steady": {
+      "elapsed_s": 21255.4,
+      "searches_ok": 897836,
+      "searches_failed": 0,
+      "searches_per_s": 42.24,
+      "search_latency_s": {
+        "n": 897836,
+        "p50": 0.6924,
+        "p95": 1.4557,
+        "p99": 2.0708,
+        "max": 27.5291,
+        "mean": 0.7574
+      },
+      "resends_ok": 419832,
+      "resends_failed": 0,
+      "resends_per_s": 19.752,
+      "resend_latency_s": {
+        "n": 419832,
+        "p50": 0.1173,
+        "p95": 1.8319,
+        "p99": 3.5017,
+        "max": 40.8766,
+        "mean": 0.4335
+      },
+      "restarts": 18,
+      "owner_check": {
+        "searches": 180263,
+        "ids": 18026300
+      },
+      "fresh": {
+        "users_started": 129,
+        "users_completed": 125,
+        "adds_acked": 10560,
+        "adds_failed": 0,
+        "adds_cancelled": 0,
+        "messages_acked": 71990,
+        "adds_per_s": 0.497,
+        "add_latency_s": {
+          "n": 10560,
+          "p50": 0.2355,
+          "p95": 1.8645,
+          "p99": 3.5002,
+          "max": 39.2702,
+          "mean": 0.5185
+        },
+        "attempts_hist": {
+          "1": 10540,
+          "2": 12,
+          "3": 8
+        },
+        "statuses": {
+          "200": 10560,
+          "503": 17,
+          "connect_error": 8,
+          "transport_error": 3
+        }
+      }
+    }
+  },
+  "stop_reason": "SIGINT",
+  "setup_error": null,
+  "harness_errors": 0,
+  "harness_exception": null
+}

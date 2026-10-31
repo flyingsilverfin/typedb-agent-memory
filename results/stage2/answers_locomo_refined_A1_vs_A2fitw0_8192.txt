@@ -1,0 +1,9 @@
+X = A1 (runs/tier1/stage2_locomo_refined_A1/locomo_refined_A1_8192.jsonl)
+Y = A2fitw0 (runs/tier1/stage2_locomo_refined_A2fitw0/locomo_refined_A2fitw0_8192.jsonl)
+n = 200  mean X = 0.5300  mean Y = 0.5400
+diff X-Y = -0.0100  95% paired bootstrap CI [-0.0700, +0.0500]
+McNemar: X-only right 19, Y-only right 21, exact p = 0.8746 (chi2 cc p = 0.8744)
+  multi-hop                    n=  50 diff=+0.0400 CI [-0.1000, +0.1800]
+  open-domain                  n=  50 diff=+0.0000 CI [-0.1200, +0.1200]
+  single-hop                   n=  50 diff=-0.0800 CI [-0.2000, +0.0200]
+  temporal                     n=  50 diff=+0.0000 CI [-0.1200, +0.1200]

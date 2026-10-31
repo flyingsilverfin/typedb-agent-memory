@@ -1,0 +1,111 @@
+{
+ "dataset": "locomo_refined",
+ "backend": "numpy",
+ "embed_model": "qwen3-embedding:0.6b",
+ "top_k": 100,
+ "budgets": [
+  8192,
+  32768,
+  117760
+ ],
+ "messages": 5882,
+ "questions_scored": 1380,
+ "questions_without_evidence": 2,
+ "summary": {
+  "all": {
+   "recall@10": 66.4,
+   "recall@25": 77.6,
+   "recall@50": 84.0,
+   "recall@100": 89.8,
+   "budget8192": 89.8,
+   "budget32768": 89.8,
+   "budget117760": 89.8,
+   "budget8192_all": 84.9,
+   "budget32768_all": 84.9,
+   "budget117760_all": 84.9,
+   "n": 1380,
+   "median_tokens_top_k": 4988,
+   "median_tokens_to_first_evidence": 145
+  },
+  "by_category": {
+   "multi-hop": {
+    "recall@10": 45.8,
+    "recall@25": 62.3,
+    "recall@50": 74.2,
+    "recall@100": 81.4,
+    "budget8192": 81.4,
+    "budget32768": 81.4,
+    "budget117760": 81.4,
+    "budget8192_all": 64.3,
+    "budget32768_all": 64.3,
+    "budget117760_all": 64.3,
+    "n": 213,
+    "median_tokens_top_k": 5029,
+    "median_tokens_to_first_evidence": 171
+   },
+   "open-domain": {
+    "recall@10": 44.4,
+    "recall@25": 58.5,
+    "recall@50": 66.8,
+    "recall@100": 79.8,
+    "budget8192": 79.8,
+    "budget32768": 79.8,
+    "budget117760": 79.8,
+    "budget8192_all": 68.2,
+    "budget32768_all": 68.2,
+    "budget117760_all": 68.2,
+    "n": 66,
+    "median_tokens_top_k": 4769,
+    "median_tokens_to_first_evidence": 193
+   },
+   "single-hop": {
+    "recall@10": 69.5,
+    "recall@25": 80.7,
+    "recall@50": 86.5,
+    "recall@100": 91.2,
+    "budget8192": 91.2,
+    "budget32768": 91.2,
+    "budget117760": 91.2,
+    "budget8192_all": 89.3,
+    "budget32768_all": 89.3,
+    "budget117760_all": 89.3,
+    "n": 802,
+    "median_tokens_top_k": 4991,
+    "median_tokens_to_first_evidence": 158
+   },
+   "temporal": {
+    "recall@10": 77.5,
+    "recall@25": 84.1,
+    "recall@50": 88.2,
+    "recall@100": 94.1,
+    "budget8192": 94.1,
+    "budget32768": 94.1,
+    "budget117760": 94.1,
+    "budget8192_all": 91.6,
+    "budget32768_all": 91.6,
+    "budget117760_all": 91.6,
+    "n": 299,
+    "median_tokens_top_k": 5002,
+    "median_tokens_to_first_evidence": 101
+   }
+  },
+  "by_governance": {
+   "temporal": {
+    "recall@10": 77.5,
+    "recall@25": 84.1,
+    "recall@50": 88.2,
+    "recall@100": 94.1,
+    "budget8192": 94.1,
+    "budget32768": 94.1,
+    "budget117760": 94.1,
+    "budget8192_all": 91.6,
+    "budget32768_all": 91.6,
+    "budget117760_all": 91.6,
+    "n": 299,
+    "median_tokens_top_k": 5002,
+    "median_tokens_to_first_evidence": 101
+   }
+  }
+ },
+ "source_file": "locomo_refined_numpy_20261031_015024.json"
+}

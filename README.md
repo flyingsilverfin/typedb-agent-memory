@@ -18,12 +18,54 @@ The plan, the schema diagrams, the competitor architectures and the stage gates 
 
 | Stage | Question | Status |
 |---|---|---|
-| S0 | Set up: pinned TypeDB vector build, embedder, dataset loaders, Tier 0 recall harness | in progress |
-| S1 | Can TypeDB carry the AML contract under load? | |
-| S2 | Does the backbone match the leaders' retrieval? | |
-| S3 | Does the typed layer pay on the governance questions without harming the rest? | |
+| S0 | Set up: pinned TypeDB vector build, embedder, dataset loaders, Tier 0 recall harness | done |
+| S1 | Can TypeDB carry the AML contract under load? | passed (soak stopped at 7 of 12 hours) |
+| S2 | Does the backbone match the leaders' retrieval? | passed on retrieval; answers tie |
+| S3 | Does the typed layer pay on the governance questions without harming the rest? | in progress |
 | S4 | Does it hold with the real models? | |
 | S5–S6 | Hardening and submission | |
+
+## Results so far
+
+Updated 2026-10-31. Metric files are in [results/](results/README.md), refreshed by `scripts/collect_results.py`;
+methods are in docs/. All model results use local stand-ins (Qwen3-Embedding-0.6B, Qwen3-30B-A3B reader and
+extractor, Qwen3-14B judge), not AML's gpt-4o-mini.
+
+**Stage 1: TypeDB carries AML's load.** A soak at AML's concurrency (64 Adds, 32 Searches) passed every gate
+criterion before it was stopped at 7 of 12 hours ([gate](results/stage1/soak_12h_stopped_at_7h/gate.json)):
+
+| Measure | Result |
+|---|---|
+| Users, messages acknowledged | 1,826 · 1,094,541 |
+| Failed requests; lost or duplicated writes | 0 · 0 |
+| Returned rows checked; rows from another user | 18,917,729 · 0 |
+| Add p99 / Search p99 (limits 60 s / 30 s) | 3.3 s / 4.1 s |
+| Restarts under load (limit 300 s) | 21, slowest 256 s before a fix, ~10 s after |
+| Contract checks | 25 of 25 |
+
+TypeDB's vector index has one lock per vector type, which caps writes near 40 Adds/s; see
+[docs/TYPEDB_FINDINGS.md](docs/TYPEDB_FINDINGS.md).
+
+**Stage 2: retrieval beats InvMem's own code; answers tie.** Evidence recall within the reader's token budget,
+InvMem's unmodified store vs our budget-aware windows with vector-only ranking (per-dataset tables in
+results/stage2/retrieval_*.md):
+
+| Dataset | InvMem 8k | Ours 8k | InvMem 117,760 | Ours 117,760 |
+|---|---|---|---|---|
+| LoCoMo-Refined (1,380 q) | 93.5 | 95.7 | 93.5 | 97.2 |
+| BEAM 100K (355 q) | 68.7 | 76.2 | 85.1 | 98.3 |
+| BEAM 1M (609 q) | 51.6 | 59.2 | 66.7 | 76.4 |
+| LongMemEval-S (479 q) | 96.3 | 99.0 | 99.5 | 99.6 |
+
+TypeDB serves the same rankings (5,175 of 5,205 Searches identical, the rest tie-order only). Answer accuracy
+at 8,192 tokens with the local reader is a tie: LoCoMo-Refined 53.0 vs 54.0 (200 q), BEAM 100K 40.1 vs 38.1
+(100 q).
+
+**Stage 3: in progress.** Code-decided supersession failed its precision gate three times (22 to 28% of
+supersessions right) because the extractor's free-text fact keys are unreliable. Per-fact timelines, which hide
+nothing, keep the small knowledge-update gain seen so far (4 of 5 vs 1 of 5, in-sample). Running: a 400-question
+answer test on BEAM 100K with and without timelines (B1), and ontology-grounded keys from schema.org and
+Wikidata properties (O1). See [docs/STAGE3.md](docs/STAGE3.md).
 
 ## Layout
 
@@ -33,11 +75,19 @@ server/                pinned TypeDB vector-search snapshot: fetch, supervise (s
 tam/                   python package
   config.py            settings from the environment
   models.py            OpenAI-compatible embedding and chat clients, with an on-disk embedding cache
-  typedb.py            TypeDB HTTP client
+  typedb.py            TypeDB HTTP client (pooled keep-alive)
   datasets/            loaders that reproduce what AML sends to Add and Search, plus evidence labels
-  tier0.py             evidence recall at AML's top_k and token budgets, no reader or judge
-scripts/               prepare datasets, load schema, benchmarks
-docs/                  data format, datasets, local model setup
+  service/             the memory service: AML Add/Search over TypeDB, query library, keyword sidecar
+  replay/              AML-faithful load client: contract checks, soak with restarts, verification
+  tier0.py, tier0v2.py evidence recall at AML's top_k and token budgets (single messages, then items)
+  arms/                retrieval arms for Stage 2, including InvMem's own code run in-process
+  tier1/               AML's answer and judge stages with local stand-in models
+  typed/               Stage 3 typed layer: extractor, resolver, current-state lines and timelines
+  onto/                Stage 3 experiment O1: ontology-grounded fact keys
+scripts/               prepare datasets, run the service, soak, compare arms, Tier 1, collect results
+scripts/ops/           operational scripts: soak launchers, restart cycle, power guard
+results/               metrics-only outputs collected from local runs (see results/README.md)
+docs/                  data format, datasets, service, replay, stages 2 and 3, TypeDB findings
 tests/                 pytest; markers `server` and `ollama` need the live services
 ```
 

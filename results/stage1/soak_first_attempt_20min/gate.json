@@ -1,0 +1,132 @@
+{
+  "pass": false,
+  "criteria": [
+    {
+      "name": "no_crash",
+      "pass": true,
+      "shown": "0 PID events, 0 outages, /health at end 200",
+      "value": {
+        "unplanned_pid_events": [],
+        "unplanned_outages": [],
+        "health_at_end": 200
+      },
+      "threshold": "0 / 0 / 2xx",
+      "detail": "watched PIDs never die or change outside a restart window (+30s grace); /health never fails for 30s or more outside one; /health 2xx at the end"
+    },
+    {
+      "name": "no_failed_requests",
+      "pass": true,
+      "shown": "0 Adds, 0 Searches, 0 re-sends, 0 steady Searches",
+      "value": {
+        "adds_failed": 0,
+        "searches_failed": 0,
+        "duplicate_resends_failed": 0,
+        "steady_searches_failed": 0,
+        "steady_resends_failed": 0
+      },
+      "threshold": "0",
+      "detail": "every Add (after up to 32 attempts) and Search (6 attempts x requeues) ended in a valid 200; AML fails the stage otherwise"
+    },
+    {
+      "name": "no_lost_or_duplicated_write",
+      "pass": true,
+      "shown": "333 users, 0 mismatches",
+      "value": {
+        "users_verified": 333,
+        "mismatches": 0,
+        "kinds": {},
+        "sampled_mismatches": 0,
+        "ok_with_indeterminate": 0
+      },
+      "threshold": "0",
+      "detail": "/admin/user_stats of every user equals its acknowledged Adds: messages, add_requests, sessions, content_digest"
+    },
+    {
+      "name": "no_cross_user_row",
+      "pass": true,
+      "shown": "224729 ids, 0 cross-user, 0 unknown, 0 errors",
+      "value": {
+        "ids_checked": 224729,
+        "searches_checked": 2286,
+        "cross_user": 0,
+        "unknown_ids": 0,
+        "owner_errors": 0,
+        "searches_unchecked": 0
+      },
+      "threshold": "0",
+      "detail": "every id returned by every checked Search is owned by the searching user (/admin/owner)"
+    },
+    {
+      "name": "search_p99_s",
+      "pass": true,
+      "shown": "1.7875",
+      "value": 1.7875,
+      "threshold": "< 30",
+      "detail": "end to end per Search round, retry waits and restart windows included"
+    },
+    {
+      "name": "add_p99_s",
+      "pass": true,
+      "shown": "2.5424 (all Adds incl. injected faults: 5.6802)",
+      "value": {
+        "p99": 2.5424,
+        "p99_all_adds": 5.6802
+      },
+      "threshold": "< 60",
+      "detail": "end to end per Add, retry waits and restart windows included; Adds whose first attempt the soak timed out on purpose, and duplicate re-sends, are left out of the gated figure"
+    },
+    {
+      "name": "restart_ready_s",
+      "pass": false,
+      "shown": "not exercised (no restart happened)",
+      "value": null,
+      "threshold": "< 300",
+      "detail": "not exercised (no restart happened); the Stage 1 gate needs restarts under load; pass --restart-cmd and --restart-every, or --restart-optional for a run without them"
+    }
+  ],
+  "phases": {
+    "ingest": {
+      "elapsed_s": 1377.7,
+      "users_started": 333,
+      "adds_acked": 57546,
+      "adds_failed": 0,
+      "messages_acked": 328251,
+      "add_latency_s": {
+        "n": 56920,
+        "p50": 1.2561,
+        "p95": 1.9513,
+        "p99": 2.5424,
+        "max": 6.9144,
+        "mean": 1.3231
+      },
+      "add_latency_all_s": {
+        "n": 60442,
+        "p50": 1.2653,
+        "p95": 2.1067,
+        "p99": 5.6802,
+        "max": 15.6878,
+        "mean": 1.4485
+      },
+      "searches_ok": 2286,
+      "searches_failed": 0,
+      "search_latency_s": {
+        "n": 2286,
+        "p50": 0.3957,
+        "p95": 1.2229,
+        "p99": 1.7875,
+        "max": 2.5645,
+        "mean": 0.489
+      },
+      "restarts": 0,
+      "owner_check": {
+        "searches": 2286,
+        "ids": 224729
+      }
+    },
+    "steady": null
+  },
+  "stop_reason": "SIGINT",
+  "setup_error": null,
+  "harness_errors": 0,
+  "harness_exception": null
+}
