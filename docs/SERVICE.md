@@ -216,7 +216,25 @@ rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/
 `TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
 effective Search configuration under `startup.search`.
 
-LATENCY_PLACEHOLDER
+**Latency** (`scripts/search_latency.py`, 2026-10-31): one Search at a time, `top_k` 100, answer budget 117,760,
+100 cached questions per user after 5 warm-up Searches, the service and TypeDB at `nice 10` on the shared machine.
+The database holds 22 users and 16,537 messages: BEAM 100K's 20 users, a 10,228-message user built from six BEAM 1M
+users (60 sessions of about 170 long messages), and LoCoMo conv-49 (509 messages, 25 sessions). Milliseconds;
+"service" is the request log's own time, "client" adds HTTP.
+
+| user | assembly | client p50 | client p95 | service p50 | recall | fused rows | session walk | members | build + count |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10,228 messages | `fit` | 824 | 920 | 823 | 443 | 49 | 271 | 31 | 17 |
+| 10,228 messages | `msg` (Stage 1) | 474 | 510 | 474 | 439 | 20 (fetch) | | | |
+| 509 messages | `fit` | 161 | 169 | 119 | 29 | 47 | 23 | 17 | 1 |
+| 509 messages | `msg` (Stage 1) | 91 | 96 | 49 | 29 | 18 (fetch) | | | |
+
+The assembler adds about 350 ms at 10k messages and 70 ms at 500, far below AML's 30-minute Search limit. At 10k
+messages the exact per-user recall (scoring every one of the user's vectors) and the session walk dominate; the
+10k user's lists choose rung 50 (99 of 100 questions), about 96,000 tokens. A first version walked a session once
+per window instead of once per Search; its session queries took about 670 ms for this user, against 300 ms now. A
+per-user cache of session layouts in the service would remove the walk; it is not built, because it adds state to
+keep coherent with TypeDB.
 
 ## Query library and startup check
 
