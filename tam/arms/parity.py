@@ -19,7 +19,9 @@ order, all made with the same top_k. Items are compared by key ("id": the servic
 position after grouping runs of equal service score (within `tol`): inside a run the order is free. For `msg` the
 last run may be cut by top_k, so it only has to be a subset of the expected run. Ties in the input lists (equal
 cosine, equal BM25) change fused scores and so seeds and windows, so a list that differs is re-assembled with the
-tied members in the service's order before it is called different ("input-ties").
+tied members in the service's order before it is called different ("input-ties"). For fit, a message's place in
+the service's order is the place of the item holding it, so a tied message inside another seed's window can still
+leave a list "different" after alignment (never a false "identical"); inspect such cases by hand.
 """
 from __future__ import annotations
 
@@ -191,6 +193,8 @@ def _check_config(arm, budget: Optional[int], service_config: Optional[Mapping[s
     have = {"keyword_weight": arm.bm25_weight, "recall_n": ix.recall_n, "keyword_n": ix.bm25_n, "rrf_k": ix.rrf_k}
     if assembly == "fit":
         have["answer_budget"] = budget
+        have["framing_tokens"] = arm.framing
+        cfg.setdefault("framing_tokens", (service_config or {}).get("framing_tokens", 4))
     bad = {k: (have[k], cfg[k]) for k in cfg if float(have[k]) != float(cfg[k])}
     if bad:
         raise ValueError("the A2 arm does not match the service's Search configuration (arm, service): %s" % bad)

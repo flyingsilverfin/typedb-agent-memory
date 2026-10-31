@@ -105,6 +105,9 @@ async def main_async(args) -> int:
         r = await client.http.get(args.url.rstrip("/") + "/admin/metrics", headers=client.auth)
         metrics = r.json() if r.status_code == 200 else {}
         search_cfg = (metrics.get("startup") or {}).get("search")
+        if not search_cfg:
+            log("WARNING: no /admin/metrics (start the service with --admin): the capture cannot record the Search "
+                "configuration or check the stored messages")
         if not args.searches_only:
             by_user = load_adds(args.dataset)
             log("%s: replaying %d Adds of %d users into %s" % (args.dataset, sum(map(len, by_user.values())),
@@ -115,6 +118,8 @@ async def main_async(args) -> int:
                 log("replay failures: %s" % json.dumps(rep["failures"][:5])[:2000])
                 return 1
         qs = [json.loads(x) for x in open(config.DATA_DIR / "prepared" / args.dataset / "questions.jsonl")]
+        if args.labelled_only:
+            qs = [q for q in qs if q["evidence"]]
         if args.limit:
             qs = qs[:args.limit]
         log("%s: %d Searches (top_k %d, %d at once)" % (args.dataset, len(qs), args.top_k, args.searches))
@@ -148,6 +153,8 @@ def main() -> int:
     ap.add_argument("--searches", type=int, default=2, help="Searches in flight")
     ap.add_argument("--top-k", type=int, default=100)
     ap.add_argument("--limit", type=int, default=None, help="only the first N questions")
+    ap.add_argument("--labelled-only", action="store_true",
+                    help="only questions with evidence labels (the ones Tier 0 scores)")
     return asyncio.run(main_async(ap.parse_args()))
 
 

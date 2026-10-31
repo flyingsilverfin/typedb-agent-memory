@@ -309,9 +309,17 @@ def run_parity(ds: str, path: Path, args, out_dir: Path) -> dict:
     service's own replies (served recall) next to the arm's list for the same questions."""
     from tam.arms.parity import check_parity, reply_items
     lines = [json.loads(x) for x in open(path) if x.strip()]
+    failed = [x for x in lines if not isinstance(x.get("response"), dict)]
+    if failed:  # a Search the capture could not complete has no reply to compare: report it, check the rest
+        log("  %d captured Searches have no reply (failed); they are left out of the parity check" % len(failed))
+        lines = [x for x in lines if isinstance(x.get("response"), dict)]
     meta_path = Path(str(path) + ".meta.json")
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     service_cfg = meta.get("search")
+    if not service_cfg:
+        log("  WARNING: %s has no Search configuration; assuming the service defaults" % meta_path)
+    if meta.get("top_k") not in (None, args.top_k):
+        raise SystemExit("the capture used top_k %s, this check --top-k %d" % (meta["top_k"], args.top_k))
     variants = [v.strip() for v in (args.variants or "msg0").split(",") if v.strip()]
     if len(variants) != 1:
         raise SystemExit("--parity checks one A2 variant (msg0 or fit<w>), got %s" % variants)
@@ -352,7 +360,8 @@ def run_parity(ds: str, path: Path, args, out_dir: Path) -> dict:
     finally:
         ix.close()
     rep["config"] = {"dataset": ds, "arm": arm.label, "budget": budget, "service": service_cfg,
-                     "responses": str(path), "recall_n": ix.recall_n, "bm25_n": ix.bm25_n}
+                     "responses": str(path), "recall_n": ix.recall_n, "bm25_n": ix.bm25_n,
+                     "failed_captures": len(failed)}
     tag = re.sub(r"[^A-Za-z0-9_.+-]", "_", "%s_%s@%d" % (ds, arm.label, budget))
     (out_dir / ("parity_%s.json" % tag)).write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep["summary"], indent=1))
