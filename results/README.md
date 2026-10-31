@@ -4,7 +4,7 @@ Metrics-only outputs collected from local runs by `scripts/collect_results.py`. 
 model answers and anything quoting dataset text stay out of the repository. See the main README for
 the summary and docs/ for methods.
 
-Collected 2026-10-31 18:46 UTC.
+Collected 2026-10-31 18:47 UTC.
 
 - `stage0/tier0_beam_100k.json`
 - `stage0/tier0_beam_1m.json`
