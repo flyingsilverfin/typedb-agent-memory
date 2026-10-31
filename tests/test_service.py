@@ -1,5 +1,5 @@
 """Stage 1 service against the pinned TypeDB: the service runs in-process on a random port, against a fresh database,
-with the hash embedder. Needs the server (python -m server.ctl start); otherwise these tests skip.
+with the hash embedder and the msg assembly (one Search item per message). Needs the server (python -m server.ctl start); otherwise these tests skip.
 
 The TypeDB restart test (last in this file) stops and restarts the shared server through server.ctl; set
 TAM_TEST_NO_RESTART=1 to skip it when something else is using the server.
@@ -71,7 +71,9 @@ def stop_service(r: Running) -> None:
 
 @pytest.fixture(scope="module")
 def svc(tdb: TypeDB, db_factory, tmp_path_factory) -> Running:
-    r = start_service(tdb, db_factory("svc"), tmp_path_factory.mktemp("svc"))
+    """The Stage 1 contract tests run the msg assembly (one item per message, the soak's Search); the Stage 2 window
+    assembler (the default, fit) has its own tests in test_service_fit.py."""
+    r = start_service(tdb, db_factory("svc"), tmp_path_factory.mktemp("svc"), assembly="msg")
     yield r
     stop_service(r)
 

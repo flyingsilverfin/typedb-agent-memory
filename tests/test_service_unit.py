@@ -132,7 +132,10 @@ def test_library_templates_are_parameterised():
             assert "$" + p in t.text.split(";", 1)[1], (t.name, p)
     assert Q.recall_template(10).name == "vector_recall_50"
     assert Q.recall_template(200).name == "vector_recall_200"
-    assert Q.recall_template(10_000).name == "vector_recall_400"
+    assert Q.recall_template(300).name == "vector_recall_400"
+    assert Q.recall_template(10_000).name == "vector_recall_2000"
+    for name in ("fetch_messages_meta", "session_bounds", "session_seqs", "session_range"):  # window assembly
+        assert Q.LIBRARY[name].kind == "read" and "has user_key == $u" in Q.LIBRARY[name].text, name
 
 
 def test_rows_json_checks_parameters():

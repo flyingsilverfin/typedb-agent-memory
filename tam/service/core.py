@@ -38,6 +38,9 @@ import numpy as np
 from tam import config
 from tam.schema import define_schema, has_schema
 from tam.service import queries as Q
+from tam.service.assemble import (AML_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, Row,
+                                  SessionLayout, Span, TokenCounter, assemble_fit, assemble_messages, build_spans,
+                                  item_message_ids, public_id, render_time, weighted_rrf)
 from tam.service.keywords import KeywordIndex
 from tam.typedb import ServerDied, TypeDB, TypeDBConnectionError, TypeDBError
 
@@ -80,6 +83,11 @@ def _env_int(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 
 
+def _env_float(name: str) -> Optional[float]:
+    v = os.environ.get(name, "").strip()
+    return float(v) if v else None
+
+
 @dataclass
 class ServiceConfig:
     database: str = field(default_factory=lambda: os.environ.get("TAM_DB", "tam"))
@@ -96,8 +104,15 @@ class ServiceConfig:
     add_retry_budget_s: float = 60.0    # no new attempt after this long; AML's own retries carry the rest
     typedb_timeout_s: float = 120.0
     tx_timeout_ms: int = 120_000
-    recall_n: int = 200                 # vector candidates per Search
-    bm25_n: int = 200                   # keyword candidates per Search
+    # Search (docs/SERVICE.md). assembly "fit" is the Stage 2 window assembler (the offline arm A2 fit), "msg" the
+    # Stage 1 single-message list. keyword_weight scales the BM25 list in the fusion; None means 0.0 (vectors only)
+    # under fit and 1.0 under msg, so TAM_ASSEMBLY=msg alone reproduces the Stage 1 soak's Search.
+    assembly: str = field(default_factory=lambda: os.environ.get("TAM_ASSEMBLY", "fit").strip().lower())
+    keyword_weight: Optional[float] = field(default_factory=lambda: _env_float("TAM_KEYWORD_WEIGHT"))
+    recall_n: int = field(default_factory=lambda: _env_int("TAM_RECALL_N", 200))    # vector candidates per Search
+    bm25_n: int = field(default_factory=lambda: _env_int("TAM_KEYWORD_N", 200))     # keyword candidates per Search
+    answer_budget: int = field(default_factory=lambda: _env_int("TAM_ANSWER_BUDGET", AML_ANSWER_BUDGET))
+    framing_tokens: int = FRAMING_TOKENS  # per-item allowance in the budget check (as Tier 0)
     rrf_k: int = 60
     max_top_k: int = 1000
     max_messages_per_add: int = 2000
@@ -106,6 +121,32 @@ class ServiceConfig:
     check_dry_run: bool = True          # also dry-run every template at startup (uncommitted)
     rebuild_on_mismatch: bool = True    # rebuild the sidecar at startup when its row count differs from TypeDB
     admin: bool = field(default_factory=lambda: os.environ.get("TAM_ADMIN", "") not in ("", "0", "false"))
+
+    @property
+    def kw_weight(self) -> float:
+        if self.keyword_weight is not None:
+            return float(self.keyword_weight)
+        return 1.0 if self.assembly == "msg" else 0.0
+
+    def check_search(self) -> None:
+        """Raise ValueError on a Search configuration the service cannot serve as documented."""
+        if self.assembly not in ASSEMBLIES:
+            raise ValueError("TAM_ASSEMBLY must be one of %s, not %r" % (ASSEMBLIES, self.assembly))
+        if not (math.isfinite(self.kw_weight) and self.kw_weight >= 0):
+            raise ValueError("TAM_KEYWORD_WEIGHT must be a finite number >= 0")
+        if not 1 <= self.recall_n <= Q.RECALL_LIMITS[-1]:
+            raise ValueError("TAM_RECALL_N must be between 1 and %d (the largest recall template)"
+                             % Q.RECALL_LIMITS[-1])
+        if self.bm25_n < 1:
+            raise ValueError("TAM_KEYWORD_N must be >= 1")
+        if self.answer_budget < 1:
+            raise ValueError("TAM_ANSWER_BUDGET must be >= 1")
+
+    def search_config(self) -> dict[str, Any]:
+        return {"assembly": self.assembly, "keyword_weight": self.kw_weight, "recall_n": self.recall_n,
+                "keyword_n": self.bm25_n, "rrf_k": self.rrf_k, "answer_budget": self.answer_budget,
+                "framing_tokens": self.framing_tokens,
+                "fit_ladder": list(FIT_LADDER) if self.assembly == "fit" else None}
 
     @property
     def sidecar_path(self) -> Path:
@@ -133,10 +174,6 @@ def session_key(user_id: str, session_id: str) -> str:
 def user_ref(user_id: str) -> str:
     """Short hash of a user id for logs."""
     return hashlib.sha256(user_id.encode("utf-8")).hexdigest()[:12]
-
-
-def public_id(mid: str) -> str:
-    return "msg_" + mid
 
 
 def internal_id(pid: str) -> str:
@@ -187,18 +224,6 @@ def timestamp_to_datetime(ts: Any, where: str) -> Optional[tuple[str, Any]]:
     if not (1 <= t.year <= 9999):
         raise BadRequest("%s.timestamp is out of range" % where)
     return t.strftime("%Y-%m-%dT%H:%M:%S.%f"), canon
-
-
-def render_time(said_at: Optional[str]) -> tuple[str, Optional[str]]:
-    """TypeDB datetime text ('2023-05-20T02:21:00.123000000') -> ('[2023-05-20 02:21] ', '2023-05-20T02:21:00.123Z')."""
-    if not said_at:
-        return "", None
-    day, _, rest = said_at.partition("T")
-    hhmmss, _, frac = rest.partition(".")
-    prefix = "[%s %s] " % (day, hhmmss[:5])
-    ms = (frac + "000")[:3] if frac else "000"
-    iso = "%sT%s%sZ" % (day, hhmmss, "" if ms == "000" else "." + ms)
-    return prefix, iso
 
 
 @dataclass
@@ -377,12 +402,16 @@ class MemoryService:
         self._spaces: set[str] = set()              # users whose space is committed (spaces are never deleted)
         self._sessions: dict[str, set[str]] = {}    # user -> committed session keys
         self._next_seq: OrderedDict[str, int] = OrderedDict()  # per-user next seq, valid after our own commits
+        self.tok: Optional[TokenCounter] = None     # fit assembly: o200k_base counts, loaded at start
 
     # -------------------------------------------------------------------------------------------- lifecycle
     def start(self) -> dict[str, Any]:
         """Wait for TypeDB, make sure the database and schema exist, check the query library (TemplateError on
         failure), and reconcile the sidecar."""
         t0 = time.time()
+        self.cfg.check_search()
+        if self.cfg.assembly == "fit" and self.tok is None:
+            self.tok = TokenCounter()
         deadline = t0 + self.cfg.startup_wait_s
         while not self.db.health():
             if time.time() > deadline:
@@ -401,7 +430,8 @@ class MemoryService:
         probe = self._embed(["embedder check"])  # fails fast on a wrong dimension or an unreachable model
         assert probe.shape == (1, Q.DIM)
         check = Q.check_library(self.db, name, dry_run=self.cfg.check_dry_run)
-        info: dict[str, Any] = {"database": name, "created_schema": created, "templates": check}
+        info: dict[str, Any] = {"database": name, "created_schema": created, "templates": check,
+                                "search": self.cfg.search_config()}
         info["sidecar"] = self._reconcile_sidecar()
         info["seconds"] = round(time.time() - t0, 2)
         self.startup = info
@@ -644,23 +674,33 @@ class MemoryService:
             return self._search(req, info)
 
     def _search(self, req: SearchRequest, info: dict) -> dict:
-        n_vec = max(self.cfg.recall_n, min(req.top_k, Q.RECALL_LIMITS[-1]))
+        cfg = self.cfg
+        weight = cfg.kw_weight
+        n_vec = max(cfg.recall_n, min(req.top_k, Q.TOP_K_RECALL_CAP))
         tmpl = Q.recall_template(n_vec)
         t0 = time.perf_counter()
-        qv = self._embed([truncate_tokens(req.query, self.cfg.max_query_tokens) or " "], query=True)
+        qv = self._embed([truncate_tokens(req.query, cfg.max_query_tokens) or " "], query=True)
         info["embed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         t0 = time.perf_counter()
         with self._slot(self.read_slots, "read"), self._typedb_errors():
             vec_rows = Q.run(self.db, tmpl, [{"u": req.user_id}], vectors={"q": [qv[0]]},
-                             database=self.cfg.database).rows
+                             database=cfg.database).rows
         info["vector_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-        t0 = time.perf_counter()
-        kw_hits = self.keywords.search(req.user_id, req.query, self.cfg.bm25_n)
-        info["bm25_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-        fused = rrf([[r["mid"] for r in vec_rows], [m for m, _ in kw_hits]], self.cfg.rrf_k)
+        kw_hits: list = []
+        if weight > 0:  # weight 0 is vectors only: the keyword list would add nothing to any score
+            t0 = time.perf_counter()
+            kw_hits = self.keywords.search(req.user_id, req.query, cfg.bm25_n)
+            info["bm25_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        fused = weighted_rrf([[r["mid"] for r in vec_rows], [m for m, _ in kw_hits]], (1.0, weight), cfg.rrf_k)
         info["candidates"] = {"vector": len(vec_rows), "bm25": len(kw_hits), "fused": len(fused)}
         if not fused:
             return {"data": []}
+        if cfg.assembly == "msg":
+            return self._search_messages(req, fused, info)
+        return self._search_fit(req, fused, info)
+
+    def _search_messages(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict) -> dict:
+        """Stage 1: one item per message in fused order."""
         want = [m for m, _ in fused[:req.top_k + 16]]
         t0 = time.perf_counter()
         with self._slot(self.read_slots, "read"), self._typedb_errors():
@@ -673,20 +713,125 @@ class MemoryService:
             self.metrics.inc("search_filtered_ids", len(foreign))
             info["filtered"] = len(foreign)
         score = dict(fused)
-        data = []
-        for mid in want:
-            r = owned.get(mid)
+        items = assemble_messages(((Row(mid, owned[mid]["c"], owned[mid].get("t"), 0, ""), score[mid])
+                                   for mid in want if mid in owned), req.top_k)
+        info["items"] = len(items)
+        return {"data": [it.reply() for it in items]}
+
+    # ------------------------------------------------------------------------------------------- Search: fit windows
+    def _search_fit(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict) -> dict:
+        """Stage 2: the budget-aware window assembler (tam/service/assemble.py), the offline arm A2 `fit`.
+
+        TypeDB round trips: fused candidates with seq and session (fetch_messages_meta, isolation post-filter, more
+        on demand while filling), the seed sessions' layouts (session_bounds, plus session_seqs for sessions whose
+        seqs are not contiguous), then every member of the widest rung's windows (session_range)."""
+        cfg, uid = self.cfg, req.user_id
+        assert self.tok is not None, "fit assembly needs the token counter (MemoryService.start)"
+        timings = {"meta_ms": 0.0}
+        rows = _FusedRows(fused, lambda mids: self._fetch_meta(uid, mids, timings),
+                          first=max(req.top_k, FIT_LADDER[0]) + 16)
+        seeds = rows.head(FIT_LADDER[0])
+        t0 = time.perf_counter()
+        layouts = self._session_layouts(uid, {r.session for r, _ in seeds})
+        info["layout_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        seed_pos = [(r.session, layouts[r.session].pos(r.seq), s) for r, s in seeds]
+        widest = build_spans(seed_pos, layouts, req.top_k)
+        t0 = time.perf_counter()
+        members = self._fetch_spans(uid, widest, layouts)
+        info["windows_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+
+        def member(sess: str, seq: int) -> Row:
+            r = members.get((sess, seq))
             if r is None:
-                continue
-            prefix, iso = render_time(r.get("t"))
-            item: dict[str, Any] = {"id": public_id(mid), "content": prefix + r["c"], "score": round(score[mid], 6)}
-            if iso:
-                item["created_at"] = iso
-            data.append(item)
-            if len(data) >= req.top_k:
-                break
-        info["items"] = len(data)
-        return {"data": data}
+                raise ServiceError("window member (%s, seq %d) was not fetched" % (user_ref(uid), seq))
+            return r
+
+        t0, meta0 = time.perf_counter(), timings["meta_ms"]
+        res: FitResult = assemble_fit(rows, seeds, layouts, member, req.top_k, cfg.answer_budget, self.tok,
+                                      framing=cfg.framing_tokens)
+        info["assemble_ms"] = round((time.perf_counter() - t0) * 1000 - (timings["meta_ms"] - meta0), 1)
+        info["meta_ms"] = round(timings["meta_ms"], 1)
+        if rows.filtered:
+            self.metrics.inc("search_filtered_ids", rows.filtered)
+            info["filtered"] = rows.filtered
+        # isolation guard: every message an item names was returned by a template that bound this user's space
+        mine = rows.owned | {m.mid for m in members.values()}
+        if any(mid not in mine for it in res.items for mid in item_message_ids(it.id)):
+            raise ServiceError("a Search item of %s names a message outside the user's space" % user_ref(uid))
+        info.update(items=len(res.items), rung=res.seeds, tokens=res.tokens,
+                    windows=sum(1 for it in res.items if it.n_messages > 1), meta_fetches=rows.fetches)
+        self.metrics.inc("search_fit_rung_%d" % res.seeds)
+        if not res.fits:
+            self.metrics.inc("search_over_budget")
+        return {"data": [it.reply() for it in res.items]}
+
+    def _fetch_meta(self, uid: str, mids: list[str], timings: dict) -> dict[str, Row]:
+        t0 = time.perf_counter()
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            res = Q.run(self.db, Q.LIBRARY["fetch_messages_meta"], [{"u": uid, "mid": m} for m in mids],
+                        database=self.cfg.database).rows
+        prefix = _user_prefix(uid)
+        out = {}
+        for r in res:
+            if not r["sk"].startswith(prefix):
+                raise ServiceError("session key of %s does not belong to the user" % user_ref(uid))
+            out[r["mid"]] = Row(r["mid"], r["c"], r.get("t"), int(r["s"]), r["sk"])
+        timings["meta_ms"] += (time.perf_counter() - t0) * 1000
+        return out
+
+    def _session_layouts(self, uid: str, sessions: set[str]) -> dict[str, SessionLayout]:
+        """Each session's seq layout: (lowest seq, count) when its seqs are contiguous, else its seq list."""
+        if not sessions:
+            return {}
+        L, db = Q.LIBRARY, self.cfg.database
+        keys = sorted(sessions)
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            res = Q.run(self.db, L["session_bounds"], [{"u": uid, "sk": k} for k in keys], database=db).rows
+        out: dict[str, SessionLayout] = {}
+        gaps = []
+        for r in res:
+            lo, hi, n = int(r["lo"]), int(r["hi"]), int(r["n"])
+            if hi - lo + 1 == n:
+                out[r["k"]] = SessionLayout(lo, n)
+            else:
+                gaps.append(r["k"])
+        if gaps:
+            self.metrics.inc("search_gapped_sessions", len(gaps))
+            seqs: dict[str, list[int]] = {}
+            with self._slot(self.read_slots, "read"), self._typedb_errors():
+                for r in Q.run(self.db, L["session_seqs"], [{"u": uid, "sk": k} for k in gaps], database=db).rows:
+                    seqs.setdefault(r["sk"], []).append(int(r["s"]))
+            for k, ss in seqs.items():
+                out[k] = SessionLayout.from_seqs(ss)
+        missing = sessions - set(out)
+        if missing:
+            raise ServiceError("no layout for %d session(s) of %s" % (len(missing), user_ref(uid)))
+        return out
+
+    def _fetch_spans(self, uid: str, spans: Sequence[Span], layouts: dict[str, SessionLayout]) \
+            -> dict[tuple[str, int], Row]:
+        """Every message of the given spans, keyed (session key, seq); checks each span came back whole."""
+        if not spans:
+            return {}
+        given = []
+        for sp in spans:
+            lo, hi = layouts[sp.session].seq_range(sp.lo, sp.hi)
+            given.append({"u": uid, "sk": sp.session, "lo": lo, "hi": hi})
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            res = Q.run(self.db, Q.LIBRARY["session_range"], given, database=self.cfg.database).rows
+        prefix = _user_prefix(uid)
+        out: dict[tuple[str, int], Row] = {}
+        for r in res:
+            sk = r["sk"]
+            if not sk.startswith(prefix):
+                raise ServiceError("window member outside the user's sessions (%s)" % user_ref(uid))
+            out[(sk, int(r["s"]))] = Row(r["mid"], r["c"], r.get("t"), int(r["s"]), sk)
+        for sp in spans:
+            lay = layouts[sp.session]
+            for p in range(sp.lo, sp.hi + 1):
+                if (sp.session, lay.seq(p)) not in out:
+                    raise ServiceError("window of %s came back incomplete" % user_ref(uid))
+        return out
 
     # -------------------------------------------------------------------------------------------- admin
     def _user_messages(self, user_id: str, window: int = 5000) -> list[dict]:
@@ -730,7 +875,7 @@ class MemoryService:
         if len(ids) > 100_000 or not all(isinstance(i, str) for i in ids):
             raise BadRequest("ids must be a list of at most 100000 strings")
         owners: dict[str, Optional[str]] = {i: None for i in ids}
-        uniq = sorted({internal_id(i) for i in ids if i})
+        uniq = sorted({m for i in ids if i for m in item_message_ids(i)})
         found: dict[str, str] = {}
         with self._slot(self.read_slots, "read"), self._typedb_errors():
             for k in range(0, len(uniq), 1000):
@@ -738,8 +883,9 @@ class MemoryService:
                 for r in Q.run(self.db, Q.LIBRARY["message_owner"], [{"mid": m} for m in part],
                                database=self.cfg.database).rows:
                     found[r["mid"]] = r["u"]
-        for i in ids:
-            owners[i] = found.get(internal_id(i))
+        for i in ids:  # a window id names its first and last message: it has an owner only when both share it
+            got = {found.get(m) for m in item_message_ids(i)} if i else {None}
+            owners[i] = got.pop() if len(got) == 1 else None
         if info is not None:
             info["ids"] = len(ids)
         return {"owners": owners}
@@ -765,6 +911,53 @@ class MemoryService:
         out["seconds"] = round(time.time() - t0, 2)
         log.info("rebuilt keyword sidecar: %s", out)
         return out
+
+
+def _user_prefix(user_id: str) -> str:
+    """Every session key of a user starts with this (session_key)."""
+    return session_key(user_id, "")
+
+
+class _FusedRows:
+    """The fused candidates as (Row, score), owned messages only, in fused order, fetched from TypeDB on demand:
+    `first` candidates at once, the rest in one more batch if the fill step reaches them."""
+
+    def __init__(self, fused: Sequence[tuple[str, float]], fetch, first: int):
+        self.fused, self.fetch, self.first = fused, fetch, first
+        self.rows: list[tuple[Row, float]] = []
+        self.owned: set[str] = set()
+        self.done = self.filtered = self.fetches = 0
+
+    def _more(self) -> bool:
+        if self.done >= len(self.fused):
+            return False
+        n = self.first if self.done == 0 else len(self.fused) - self.done
+        part = self.fused[self.done:self.done + n]
+        got = self.fetch([m for m, _ in part])
+        for mid, score in part:
+            r = got.get(mid)
+            if r is None:  # the post-filter: an id the user's space does not own is never returned
+                self.filtered += 1
+                continue
+            self.rows.append((r, score))
+            self.owned.add(mid)
+        self.done += len(part)
+        self.fetches += 1
+        return True
+
+    def head(self, n: int) -> list[tuple[Row, float]]:
+        while len(self.rows) < n and self._more():
+            pass
+        return self.rows[:n]
+
+    def __iter__(self):
+        i = 0
+        while True:
+            while i >= len(self.rows):
+                if not self._more():
+                    return
+            yield self.rows[i]
+            i += 1
 
 
 def _expect(res: Q.QueryResult, n: int, what: str) -> None:
