@@ -212,9 +212,11 @@ def summarise(rows: list[dict], budgets: Sequence[int] = BUDGETS) -> dict:
 def evaluate(search: Callable[..., list[Item]], questions: Sequence[dict], owner: Mapping[str, str], *,
              top_k: int = TOP_K, budgets: Sequence[int] = BUDGETS, framing: int = FRAMING_TOKENS,
              budget_aware: bool = False, tok: Optional[TokenCounter] = None,
-             progress: Optional[Callable[[int], None]] = None) -> list[dict]:
+             progress: Optional[Callable[[int], None]] = None,
+             on_items: Optional[Callable[[dict, list, Optional[dict]], None]] = None) -> list[dict]:
     """Run `search(user_id, query, options, top_k[, budget=B])` for every question with evidence and score it.
-    Asserts isolation on every list. Budget-aware arms are called once per budget plus once at AML's budget."""
+    Asserts isolation on every list. Budget-aware arms are called once per budget plus once at AML's budget.
+    `on_items(question, items, per_budget_lists_or_None)` receives every list (e.g. to save them for Tier 1)."""
     tok = tok or TokenCounter()
     rows = []
     for i, q in enumerate(questions):
@@ -223,9 +225,12 @@ def evaluate(search: Callable[..., list[Item]], questions: Sequence[dict], owner
         uid = q["user_id"]
         if budget_aware:
             per = {b: search(uid, q["query"], q.get("options"), top_k, budget=b) for b in budgets}
-            items = per.get(AML_BUDGET) or search(uid, q["query"], q.get("options"), top_k, budget=AML_BUDGET)
+            items = per[AML_BUDGET] if AML_BUDGET in per else search(uid, q["query"], q.get("options"), top_k,
+                                                                     budget=AML_BUDGET)
             for lst in per.values():
                 assert_isolated(lst, uid, owner)
+                if len(lst) > top_k:
+                    raise AssertionError("search returned %d items for top_k %d" % (len(lst), top_k))
         else:
             per = None
             items = search(uid, q["query"], q.get("options"), top_k)
@@ -233,6 +238,8 @@ def evaluate(search: Callable[..., list[Item]], questions: Sequence[dict], owner
         if len(items) > top_k:
             raise AssertionError("search returned %d items for top_k %d" % (len(items), top_k))
         rows.append(score_items(q, items, budgets=budgets, framing=framing, tok=tok, budget_items=per))
+        if on_items is not None:
+            on_items(q, items, per)
         if progress and (i + 1) % 200 == 0:
             progress(i + 1)
     return rows
@@ -272,8 +279,8 @@ def paired_diff(rows_a: Sequence[dict], rows_b: Sequence[dict], key: str, n_boot
     a, b = _paired(rows_a, rows_b, key)
     d = a - b
     lo, hi = bootstrap_ci(d, n_boot, seed)
-    return {"key": key, "n": len(d), "a": round(100 * a.mean(), 2), "b": round(100 * b.mean(), 2),
-            "diff": round(100 * d.mean(), 2), "lo": round(100 * lo, 2), "hi": round(100 * hi, 2)}
+    return {"key": key, "n": len(d), "a": round(100 * float(a.mean()), 2), "b": round(100 * float(b.mean()), 2),
+            "diff": round(100 * float(d.mean()), 2), "lo": round(100 * lo, 2), "hi": round(100 * hi, 2)}
 
 
 def mcnemar(rows_a: Sequence[dict], rows_b: Sequence[dict], key: str) -> dict:

@@ -16,6 +16,13 @@ Single-threaded BLAS by default, to stay light next to other jobs.
 from __future__ import annotations
 
 import os
+import sys
+
+# InvMem's bm25_scores (memory_store.py:128-154) adds float32 term scores in `set` iteration order, which depends on
+# the string hash seed, so near-tied rows can swap between processes. Pin the seed so every run is reproducible.
+if __name__ == "__main__" and os.environ.get("PYTHONHASHSEED") != "0":
+    os.environ["PYTHONHASHSEED"] = "0"
+    os.execv(sys.executable, [sys.executable] + sys.argv)
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
@@ -23,7 +30,6 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB
 import argparse  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
-import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -58,7 +64,7 @@ def build_arms(names, data, emb, vecs, query_vec, qvecs, tok, args):
     ix = None
     if {"A0", "A2", "A3"} & set(names):
         t = time.time()
-        ix = BackboneIndex(data, vecs, query_vec, tmp_dir=TMP)
+        ix = BackboneIndex(data, vecs, query_vec, tmp_dir=TMP, recall_n=args.recall_n, bm25_n=args.bm25_n)
         log("  backbone index (vectors + FTS5 sidecar): %.1f s" % (time.time() - t))
     for n in names:
         if n == "A0":
@@ -75,9 +81,11 @@ def build_arms(names, data, emb, vecs, query_vec, qvecs, tok, args):
             arms.append(a1)
         elif n == "A2":
             for v in args.variants.split(","):
-                arms.append(A2Arm(ix, **parse_variant(v.strip())))
+                arms.append(A2Arm(ix, **parse_variant(v.strip()), tok=tok, framing=args.framing))
         elif n == "A3":
-            arms.append(A3Arm(A2Arm(ix, **parse_variant(args.a3_base)), tok, args.framing, args.a3_history))
+            for v in args.a3_base.split(","):
+                base = A2Arm(ix, **parse_variant(v.strip()), tok=tok, framing=args.framing)
+                arms.append(A3Arm(base, tok, args.framing, args.a3_history))
         else:
             raise SystemExit("unknown arm %r" % n)
     return arms, ix
@@ -93,6 +101,40 @@ def gate_mark(c: dict) -> str:
     if c["lo"] > -2:
         return "within 2"
     return "FAIL"
+
+
+class ItemDump:
+    """--dump-items: each question's items as Tier 1 reads them (tam/tier1/items.py), one JSONL file per arm:
+    items/<arm>_<dataset>.jsonl = the list Search returns at AML's budget (117,760); budget-aware arms (fit, A3)
+    also write items/<arm>@<B>_<dataset>.jsonl, the list they return for a reader budget of B."""
+
+    def __init__(self, root: Path, label: str, ds: str, budgets):
+        root.mkdir(parents=True, exist_ok=True)
+        self.name = re.sub(r"[^A-Za-z0-9_.+-]", "_", label)
+        self.root, self.ds, self.budgets = root, ds, budgets
+        self.files: dict = {}
+
+    def _f(self, budget):
+        if budget not in self.files:
+            tag = self.name if budget is None else "%s@%d" % (self.name, budget)
+            self.files[budget] = open(self.root / ("%s_%s.jsonl" % (tag, self.ds)), "w")
+        return self.files[budget]
+
+    @staticmethod
+    def _line(q, items) -> str:
+        return json.dumps({"qa_id": q["qa_id"], "items": [
+            {"content": it.content, "message_ids": sorted(it.message_ids), "score": it.score} for it in items]},
+            ensure_ascii=False) + "\n"
+
+    def write(self, q, items, per) -> None:
+        self._f(None).write(self._line(q, items))
+        for b, lst in (per or {}).items():
+            if b != self.budgets[-1] or lst is not items:
+                self._f(b).write(self._line(q, lst))
+
+    def close(self) -> None:
+        for f in self.files.values():
+            f.close()
 
 
 def compare(results: dict, budgets, ref: str, n_boot: int, seed: int) -> dict:
@@ -121,7 +163,7 @@ def compare(results: dict, budgets, ref: str, n_boot: int, seed: int) -> dict:
 def table_text(ds: str, n: int, cmp: dict, ref: str, md: bool = False) -> str:
     lines = []
     for b, blk in cmp.items():
-        hdr = ["arm", "recall", "vs %s [95%% CI]" % ref, "gate", "all-ev", "vs %s [95%% CI]" % ref,
+        hdr = ["arm", "recall", "vs %s [95%% CI]" % ref, "gate (A2/A3)", "all-ev", "vs %s [95%% CI]" % ref,
                "McNemar +/- p", "cut recall", "items read", "tokens read"]
         rows = []
         for label, d in blk["arms"].items():
@@ -129,7 +171,8 @@ def table_text(ds: str, n: int, cmp: dict, ref: str, md: bool = False) -> str:
             star_a = " *" if label == blk["best_all"] else ""
             if "vs_ref_recall" in d:
                 r, a, m = d["vs_ref_recall"], d["vs_ref_all"], d["mcnemar_all"]
-                rows.append([label, "%.1f%s" % (d["recall"], star_r), fmt_ci(r), gate_mark(r),
+                rows.append([label, "%.1f%s" % (d["recall"], star_r), fmt_ci(r),
+                             gate_mark(r) if label.startswith(("A2", "A3")) else "-",
                              "%.1f%s" % (d["all"], star_a), fmt_ci(a), "%d/%d p=%.3g" % (m["a_only"], m["b_only"],
                                                                                           m["p"]),
                              "%.1f" % d["cut_recall"], "%g" % d["median_items"], str(d["median_tokens"])])
@@ -158,6 +201,8 @@ def rank_table(ds: str, results: dict, md: bool = False) -> str:
     rows = []
     for label, res in results.items():
         s = res["summary"]["all"]
+        if res.get("budget_aware"):
+            label += " (list at 117,760)"
         rows.append([label, s["recall@10"], s["recall@25"], s["recall@50"], s["recall@100"], s["no_evidence_returned"],
                      s.get("median_items_before_first_evidence"), s.get("median_tokens_before_first_evidence"),
                      s["median_tokens_total"], res["seconds"]])
@@ -193,16 +238,26 @@ def run_dataset(ds: str, args, out_dir: Path) -> dict:
     tok = TokenCounter()
     names = [a.strip() for a in args.arms.split(",") if a.strip()]
     arms, ix = build_arms(names, data, emb, vecs, query_vec, qvecs, tok, args)
+    labels = [a.label for a in arms]
+    if len(labels) != len(set(labels)):
+        raise SystemExit("two arms share a label: %s" % sorted({x for x in labels if labels.count(x) > 1}))
     budgets = tuple(int(b) for b in args.budgets.split(","))
     results = {}
     safe_ds = re.sub(r"[^A-Za-z0-9_.-]", "_", ds)
     try:
         for arm in arms:
             t = time.time()
-            rows = evaluate(arm.search, qs, data.owner, top_k=args.top_k, budgets=budgets, framing=args.framing,
-                            budget_aware=getattr(arm, "budget_aware", False), tok=tok)
+            sink = ItemDump(out_dir / "items", arm.label, safe_ds, budgets) if args.dump_items else None
+            try:
+                rows = evaluate(arm.search, qs, data.owner, top_k=args.top_k, budgets=budgets, framing=args.framing,
+                                budget_aware=getattr(arm, "budget_aware", False), tok=tok,
+                                on_items=sink.write if sink else None)
+            finally:
+                if sink:
+                    sink.close()
             secs = round(time.time() - t, 1)
             res = {"dataset": ds, "arm": arm.name, "label": arm.label, "seconds": secs, "limit_users": args.limit_users,
+                   "budget_aware": bool(getattr(arm, "budget_aware", False)),
                    "embed_model": emb.model, "budgets": budgets, "framing_tokens": args.framing,
                    "manifest_revision": data.manifest.get("revision"), "questions_scored": len(rows),
                    "summary": summarise(rows, budgets), "rows": rows}
@@ -269,10 +324,12 @@ def main() -> None:
     ap.add_argument("datasets", nargs="+")
     ap.add_argument("--arms", default="A0,A1,A2,A3")
     ap.add_argument("--variants", default=DEFAULT_VARIANTS, help="A2 variants: msg<N>, win<N>[r<R>], sess")
-    ap.add_argument("--a3-base", default="win20", help="the A2 variant A3 builds on")
+    ap.add_argument("--a3-base", default="fitw0.5", help="the A2 variant(s) A3 builds on (comma-separated)")
     ap.add_argument("--a3-history", default="all", choices=["all", "temporal", "off"])
     ap.add_argument("--a1-missing", default="parent", choices=["parent", "embed", "fail"],
                     help="InvMem chunk texts missing from the embedding cache: parent message vector, embed, fail")
+    ap.add_argument("--recall-n", type=int, default=200, help="A0/A2/A3 vector candidates (service: 200)")
+    ap.add_argument("--bm25-n", type=int, default=200, help="A0/A2/A3 BM25 candidates (service: 200)")
     ap.add_argument("--ref", default="A1", help="reference arm label for paired differences")
     ap.add_argument("--limit-users", type=int)
     ap.add_argument("--budgets", default=",".join(str(b) for b in BUDGETS))
@@ -284,6 +341,8 @@ def main() -> None:
     ap.add_argument("--embedder", default="ollama", choices=["ollama", "hash"])
     ap.add_argument("--out", type=Path)
     ap.add_argument("--keep-tmp", action="store_true")
+    ap.add_argument("--dump-items", action="store_true",
+                    help="also write every question's items as JSONL for Tier 1 (<out>/items/<arm>_<dataset>.jsonl)")
     ap.add_argument("--parity", type=Path, help="check A2 msg0 against captured live-service replies (JSONL)")
     ap.add_argument("--parity-key", default="id", choices=["id", "content"])
     args = ap.parse_args()

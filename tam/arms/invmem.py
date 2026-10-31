@@ -81,8 +81,11 @@ class TamInvMemEmbedder:
         for i, t in enumerate(texts):
             v = self.doc_vecs.get(t)
             if v is None:
-                if self.missing == "parent" and self.parent.get(t) in self.doc_vecs:
-                    v = self.doc_vecs[self.parent[t]]
+                if self.missing == "parent":
+                    p = self.parent.get(t)
+                    if p not in self.doc_vecs:  # e.g. a context-embedding override: never embed silently
+                        raise KeyError("no source message vector for chunk text %r..." % t[:80])
+                    v = self.doc_vecs[p]
                     self.fallbacks += 1
                 elif self.missing == "fail":
                     raise KeyError("chunk text not in the embedding cache: %r..." % t[:80])
@@ -98,6 +101,8 @@ class TamInvMemEmbedder:
         return np.stack(out).astype(np.float32)
 
     def encode_queries(self, texts: list) -> np.ndarray:
+        # With options, InvMem embeds query + "\nOptions:\n" + options (memory_store.py:470-479); that text is not
+        # precomputed and goes through the guarded embedder (none of the four prepared datasets has options).
         out = []
         for t in texts:
             v = self.query_vecs.get(t)

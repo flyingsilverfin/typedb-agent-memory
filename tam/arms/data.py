@@ -87,8 +87,12 @@ def build(dataset: str, adds_raw, questions: list, manifest: Optional[dict] = No
     by_user: dict = {}
     sessions: dict = {}
     owner: dict = {}
+    rids: set = set()
     for a in adds_raw:
         uid, sid, rid = a["user_id"], a["session_id"], a["request_id"]
+        if rid in rids:
+            raise ValueError("request_id %r appears twice" % rid)
+        rids.add(rid)
         group = []
         ulist = by_user.setdefault(uid, [])
         usess = sessions.setdefault(uid, {})

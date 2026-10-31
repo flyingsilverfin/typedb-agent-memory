@@ -18,8 +18,11 @@ Arms:
         win   the same windows, but each window is ONE item ("[date] line\\nline..."); windows that overlap or touch
               in a session merge into one span; then filled with single messages from fused rank.
         sess  whole sessions as items, ranked by their best fused message.
-      Multi-message items carry the date on their first line and again whenever it changes, so every item is
-      dated. Neighbours never cross a session, so they never cross a user.
+        fit   budget-aware (the plan's "token budget" assembler step): the widest `win` expansion, seeds from
+              FIT_LADDER (100, 50, 20, 10, 5, 0), whose whole list fits the reader's budget (AML: 117,760).
+      A `w<weight>` suffix scales the BM25 list in the fusion (service 1.0; InvMem 0.5; 0 = vectors only).
+      Multi-message items carry the date and time on their first line and again whenever the day changes, so
+      every item is dated. Neighbours never cross a session, so they never cross a user.
   A3  A2 plus a rule-only router (tam.arms.router) and chronological windows. A3 is budget-aware: given the
       reader's budget B, it returns the user's whole history as chronological session items when it fits in B
       (all questions, or only routed temporal ones with history="temporal"); otherwise A2's items, with the
@@ -39,20 +42,23 @@ from tam.arms.data import Msg, Prepared
 from tam.arms.router import is_temporal
 from tam.service.core import rrf, truncate_tokens
 from tam.service.keywords import KeywordIndex
+from tam.service.queries import RECALL_LIMITS
 from tam.tier0v2 import AML_BUDGET, FRAMING_TOKENS, Item, TokenCounter
 
 
 # ------------------------------------------------------------------------------------------------ rendering
 def render_block(msgs: Sequence[Msg]) -> tuple[str, tuple]:
-    """Several messages as one item: one line per message, the date on the first line and whenever it changes.
+    """Several messages as one item: one line per message; the "[YYYY-MM-DD HH:MM] " prefix on the first line and
+    again whenever the day changes (in these datasets every message of a session carries the session's time).
     Returns (content, spans) with spans = ((base id, end char), ...)."""
     parts, spans = [], []
     prev = None
     pos = 0
     for i, m in enumerate(msgs):
         pre = m.date_prefix
-        line = (pre if pre != prev else "") + m.content
-        prev = pre
+        day = pre[:11]
+        line = (pre if day != prev else "") + m.content
+        prev = day
         if i:
             pos += 1  # the "\n"
         pos += len(line)
@@ -126,40 +132,47 @@ class BackboneIndex:
                 if p.exists():
                     p.unlink()
 
-    def vector_ranked(self, user_id: str, query: str) -> list[tuple[Msg, float]]:
+    def vector_n(self, top_k: int = 100) -> int:
+        """How many vector candidates the service gets: max(recall_n, min(top_k, 400)) rounded up to the smallest
+        registered recall template limit (core.py _search, queries.recall_template)."""
+        want = max(self.recall_n, min(top_k, RECALL_LIMITS[-1]))
+        return next((lim for lim in RECALL_LIMITS if lim >= want), want)
+
+    def vector_ranked(self, user_id: str, query: str, top_k: int = 100,
+                      n: Optional[int] = None) -> list[tuple[Msg, float]]:
         u = self.users.get(user_id)
         if u is None:
             return []
         ms, mat, _ = u
         qv = np.asarray(self.query_vec(truncate_tokens(query, self.max_query_tokens) or " "), dtype=np.float32)
         sims = mat @ qv
-        top = np.argsort(-sims, kind="stable")[:self.recall_n]
+        top = np.argsort(-sims, kind="stable")[:n or self.vector_n(top_k)]
         return [(ms[i], float(sims[i])) for i in top]
 
-    def keyword_ranked(self, user_id: str, query: str) -> list[tuple[Msg, float]]:
+    def keyword_ranked(self, user_id: str, query: str, n: Optional[int] = None) -> list[tuple[Msg, float]]:
         u = self.users.get(user_id)
         if u is None:
             return []
         by_mid = u[2]
         out = []
-        for mid, s in self.kw.search(user_id, query, self.bm25_n):
+        for mid, s in self.kw.search(user_id, query, n or self.bm25_n):
             m = by_mid.get(mid)
             if m is None:  # the service's isolation post-filter: never return a row the user does not own
                 raise AssertionError("keyword sidecar returned message %r outside user %r" % (mid, user_id))
             out.append((m, s))
         return out
 
-    def fused(self, user_id: str, query: str, bm25_weight: float = 1.0) -> list[tuple[Msg, float]]:
+    def fused(self, user_id: str, query: str, bm25_weight: float = 1.0, top_k: int = 100) -> list[tuple[Msg, float]]:
         """The service's fusion (bm25_weight 1.0 uses tam.service.core.rrf itself); other weights scale the BM25
         list's reciprocal ranks (InvMem uses 0.5; 0 is vectors only)."""
-        key = (user_id, query, bm25_weight)
+        key = (user_id, query, bm25_weight, self.vector_n(top_k))
         hit = self._fused.get(key)
         if hit is not None:
             return hit
         u = self.users.get(user_id)
         if u is None:
             return []
-        vec = self.vector_ranked(user_id, query)
+        vec = self.vector_ranked(user_id, query, top_k)
         kw = self.keyword_ranked(user_id, query) if bm25_weight > 0 else []
         by_mid = u[2]
         lists = [[m.mid for m, _ in vec], [m.mid for m, _ in kw]]
@@ -193,45 +206,66 @@ class A0Arm:
         return [single_item(m, s) for m, s in self.ix.keyword_ranked(user_id, query)[:top_k]]
 
 
-_VARIANT_RE = re.compile(r"^(msg|win|sess)(\d+)?(?:r(\d+))?(?:w(\d+(?:\.\d+)?))?$")
+_VARIANT_RE = re.compile(r"^(msg|win|sess|fit)(\d+)?(?:r(\d+))?(?:w(\d+(?:\.\d+)?))?$")
 
 
 def parse_variant(v: str) -> dict:
     """A2 variant name -> keyword arguments: <gran>[<seeds>][r<radius>][w<bm25 weight>].
-    'msg0' is the service today; 'msg20', 'win20', 'win100', 'win20r2', 'sess'; 'w0.5' weights BM25 by 0.5 in the
-    fusion (InvMem's weight), 'w0' is vectors only."""
+    'msg0' is the service today; 'msg20', 'win20', 'win100', 'win20r2', 'sess', 'fit' (budget-aware windows);
+    'w0.5' weights BM25 by 0.5 in the fusion (InvMem's weight), 'w0' is vectors only."""
     m = _VARIANT_RE.match(v)
     if not m:
-        raise ValueError("bad A2 variant %r (want msg<N>, win<N>[r<R>], sess, each with optional w<weight>)" % v)
+        raise ValueError("bad A2 variant %r (want msg<N>, win<N>[r<R>], sess or fit, each with optional w<weight>)"
+                         % v)
     gran, n, r, w = m.group(1), m.group(2), m.group(3), m.group(4)
     seeds = int(n) if n is not None else (0 if gran == "msg" else 20)
     return {"gran": gran, "seeds": seeds, "radius": int(r) if r is not None else 1,
             "bm25_weight": float(w) if w is not None else 1.0}
 
 
+FIT_LADDER = (100, 50, 20, 10, 5, 0)
+
+
 class A2Arm:
     """The service's fused ranking plus the Stage 2 assembler."""
     name = "A2"
-    budget_aware = False
 
     def __init__(self, ix: BackboneIndex, gran: str = "msg", seeds: int = 20, radius: int = 1,
-                 bm25_weight: float = 1.0):
-        if gran not in ("msg", "win", "sess"):
-            raise ValueError("gran must be msg, win or sess")
+                 bm25_weight: float = 1.0, tok: Optional[TokenCounter] = None, framing: int = FRAMING_TOKENS):
+        if gran not in ("msg", "win", "sess", "fit"):
+            raise ValueError("gran must be msg, win, sess or fit")
         self.ix, self.gran, self.seeds, self.radius, self.bm25_weight = ix, gran, seeds, radius, bm25_weight
-        v = "sess" if gran == "sess" else "%s%d%s" % (gran, seeds, "" if radius == 1 else "r%d" % radius)
+        self.budget_aware = gran == "fit"
+        self.tok = tok or TokenCounter()
+        self.framing = framing
+        v = gran if gran in ("sess", "fit") else "%s%d" % (gran, seeds)
+        v += "" if radius == 1 or gran == "sess" else "r%d" % radius
         self.variant = v + ("" if bm25_weight == 1.0 else "w%g" % bm25_weight)
         self.label = "A2:" + self.variant
 
-    def search(self, user_id: str, query: str, options=None, top_k: int = 100) -> list[Item]:
-        return self.assemble(self.ix.fused(user_id, query, self.bm25_weight), top_k)
+    def search(self, user_id: str, query: str, options=None, top_k: int = 100,
+               budget: Optional[int] = None) -> list[Item]:
+        fused = self.ix.fused(user_id, query, self.bm25_weight, top_k)
+        if self.gran == "fit":
+            return self._fit(fused, top_k, AML_BUDGET if budget is None else budget)
+        return self.assemble(fused, top_k)
 
     def assemble(self, fused: Sequence[tuple[Msg, float]], top_k: int) -> list[Item]:
         if self.gran == "sess":
             return self._sessions(fused, top_k)
         if self.gran == "win":
-            return self._windows(fused, top_k)
+            return self._windows(fused, top_k, self.seeds)
         return self._messages(fused, top_k)
+
+    def _fit(self, fused, top_k, budget):
+        """Token-budget assembly: the widest window expansion (seed count from FIT_LADDER) whose whole list fits the
+        reader's budget; single messages (seeds 0) when nothing fits, so the reader's prefix keeps the best ones."""
+        items: list[Item] = []
+        for n in FIT_LADDER:
+            items = self._windows(fused, top_k, n)
+            if sum(self.tok(it.content) + self.framing for it in items) <= budget:
+                return items
+        return items
 
     def _messages(self, fused, top_k):
         out: list[Item] = []
@@ -251,9 +285,9 @@ class A2Arm:
             add(m, s)
         return out
 
-    def _windows(self, fused, top_k):
+    def _windows(self, fused, top_k, seeds):
         spans: list[list] = []  # [session list, lo, hi, score] ; positions are spos
-        for m, s in fused[:self.seeds]:
+        for m, s in fused[:seeds]:
             sl = self.ix.session_msgs(m)
             lo, hi = max(0, m.spos - self.radius), min(len(sl) - 1, m.spos + self.radius)
             target = None
@@ -351,7 +385,8 @@ class A3Arm:
             hist, total = self.history_items(user_id, top_k)
             if hist and total <= budget:
                 return list(hist)
-        items = self.base.search(user_id, query, options, top_k)
+        items = (self.base.search(user_id, query, options, top_k, budget=budget) if self.base.budget_aware
+                 else self.base.search(user_id, query, options, top_k))
         if temporal:
             k = self.fit_count(items, budget)
             items = sorted(items[:k], key=chron_key) + items[k:]
