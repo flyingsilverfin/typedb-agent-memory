@@ -18,6 +18,7 @@ without the resolver's in-memory state.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Optional
 
@@ -116,27 +117,46 @@ class Line:
     content: str
 
 
+_ORDERING = re.compile(r"\b(?:order|ordered|sequence|chronolog\w*|timeline)\b", re.IGNORECASE)
+
+
+def is_ordering(query: str) -> bool:
+    """An event-ordering question ("list the order in which I brought up ..."): its lines go in date order."""
+    return bool(_ORDERING.search(query or ""))
+
+
 def current_state_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[str, np.ndarray],
-                        n: int = 10) -> list[Line]:
+                        n: int = 10, order: str = "score") -> list[Line]:
     """Top-n current memories by cosine to the question, one line each. A conflict is one line: its partner,
-    already shown inside it, is not repeated."""
+    already shown inside it, is not repeated. order="date" puts the chosen lines in the order the user first
+    stated them (for event-ordering questions); "omit" returns none."""
+    if order == "omit":
+        return []
     cur = [m for m in view.current() if m["mid"] in mem_vecs]
     if not cur:
         return []
     mat = np.stack([mem_vecs[m["mid"]] for m in cur])
     scores = mat @ query_vec
-    order = np.argsort(-scores, kind="stable")
+    rank = np.argsort(-scores, kind="stable")
     out: list[Line] = []
     shown: set = set()
-    for i in order:
+    texts: set = set()
+    for i in rank:
         m = cur[int(i)]
-        if m["mid"] in shown:
+        t = " ".join(m["text"].lower().split())
+        if m["mid"] in shown or t in texts:        # the same sentence stored twice (two keys) is one line
             continue
         shown.add(m["mid"])
+        texts.add(t)
         shown.update(p["mid"] for p in view.partners(m["mid"]))
         out.append(Line(m["mid"], float(scores[i]), render_memory(view, m)))
         if len(out) >= n:
             break
+    if order == "date":
+        def first(mid):           # a conflict line is dated by its earliest statement
+            ms = [view.mem[mid]] + view.partners(mid)
+            return min(((m.get("stated") or [""])[0], m.get("upos", 0)) for m in ms)
+        out.sort(key=lambda l: first(l.mid))
     return out
 
 

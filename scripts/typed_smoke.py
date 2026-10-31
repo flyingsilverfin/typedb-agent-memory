@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from tam import config  # noqa: E402
 from tam.tier1.items import Item, normalise_items, write_items  # noqa: E402
-from tam.typed.render import StoreView, current_state_lines, prepend  # noqa: E402
+from tam.typed.render import StoreView, current_state_lines, is_ordering, prepend  # noqa: E402
 
 ITEMS = {
     "beam_100k": ROOT / "runs/arms/t1items/items/A2_fitw0@8192_beam_100k.jsonl",
@@ -69,9 +69,10 @@ def build(a) -> None:
             view = StoreView(stores[q["user_id"]])
             cur = view.current()
             vecs = dict(zip([m["mid"] for m in cur], emb.embed([m["text"] for m in cur])))
-            lines = current_state_lines(view, qv, vecs, n=a.n_lines)
+            order = a.ordering if is_ordering(q["query"]) else "score"
+            lines = current_state_lines(view, qv, vecs, n=a.n_lines, order=order)
             typed[q["qa_id"]] = prepend(lines, base[q["qa_id"]], budget=a.budget, suppressed=view.suppressed())
-            lines_log.append({"qa_id": q["qa_id"], "governance": q["governance"], "query": q["query"],
+            lines_log.append({"qa_id": q["qa_id"], "governance": q["governance"], "query": q["query"], "order": order,
                               "gold": q["answer"], "lines": [l.content for l in lines],
                               "scores": [round(l.score, 3) for l in lines],
                               "base_items": len(base[q["qa_id"]]), "typed_items": len(typed[q["qa_id"]])})
@@ -134,6 +135,8 @@ def main(argv):
     ap.add_argument("--out", default=str(ROOT / "runs/typed/smoke"))
     ap.add_argument("--n-lines", type=int, default=10)
     ap.add_argument("--budget", type=int, default=8192)
+    ap.add_argument("--ordering", choices=["score", "date", "omit"], default="score",
+                    help="lines for event-ordering questions: cosine order (Phase A), date order or none (B0: date)")
     a = ap.parse_args(argv)
     {"build": build, "run": run, "report": report}[a.cmd](a)
     return 0

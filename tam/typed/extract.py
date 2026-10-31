@@ -60,36 +60,38 @@ SCHEMA = {
     "required": ["statements"],
 }
 
+PROMPT_VERSION = "v2"   # B0: specific keys, described known keys, user-only facts; v1 is in commit bf8a44c
+
 SYSTEM = """You read one chunk of a chat between a user and an assistant and extract what a personal memory should keep about the user. Answer with JSON only.
 
-Make one statement for each fact, preference or event that a message in CHUNK states about the user, the people they know, or their projects and things. KNOWN KEYS lists what earlier chunks already said: it is only there so you can reuse the right key. Never output a statement because it is in KNOWN KEYS; output it only if a CHUNK message says it (again or differently). The user is the speaker who is not "Assistant". Skip the assistant's advice, explanations and code, general knowledge, and the user's questions, unless a question reveals a fact ("How do I speed up my Flask 2.3 app?" -> the user's app uses Flask 2.3). At most 10 statements: keep what the user could later ask about (names, places, dates, numbers, counts, scores, versions, deadlines, choices, plans, and changes to any of these).
+Make one statement for each fact, preference or event that the USER states about themself, the people they know, or their projects and things. Only the user's own words count: never take a fact, name, number or suggestion from an Assistant message, even if the user then says "sounds good". A question or request is not a fact: never write "the user asks/wants to know/needs help/is looking for recommendations"; write only a fact the question reveals ("How do I speed up my Flask 2.3 app?" -> the user's app uses Flask 2.3). KNOWN KEYS lists what earlier chunks said, with a description of each; it is only there so you reuse the right key. Never output a statement because it is in KNOWN KEYS; output it only if a CHUNK message says it. At most 10 statements: keep what the user could later ask about (names, places, dates, numbers, counts, scores, versions, deadlines, choices, plans, and changes to any of these).
 
 Fields:
 - kind: fact (a state that holds over time, including plans, deadlines and counts), preference (likes, dislikes, wants), event (a one-off thing that happened), retraction (the user asks to forget or not keep something).
-- text: one self-contained sentence in the third person ("The user ..."), keeping exact names, numbers and dates.
-- key: "subject|property" in snake_case. subject is "user" for the user, else a short name ("rachel", "portfolio_site"). property names the slot, never the value: "user|home_city", not "user|munich". REUSE a key from KNOWN KEYS whenever the statement is about the same slot, also when the value changed or contradicts it.
-- value: the shortest value: "Munich", "250ms", "165", "2024-04-05" (dates as YYYY-MM-DD). For a one-valued yes/no slot write "yes" or "never"/"no".
-- card: "one" if the slot holds one value at a time (home city, employer, a deadline, a count, a score, the version in use); "many" if it holds several at once (hobbies, allergies, pets, tools used, places visited).
+- text: one self-contained sentence in the third person ("The user ..."), naming the specific thing and keeping exact names, numbers and dates.
+- key: "thing|attribute" in snake_case, specific enough that two different things never share it. thing = what the value belongs to: a project or a part of it, a person, a place, a pet ("budget_app", "dashboard_api", "sprint_1", "contact_form", "rachel"); "user" only for the person themself (home city, job, hobbies, allergies). attribute = the property, with its unit when it has one ("response_time_ms", "deadline", "card_count", "home_city"). Wrong: "user|response_time", "user|deadline", "user|debugging_method". Right: "dashboard_api|response_time_ms", "sprint_1|deadline". The attribute names the slot, never the value ("user|home_city", not "user|munich"). REUSE a KNOWN KEY when its description is about the same thing, also when the value changed or contradicts it. For "I have never done X", use the key a statement that the user did X would use, with value "never".
+- value: the shortest value: "Munich", "250", "165", "2024-04-05" (dates as YYYY-MM-DD). A known key gets a new value only when the user says it changed or gives a different value for the same thing (now, updated, moved, new, instead, no longer); the same value in other words, or with more detail, keeps the known value.
+- card: "one" if the slot holds one value at a time (home city, employer, a deadline, a count, a score, a status, the version in use, the preferred X); "many" if it holds several at once (hobbies, allergies, pets, tools used, places visited).
 - neg: true when a many-valued item does not or no longer hold ("no longer plays tennis").
 - tense: current (true as of the message), past (was true and has ended: "used to", "before I moved", "previously"), ever (a claim about the whole past: "I have never ...", "I have always ...").
 - time: null unless the text says when the fact became true (or the event happened) or stopped being true. A date that is itself the value (a deadline, a due date, the day something is scheduled for) goes in value, and time stays null. Otherwise expr = the exact time phrase, start/end = the resolved date (YYYY, YYYY-MM or YYYY-MM-DD) from the message date in parentheses; prec = its precision. Only for a real time phrase ("in 2019", "last week", "on March 3", "since January"); for now, currently, recently, just, today, time is null (the message date is used). Never guess a date.
 - correction: true only when the user says an earlier statement was wrong, a mistake rather than a change ("sorry, I meant 40, not 30", "I never actually moved").
-- targets: for a retraction, the keys to forget (from KNOWN KEYS; "subject|*" forgets everything about a subject); for a correction of a many-valued slot, the wrong "key=value"; otherwise [].
-- ev: the [index] numbers of the messages that state it.
+- targets: for a retraction, the keys to forget (from KNOWN KEYS; "thing|*" forgets everything about a thing); for a correction of a many-valued slot, the wrong "key=value"; otherwise [].
+- ev: the [index] numbers of the USER messages that state it.
 - subjects: names of the people, places, organisations or things it is about; [] if none."""
 
 _EX1_IN = """USER NAME: unknown
 CHUNK:
 [0] (2026-06-09) User: We relocated to Munich last week for my partner Sam's new job at Siemens. Before Berlin I lived in Hamburg for five years.
-[1] (2026-06-09) Assistant: Congratulations on the move! How are you finding Munich?
-[2] (2026-06-09) User: Love it. I gave up tennis though, and I've started bouldering twice a week.
+[1] (2026-06-09) Assistant: Congratulations on the move! How are you finding Munich? You could try the Viktualienmarkt and the English Garden.
+[2] (2026-06-09) User: Sounds good. I gave up tennis though, and I've started bouldering twice a week. Do you know any good bouldering gyms?
 
 KNOWN KEYS (from earlier chunks; only for choosing keys, they are not part of this chunk):
-sam|employer = Bosch
-user|dog_name = Rex
-user|home_city = Berlin
-user|hobby (many) = tennis
-user|morning_routine = runs 5 km before work
+sam|employer = Bosch  (The user's partner Sam works at Bosch.)
+user|dog_name = Rex  (The user's dog is called Rex.)
+user|home_city = Berlin  (The user lives in Berlin.)
+user|hobby (many) = tennis  (The user plays tennis on weekends.)
+user|morning_routine = runs 5 km before work  (The user runs 5 km before work.)
 
 Extract only what the CHUNK messages say."""
 
@@ -117,49 +119,51 @@ _EX1_OUT = {"statements": [
 
 _EX2_IN = """USER NAME: Dana Lee
 CHUNK:
-[0] (2024-03-15) Dana Lee: I've added two more projects, so the gallery now shows 8 project cards. I've never written any unit tests for this site.
-[1] (2024-03-15) Assistant: Great progress! Here is how you could add tests with Jest: ```js test('renders', () => {...})```
-[2] (2024-03-15) Dana Lee: I prefer Vitest over Jest. My demo day is on April 2, and the site has used Tailwind since January.
+[0] (2024-03-15) Dana Lee: I've added two more projects, so the portfolio gallery now shows 8 project cards. I've never written any unit tests for this site. Which test runner should I use?
+[1] (2024-03-15) Assistant: Great progress! Jest is popular: ```js test('renders', () => {...})```. You could also cache the API to get it under 200ms.
+[2] (2024-03-15) Dana Lee: I prefer Vitest over Jest. The search API is down to 180ms now. My demo day is on April 2, and the site has used Tailwind since January.
 
 KNOWN KEYS (from earlier chunks; only for choosing keys, they are not part of this chunk):
-portfolio_site|layout_width = 1200px
-portfolio_site|project_card_count = 6
-user|css_framework (many) = Tailwind
-user|meeting_timezone = CET
-user|unit_tests_written = yes
+portfolio_site|card_count = 6  (Dana Lee's portfolio gallery shows 6 project cards.)
+portfolio_site|layout_width_px = 1200  (Dana Lee's portfolio site targets a 1200px layout.)
+portfolio_site|css_framework (many) = Tailwind  (The portfolio site uses Tailwind.)
+search_api|response_time_ms = 240  (Dana Lee's search API responds in 240ms.)
+user|meeting_timezone = CET  (Dana Lee schedules meetings in CET.)
 
 Extract only what the CHUNK messages say."""
 
 _EX2_OUT = {"statements": [
-    _st("fact", "Dana Lee's portfolio gallery shows 8 project cards.", "portfolio_site|project_card_count", "8",
+    _st("fact", "Dana Lee's portfolio gallery shows 8 project cards.", "portfolio_site|card_count", "8",
         subjects=["portfolio site"]),
-    _st("fact", "Dana Lee has never written any unit tests for the portfolio site.", "user|unit_tests_written",
+    _st("fact", "Dana Lee has never written any unit tests for the portfolio site.", "portfolio_site|unit_tests",
         "never", tense="ever", subjects=["portfolio site"]),
-    _st("preference", "Dana Lee prefers Vitest over Jest for testing.", "user|test_framework_preference", "Vitest",
-        ev=[2], subjects=["Vitest", "Jest"]),
+    _st("preference", "Dana Lee prefers Vitest over Jest for testing the portfolio site.",
+        "portfolio_site|test_runner_preference", "Vitest", ev=[2], subjects=["Vitest", "Jest"]),
+    _st("fact", "Dana Lee's search API now responds in 180ms.", "search_api|response_time_ms", "180", ev=[2],
+        subjects=["search API"]),
     _st("fact", "Dana Lee's demo day is on 2024-04-02.", "user|demo_day", "2024-04-02", ev=[2]),
-    _st("fact", "The portfolio site has used Tailwind since January 2024.", "user|css_framework", "Tailwind",
-        card="many", time_={"expr": "since January", "start": "2024-01", "end": None, "prec": "month"}, ev=[2],
-        subjects=["Tailwind"]),
+    _st("fact", "The portfolio site has used Tailwind since January 2024.", "portfolio_site|css_framework",
+        "Tailwind", card="many", time_={"expr": "since January", "start": "2024-01", "end": None, "prec": "month"},
+        ev=[2], subjects=["Tailwind"]),
 ]}
 
 _EX3_IN = """USER NAME: unknown
 CHUNK:
-[0] (2026-06-20) User: Sorry, I got that wrong before: I ordered 40 cupcakes, not 30. And it's shellfish I'm allergic to, not peanuts.
+[0] (2026-06-20) User: Sorry, I got that wrong before: I ordered 40 cupcakes for the party, not 30. And it's shellfish I'm allergic to, not peanuts.
 [1] (2026-06-20) Assistant: Thanks for clarifying, 40 cupcakes and a shellfish allergy.
 [2] (2026-06-20) User: Also, please forget what I told you about Sam's job.
 
 KNOWN KEYS (from earlier chunks; only for choosing keys, they are not part of this chunk):
-sam|employer = Siemens
-user|allergy (many) = peanuts
-user|cupcake_order_count = 30
-user|home_city = Munich
-user|party_date = 2026-06-27
+party|cupcake_order_count = 30  (The user ordered 30 cupcakes for the party.)
+party|date = 2026-06-27  (The user's party is on 2026-06-27.)
+sam|employer = Siemens  (The user's partner Sam works at Siemens.)
+user|allergy (many) = peanuts  (The user is allergic to peanuts.)
+user|home_city = Munich  (The user lives in Munich.)
 
 Extract only what the CHUNK messages say."""
 
 _EX3_OUT = {"statements": [
-    _st("fact", "The user ordered 40 cupcakes.", "user|cupcake_order_count", "40", correction=True),
+    _st("fact", "The user ordered 40 cupcakes for the party.", "party|cupcake_order_count", "40", correction=True),
     _st("fact", "The user is allergic to shellfish.", "user|allergy", "shellfish", card="many", correction=True,
         targets=["user|allergy=peanuts"], subjects=["shellfish"]),
     _st("retraction", "The user asked to forget what they said about Sam's job.", "sam|employer", "",
@@ -363,26 +367,67 @@ def parse_reply(text: str) -> tuple[dict, list[str]]:
         return {}, [f"invalid JSON: {e}"]
 
 
-def postprocess(doc, msgs: list[ChunkMessage], known: set = frozenset(), user_names=()) -> tuple[list, list]:
-    """Model JSON (or the raw reply text) -> usable statements: validate, fill missing evidence, drop echoes of
-    the key list."""
+_REQUEST = re.compile(r"^\s*(?:the user|[A-Z][\w.'-]*(?: [A-Z][\w.'-]*)?)(?:'s)?\s+(?:is |was )?(?:"
+                      r"asks?|asked|asking|wants? to know|wanted to know|wonders?|wondering|requests?|requested|"
+                      r"needs? help|needed help|seeks?|seeking|is curious|curious|is unsure|unsure|"
+                      r"looking for (?:help|advice|recommendations?|suggestions?|tips|resources))\b", re.IGNORECASE)
+
+
+def attribute(stmts: list[Statement], msgs: list[ChunkMessage]) -> list[str]:
+    """Facts come from the user's own messages: evidence in assistant messages is dropped, a statement left with
+    none is re-attached to the user message that shares most of its words (at least half), else dropped; a
+    question or request written up as a fact ("The user asks ...", "wants to know ...") is dropped. In place."""
+    notes, keep = [], []
+    for k, s in enumerate(stmts):
+        if s.kind != "retraction" and _REQUEST.search(s.text):
+            notes.append(f"{k}: request or question dropped ({s.text[:60]!r})")
+            continue
+        user_ev = [i for i in s.evidence if msgs[i].role != "assistant"]
+        if s.evidence and not user_ev:
+            words = [w for w in set(re.findall(r"[a-z]{4,}", s.text.lower())) if w not in _STOP]
+            best, score = None, 0.0
+            for i, m in enumerate(msgs):
+                if m.role == "assistant" or not words:
+                    continue
+                text = m.content.lower()
+                sc = sum(1 for w in words if w in text) / len(words)
+                if sc > score:
+                    best, score = i, sc
+            if best is None or score < 0.5:
+                notes.append(f"{k}: only assistant evidence, dropped ({s.text[:60]!r})")
+                continue
+            user_ev = [best]
+            notes.append(f"{k}: assistant evidence -> user message [{best}]")
+        s.evidence = user_ev
+        keep.append(s)
+    stmts[:] = keep
+    return notes
+
+
+def postprocess(doc, msgs: list[ChunkMessage], known: set = frozenset(), user_names=(),
+                user_only: bool = False) -> tuple[list, list]:
+    """Model JSON (or the raw reply text) -> usable statements: validate, fill missing evidence, (B0) keep only
+    the user's own statements, drop echoes of the key list."""
     pre: list[str] = []
     if isinstance(doc, str):
         doc, pre = parse_reply(doc)
     stmts, issues = validate(doc, len(msgs))
     issues = pre + issues
     issues += fallback_evidence(stmts, msgs)
+    if user_only:
+        issues += attribute(stmts, msgs)
     issues += drop_echoes(stmts, msgs, known, user_names)
     return stmts, issues
 
 
 class Extractor:
-    def __init__(self, chat=None, max_tokens: int = 3000):
+    def __init__(self, chat=None, max_tokens: int = 3000, user_only: bool = True):
         if chat is None:
             from tam.models import ChatModel
             chat = ChatModel()
         self.chat = chat
         self.max_tokens = max_tokens
+        self.user_only = user_only
 
     def extract(self, msgs: list[ChunkMessage], key_lines: list[str], user_name: Optional[str],
                 known: set = frozenset()) -> Extraction:
@@ -390,5 +435,5 @@ class Extractor:
         t0 = time.time()
         res = self.chat.chat(build_messages(prompt), temperature=0.0, max_tokens=self.max_tokens,
                              json_schema=SCHEMA, schema_name="statements")
-        stmts, issues = postprocess(res.text, msgs, known, [user_name] if user_name else [])
+        stmts, issues = postprocess(res.text, msgs, known, [user_name] if user_name else [], self.user_only)
         return Extraction(stmts, issues, res.text, res.prompt_tokens, res.completion_tokens, time.time() - t0)

@@ -23,7 +23,10 @@ proposed below.
 | `scripts/typed_sample.py` | Extract and resolve every Add of a few users; replies cached per Add, so reruns re-resolve for free |
 | `scripts/typed_review.py` | The stratified precision sample with each memory's source messages; all supersessions and conflicts |
 | `scripts/typed_smoke.py` | Tier 1 at 8,192 tokens: A2 `fitw0` items with and without current-state lines |
-| `runs/typed/` | `sample/<user>/{extractions.jsonl, store.json, issues.jsonl}`, `sample/review.md`, `smoke/` |
+| `scripts/typed_calibrate.py` | B0: cosine of every judged link, and the "same thing?" threshold curve |
+| `scripts/typed_review_blind.py` | B0: a blind review set (new sample + Phase A controls, shuffled, renamed) and its key |
+| `scripts/typed_pairs.py` | B0: were the statement pairs behind the BEAM contradiction questions linked? |
+| `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (config v2), `b0/review_blind.md`, `b0/labels_blind.json`, `b0/blind/key.json`, `smoke/`, `b0/smoke_dedup/` |
 
 ## Phase A in one paragraph
 
@@ -38,6 +41,133 @@ to 4 of 5 correct (two through real supersession chains, one by ranking), left c
 unchanged (0.85 both). n = 17 is a plumbing check, not a result. The lever for Phase B is key quality, not scale:
 fix the keys (prompt and a code-side "same thing?" check) and gate on supersession precision before spending
 70+ Mac-hours.
+
+## B0: specific keys and a "same thing?" check (gate failed)
+
+B0 fixed the main error types of Phase A and reran the same 3 users (`--config v2`, 133 calls), then re-judged
+blind. **Gate: wrong memories ≤ 10% passed (4%); supersession precision ≥ 70% failed (26%).** Conflicts were
+33% right, extensions 80%. Two of the four BEAM contradiction pairs are now linked (none were before). The
+answer smoke kept the knowledge-update gain only partly (3 of 5 against 4 of 5 with the Phase A lines) and did not
+help contradictions or event ordering. B1 should not start on this version.
+
+### What changed (config v2)
+
+| Fix | Where | What it does |
+| --- | --- | --- |
+| 1. Specific keys | prompt v2 | `thing\|attribute`, the thing being what the value belongs to (`dashboard_api\|response_time_ms`, `sprint_1\|deadline`), "user" only for the person; wrong/right key examples; a value changes only when the user says it did |
+| 1. Described known keys | `key_list(describe=True)` | each known key shows its current value and the latest memory's text (≤ 90 characters), one line per variant; up to 60 lines (40 by word overlap with the chunk, 20 most recent) |
+| 2. "Same thing?" check | `TypedStore(same_thing=0.80)` | before any supersession or conflict, the new memory joins the variant of its slot whose memories it is most similar to (cosine of the texts, cached embedder) if ≥ 0.80, else a new variant `slot#n` (a different thing, no link). A restatement of the same value needs no check |
+| 3. User-only facts | `extract.attribute` | evidence in assistant messages is dropped; a statement left with none is re-attached to the user message sharing at least half its words, else dropped; "The user asks / wants to know / needs help / is unsure ..." is dropped. 24 requests and 7 assistant-only statements were dropped, 10 re-attached |
+| 4. Never-claims | `_never_conflicts` | a never-claim conflicts with every current positive memory or event of its slot at cosine ≥ 0.80 and with the single most similar one of another slot, compared in **positive form** ("has never integrated Flask-Login" → "has integrated Flask-Login"): negation lowers cosine (0.77–0.83 for true pairs) but the positive form separates them (0.88–0.95 against ≤ 0.75 for unrelated pairs on the 3 never-claims of conv-3) |
+| 5. Event-ordering lines | `current_state_lines(order="date")` | for "order / sequence / chronological / timeline" questions the top 10 lines are put in the order they were first stated (a conflict line by its earliest side) |
+| found in B0 | resolver, render | `v5.3.0` = `5.3.0`; a value with less detail than the current one is a restatement ("Bootstrap 5.3.0" then "5.3.0"), one with more detail an `extension` (both kept); "never" as a past-tense value is a whole-past claim; "never" with `neg` is not double-negated; identical sentences are one line |
+
+**Threshold calibration** (`scripts/typed_calibrate.py` on the 43 judged Phase A links; "same thing" = not judged
+`different-things` or `bad-extraction`):
+
+| Threshold | Links kept | Same-thing precision | Same-thing recall | Right links kept (of 9) | Precision of kept links |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.70 | 27 | 0.63 | 0.81 | 9 | 0.33 |
+| 0.75 | 23 | 0.65 | 0.71 | 8 | 0.35 |
+| **0.80** | **15** | **0.87** | **0.62** | **8** | **0.53** |
+| 0.85 | 10 | 0.90 | 0.43 | 5 | 0.50 |
+
+0.80 is the knee: it removes most different-thing pairs and keeps 8 of 9 right links. Even on its own calibration
+set it lifts link precision only to 53%, because cosine cannot tell an update from a restatement of the same thing
+("not a change"), which was the warning sign for the gate.
+
+### Precision before and after (blind)
+
+The review set mixed a fresh stratified sample of 50 v2 memories with 20 already-labelled Phase A memories as
+controls, and all 39 v2 links with 15 Phase A links, shuffled and renamed (`runs/typed/b0/review_blind.md`,
+labels `labels_blind.json`, key `blind/key.json`). Four annotator agents, the same rubric as Phase A, no version
+information. The controls reproduce Phase A: 15 of 15 link verdicts and 14 of 20 memory labels agree, and the 20
+Phase A memories score 30% correct / 15% wrong blind (Phase A: 38% / 18%).
+
+| Memories | Correct | Partly | Wrong | Trivial |
+| --- | ---: | ---: | ---: | ---: |
+| Phase A (v1), 50 | 19 (38%) | 22 | 9 (18%) | 8 |
+| **B0 (v2), fresh 50** | **20 (40%)** | **28** | **2 (4%)** | **6** |
+| Phase A controls re-judged blind, 20 | 6 (30%) | 11 | 3 (15%) | 1 |
+
+B0's error tags: key too generic 14 (`user|estimated_task_time`, `portfolio_site|image_size_px`,
+`portfolio_site|security_concern`), mis-cited evidence 5 (the neighbouring turn), wrong value 5, compound value 4,
+key names the value 3, request as fact 2, assistant-attributed 1. The user-only filter removed most of the
+assistant and request errors; keys are more specific in form (`budget_tracker_project|...`) but often still not
+specific enough to the thing.
+
+| Links | Phase A: right / n | B0: right / n | B0 wrong by type |
+| --- | ---: | ---: | --- |
+| supersessions | 9 / 41 (22%) | **5 / 19 (26%)** | not a change 7, different things 6, same fact 1 |
+| conflicts | 0 / 2 | 5 / 15 (33%) | not a contradiction 6, different things 2, same fact 1, bad extraction 1 |
+| extensions | n/a | 4 / 5 (80%) | same fact 1 |
+
+Phase A's wrong supersessions were mostly different things under one key (20 of 32); B0's are mostly "not a
+change" (7 of 14): Python 3.11 then 3.11.2, a vaguer restatement of a goal, the same library named twice. The
+same-thing check removed most different-thing links; nothing in B0 detects restatement in other words.
+
+Most wrong conflicts are a never-claim **followed** by doing it ("never implemented Bootstrap components" on
+March 15, "implementing the gallery with Bootstrap" on April 10): the annotators read that as a change, not a
+contradiction. The right ones all have the positive statement first and the never-claim after (approved code review
+on May 3, "never completed any code reviews" later; Render.com and Gunicorn, then "never deployed").
+
+**The four BEAM contradiction pairs** (`scripts/typed_pairs.py`):
+
+| Question | Phase A | B0 |
+| --- | --- | --- |
+| conv-1 cr:0 Flask routes | not linked | not linked: the never-claim in b1:m58 was not extracted |
+| conv-1 cr:1 Flask-Login | not linked | **linked**: "using Flask-Login 0.6.2 for session management" ↔ "never actually integrated Flask-Login" (the positive side cites b2:m108/m114, not the dataset's b2:m66; the annotator judged this conflict wrong because both sides come from one sentence of m114) |
+| conv-3 cr:0 Bootstrap | not linked | **linked**: "building his portfolio website using Bootstrap v5.3.0" ↔ "never implemented any Bootstrap components" (judged right) |
+| conv-3 cr:1 contact form API | not linked | not the gold pair: "never tested the contact form with API integration" conflicts with "using the fetch API to submit" (judged wrong) |
+
+### Answer smoke before and after (17 questions, 8,192 tokens)
+
+Same questions and baseline items; the baseline answers came from the Tier 1 cache. B0 lines are the v2 stores'
+top 10, date-ordered for the 4 event-ordering questions (`runs/typed/b0/smoke_dedup`, final code; a run before the
+duplicate-line fix scored 18.1).
+
+| | A2 fitw0 | + Phase A lines | + B0 lines |
+| --- | ---: | ---: | ---: |
+| knowledge update (5) | 1/5 | 4/5 | 3/5 |
+| contradiction (4), mean s_i | 0.06 | 0.06 | 0.00 |
+| temporal (8), mean s_i | 0.07 | 0.02 | 0.01 |
+| mean s_i × 100 (17) | 10.7 | 25.7 | 17.9 |
+
+Per question with B0 lines: dashboard API 250 ms right both ways; commits 165 (the 165 line ranked first); gallery
+10 cards (supersession chain 6 → 8 → 10); first-sprint deadline still "April 1" (a second current memory under
+another key, and the April 5 memory ranked below the top 10); Rachel still "Chicago" (the v2 extractor wrote
+"Rachel moved back to the suburbs" with the known value "Chicago", the echo guard dropped it, so no update was
+stored). Contradiction lines did not make the reader say "you said both": with the Bootstrap conflict line first,
+the answer turned from "No" to "Yes" (0.25 → 0). Date-ordered lines did not fix event ordering (conv-1 eo:1 0.38
+→ 0.05).
+
+### Cost of v2
+
+133 calls, one per Add: 5,593 prompt + 685 completion tokens on average (+24% prompt for the described keys), 3
+replies at the 3,000-token cap (salvaged). 44.7 minutes on an idle Mac with two Adds in flight: **20.2 s per Add**
+(Phase A: 33 s on a shared Mac). Embeddings: one batch per Add for the statement texts plus the positive forms of
+never-claims, all cached.
+
+### What B0 says, and the next step (not started)
+
+Memory precision is now good enough (4% wrong). Linking is not: code cannot tell "the same thing changed" from
+"the same thing restated" or "a different thing under a similar key" from text similarity alone, and that was
+also the ceiling on the calibration set (53%). Two measured signals point to a B0.2 that could pass, both still one
+model call per Add:
+
+1. **Let the model say that a value changed.** Add a field `updates` to each statement: the known key it changes,
+   when the user says so (now, moved, updated, instead). Code supersedes only on that flag (or on explicit,
+   orderable times) and otherwise keeps both values current; the rule still decides the order. A code-only proxy,
+   a change word in the new memory's text, kept 11 of the 60 judged supersessions (Phase A + B0) at 64% precision
+   and half the right ones, in sample.
+2. **Order never-claims.** A never-claim conflicts only with a positive memory stated **before** it; a positive
+   statement after a never-claim supersedes it ("now he has"). In sample this removes 5 of the 6
+   not-a-contradiction conflicts and keeps all 5 right ones (5 of 10 conflicts right).
+3. **Render conflicts as a contradiction to point out** ("The user said both ...; they disagree"), and test whether
+   the reader then answers as BEAM's rubric wants.
+
+These estimates are in-sample (the same labels that motivated them), so B0.2 must be judged on a fresh sample:
+rerun the 3 users (about 45 minutes on an idle Mac), re-judge blind with controls, same gate.
 
 ## Phase A results
 

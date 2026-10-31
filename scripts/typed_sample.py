@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 
 from tam import config  # noqa: E402
 from tam.typed.extract import ChunkMessage, Extractor, postprocess  # noqa: E402
-from tam.typed.resolve import MessageRef, TypedStore, ms_to_datetime  # noqa: E402
+from tam.typed.resolve import MessageRef, TypedStore, looks_never, ms_to_datetime, positive_form  # noqa: E402
 
 
 def dataset_of(user_id: str) -> str:
@@ -66,7 +66,16 @@ class Budget:
             return True
 
 
-def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_adds: int | None) -> dict:
+# Resolver and prompt configurations. v1 = Phase A (commit bf8a44c); v2 = B0: described keys, user-only facts,
+# the "same thing?" check (threshold calibrated by scripts/typed_calibrate.py on the Phase A links), extensions.
+CONFIGS = {
+    "v1": {"same_thing": None, "describe_keys": False, "user_only": False, "extend": False, "max_keys": 80},
+    "v2": {"same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60},
+}
+
+
+def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_adds: int | None,
+             cfg: dict = CONFIGS["v1"], embedder=None) -> dict:
     udir = out / user_id.replace(":", "_")
     udir.mkdir(parents=True, exist_ok=True)
     path = udir / "extractions.jsonl"
@@ -81,7 +90,8 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
     if max_adds:
         adds = adds[:max_adds]
     name = user_name(adds)
-    store = TypedStore(user_id, [name] if name else [])
+    store = TypedStore(user_id, [name] if name else [], same_thing=cfg["same_thing"],
+                       extend_on_superset=cfg["extend"])
     upos = 0
     stats = {"user_id": user_id, "adds": len(adds), "calls": 0, "replayed": 0, "stopped_at": None}
     with open(path, "a", encoding="utf-8") as fout:
@@ -93,10 +103,11 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
                 refs.append(MessageRef(mid, t, upos, m.get("role", "user")))
                 upos += 1
             chunk_text = "\n".join(m.content for m in msgs)
-            keys = store.key_list(chunk_text)
+            keys = store.key_list(chunk_text, max_keys=cfg["max_keys"], describe=cfg["describe_keys"])
             if ai in cached:
                 rec = cached[ai]
-                stmts, issues = postprocess(rec.get("raw") or "{}", msgs, store.known_pairs(), store.user_names)
+                stmts, issues = postprocess(rec.get("raw") or "{}", msgs, store.known_pairs(), store.user_names,
+                                            cfg["user_only"])
                 stats["replayed"] += 1
             else:
                 if not budget.take():
@@ -120,7 +131,15 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
                 stats["calls"] += 1
                 print(f"{user_id} add {ai + 1}/{len(adds)}: {len(stmts)} statements, {ex.prompt_tokens}+"
                       f"{ex.completion_tokens} tokens, {ex.seconds:.0f} s, keys shown {len(keys)}", flush=True)
-            store.apply(stmts, refs, add_index=ai)
+            vectors = pos_vectors = None
+            if cfg["same_thing"] is not None and stmts:
+                vectors = list(embedder.embed([st.text for st in stmts]))
+                nev = [k for k, st in enumerate(stmts) if looks_never(st)]
+                pos_vectors = [None] * len(stmts)
+                if nev:
+                    for k, v in zip(nev, embedder.embed([positive_form(stmts[k].text) for k in nev])):
+                        pos_vectors[k] = v
+            store.apply(stmts, refs, add_index=ai, vectors=vectors, pos_vectors=pos_vectors)
             if issues:
                 # live calls append to issues.jsonl; a replay rewrites issues_replay.jsonl with the current code's view
                 name_ = "issues_replay.jsonl" if ai in cached else "issues.jsonl"
@@ -156,16 +175,23 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--max-calls", type=int, default=150)
     ap.add_argument("--threads", type=int, default=3)
     ap.add_argument("--max-adds", type=int)
+    ap.add_argument("--config", choices=sorted(CONFIGS), default="v1",
+                    help="v1 = Phase A, v2 = B0 (prompt v2 is the module's prompt; v1 replays need no calls)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     users = [u.strip() for u in a.users.split(",") if u.strip()]
-    extractor = Extractor()
+    cfg = CONFIGS[a.config]
+    extractor = Extractor(user_only=cfg["user_only"])
+    embedder = None
+    if cfg["same_thing"] is not None:
+        from tam.models import Embedder
+        embedder = Embedder()
     budget = Budget(a.max_calls)
     results: dict[str, dict] = {}
 
     def work(u):
-        results[u] = run_user(u, out, extractor, budget, a.max_adds)
+        results[u] = run_user(u, out, extractor, budget, a.max_adds, cfg, embedder)
 
     threads = [threading.Thread(target=work, args=(u,)) for u in users]
     running: list[threading.Thread] = []
@@ -176,7 +202,8 @@ def main(argv: list[str]) -> int:
         running.append(t)
     for t in threads:
         t.join()
-    summary = {"users": [results.get(u) for u in users], "model": extractor.chat.model,
+    summary = {"users": [results.get(u) for u in users], "model": extractor.chat.model, "config": a.config,
+               "settings": cfg,
                "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))

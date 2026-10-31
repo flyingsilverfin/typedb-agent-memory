@@ -121,3 +121,18 @@ def test_echoes_of_the_key_list_are_dropped_unless_the_message_says_it():
     stmts = [echo, said, num, new]
     notes = drop_echoes(stmts, msgs, known)
     assert stmts == [said, new] and len(notes) == 2
+
+
+def test_ordering_questions_get_lines_in_date_order():
+    from tam.typed.render import is_ordering
+    view = StoreView(_store().dump())
+    vecs = {m["mid"]: np.eye(4, dtype=np.float32)[i] for i, m in enumerate(view.current())}
+    q = np.array([0.0, 1.0, 0.5, 0.0], dtype=np.float32)       # Munich (2026-06-09) ranks first
+    by_score = current_state_lines(view, q, vecs, n=10)
+    by_date = current_state_lines(view, q, vecs, n=10, order="date")
+    assert by_score[0].content.startswith("[Memory, current since week of 2026-06-01] The user lives in Munich")
+    assert by_date[0].content.startswith("[Memory, CONFLICT")              # dated by its 2026-03-03 side
+    assert [l.mid for l in by_date] == [l.mid for l in reversed(by_score)]
+    assert current_state_lines(view, q, vecs, order="omit") == []
+    assert is_ordering("Can you list the order in which I brought up the features?")
+    assert not is_ordering("What is my sprint deadline?")

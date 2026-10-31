@@ -202,7 +202,8 @@ def norm_value(value: str) -> str:
     if iso:
         v = iso
     v = re.sub(r"(\d)[,](\d{3})", r"\1\2", v)                 # 1,200 -> 1200
-    toks = re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", v)
+    v = re.sub(r"\bv(?=\d)", "", v)                              # "v5.3.0" == "5.3.0"
+    toks = re.findall(r"[a-z0-9]+(?:\.[0-9]+)*", v)
     toks = [t for t in toks if t not in _ARTICLES]
     out: list[str] = []
     for t in toks:                                               # "250 ms" -> "250ms"
@@ -241,7 +242,8 @@ def statement_key(s: "Statement", user_names: Iterable[str] = ()) -> tuple[str, 
     nval = norm_value(s.value)
     if s.card == "many":
         return slot, f"{slot}={nval}", "no" if s.neg else "yes"
-    return slot, slot, ("not " + nval) if s.neg else nval
+    already = (nval.split() or [""])[0] in {"never", "no", "none", "not"}     # "never" with neg is still "never"
+    return slot, slot, ("not " + nval) if s.neg and not already else nval
 
 
 @dataclass
@@ -276,6 +278,7 @@ class Memory:
     subjects: list = field(default_factory=list)
     status: str = "activated"
     corrects: list = field(default_factory=list)       # mids this memory corrected
+    upos: int = 0                     # stream position of its first evidence message (date order of lines)
 
     @property
     def open(self) -> bool:
@@ -303,6 +306,13 @@ class Conflict:
 
 
 @dataclass
+class Extension:
+    base: str                         # the memory that still holds
+    addition: str                     # the same thing with more detail (schema: extension)
+    recorded_at: str
+
+
+@dataclass
 class Retraction:
     request: list                     # message ids that asked for it
     memories: list
@@ -315,10 +325,23 @@ class Retraction:
 class TypedStore:
     """One user's typed memories and the governance relations between them (one memory_space)."""
 
-    def __init__(self, user_id: str, user_names: Iterable[str] = (), suppress_on_correction: bool = False):
+    def __init__(self, user_id: str, user_names: Iterable[str] = (), suppress_on_correction: bool = False,
+                 same_thing: Optional[float] = None, extend_on_superset: bool = False):
+        """same_thing: cosine threshold of the "same thing?" check (B0). With it, apply() needs one vector per
+        statement; a one-valued statement joins the variant of its slot whose memories it is most similar to
+        (at or above the threshold), else it opens a new variant (`slot#2`, ...), so unrelated facts that the
+        model put under one key never supersede or conflict; never-claims conflict with similar positive
+        memories. None = Phase A behaviour (keys alone decide). extend_on_superset: a value that contains the
+        current one plus more ("HTML5 validation" -> "HTML5 validation and a JS fallback") is an extension, not
+        a supersession."""
         self.user_id = user_id
         self.user_names = [n for n in user_names if n]
         self.suppress_on_correction = suppress_on_correction
+        self.same_thing = same_thing
+        self.extend_on_superset = extend_on_superset
+        self.vec: dict = {}                               # mid -> unit vector of the memory's text
+        self.pos_vec: dict = {}                           # never-claim mid -> vector of its positive form
+        self.extensions: list[Extension] = []
         self.memories: dict[str, Memory] = {}
         self.supersessions: list[Supersession] = []
         self.conflicts: list[Conflict] = []
@@ -387,15 +410,18 @@ class TypedStore:
     def suppressed_messages(self) -> set:
         return {m for r in self.retractions for m in r.messages}
 
-    def key_list(self, chunk_text: str = "", max_keys: int = 80) -> list[str]:
+    def key_list(self, chunk_text: str = "", max_keys: int = 80, describe: bool = False) -> list[str]:
         """The user's current fact keys with their values, for the extractor prompt. Over max_keys, the keys
-        sharing most words with the chunk are kept, then the most recently stated ones."""
+        sharing most words with the chunk are kept, then the most recently stated ones. With describe, each line
+        ends with the latest memory's text as a short description, and each variant of a slot is its own line."""
         slots: dict[str, list[Memory]] = {}
         for m in self.current():
-            slots.setdefault(m.slot, []).append(m)
+            group = m.key if (describe and m.card == "one") else m.slot
+            slots.setdefault(group, []).append(m)
         lines = []
-        for slot, ms in slots.items():
+        for group, ms in slots.items():
             ms.sort(key=lambda m: m.add_index)
+            slot = ms[0].slot
             many = any(m.card == "many" for m in ms)
             vals = []
             for m in ms:
@@ -403,7 +429,11 @@ class TypedStore:
                 if v not in vals:
                     vals.append(v)
             mark = " (many)" if many else (" (conflicting)" if len(vals) > 1 else "")
-            lines.append((slot, max(m.add_index for m in ms), f"{slot}{mark} = " + "; ".join(vals)[:160]))
+            line = f"{slot}{mark} = " + "; ".join(vals)[:160]
+            if describe:
+                desc = ms[-1].text if len(ms[-1].text) <= 90 else ms[-1].text[:87].rstrip() + "..."
+                line += f"  ({desc})"
+            lines.append((group, max(m.add_index for m in ms), line))
         if len(lines) > max_keys:
             words = set(re.findall(r"[a-z0-9]{3,}", chunk_text.lower()))
 
@@ -427,8 +457,11 @@ class TypedStore:
         self.supersessions.append(Supersession(old.mid, new.mid, at))
 
     def apply(self, statements: list[Statement], msgs: list[MessageRef], add_index: int = 0,
-              recorded_at: Optional[str] = None) -> list[dict]:
-        """Resolve one Add's statements, in order of their first evidence message. Returns this Add's log."""
+              recorded_at: Optional[str] = None, vectors=None, pos_vectors=None) -> list[dict]:
+        """Resolve one Add's statements, in order of their first evidence message. Returns this Add's log.
+        vectors: one unit vector per statement (its text), needed when same_thing is set. pos_vectors: for a
+        never-claim, the vector of positive_form(text) (None for other statements)."""
+        self._vectors = vectors
         start_log = len(self.log)
         for m in msgs:
             if self.latest is None or m.said_at > self.latest:
@@ -445,6 +478,9 @@ class TypedStore:
             if s.kind == "retraction":
                 self._retract(s, i, ev, add_index, rec)
             else:
+                self._vec_now = None if vectors is None else vectors[i]
+                self._pos_now = None if pos_vectors is None else pos_vectors[i]
+                self._ev_now = ev
                 self._resolve(s, i, ev, add_index, rec)
         return self.log[start_log:]
 
@@ -482,8 +518,9 @@ class TypedStore:
 
     # facts, preferences, events ---------------------------------------------------------------------------
     def known_pairs(self) -> set:
-        """(key, normalised value) of every current memory: what the extractor was shown as KNOWN KEYS."""
-        return {(m.key, m.nvalue) for m in self.current()}
+        """(key, normalised value) of every current memory: what the extractor was shown as KNOWN KEYS (a
+        one-valued memory by its slot, whatever variant it sits in)."""
+        return {(m.slot if m.card == "one" else m.key, m.nvalue) for m in self.current()}
 
     def _make(self, s: Statement, ev: list[MessageRef], add_index: int, rec: str) -> Memory:
         slot, key, polarity = statement_key(s, self.user_names)
@@ -492,6 +529,8 @@ class TypedStore:
         tense = s.tense
         if s.kind == "event" and tense == "past":
             tense = "current"              # an occurrence record stays true; its time is when it happened
+        if tense == "past" and (polarity.split() or [""])[0] == "never":
+            tense = "ever"                 # "has never done X" is a claim about the whole past, not an ended state
         if tense == "ever":
             start = UNKNOWN
         elif tense == "past":
@@ -502,7 +541,7 @@ class TypedStore:
                    nvalue=polarity, card="many" if many else "one", neg=bool(s.neg), tense=tense, start=start,
                    time_expression=s.time_expr, recorded_at=rec, add_index=add_index,
                    evidence=[e.message_id for e in ev], stated=[ev[0].said_at.date().isoformat()],
-                   subjects=list(s.subjects or []))
+                   subjects=list(s.subjects or []), upos=ev[0].upos)
         end = self._end_span(s, utter)
         if end is not None and s.kind != "event":
             m.valid_to, m.valid_to_kind = end.label, "stated"
@@ -537,6 +576,14 @@ class TypedStore:
                 s = replace(s, card=card)
                 self._note("card-fixed", i, add_index, key=slot, card=card)
         new = self._make(s, ev, add_index, rec)
+        vec = getattr(self, "_vec_now", None)
+        if vec is not None:
+            self.vec[new.mid] = vec
+        pos = getattr(self, "_pos_now", None)
+        if pos is not None:
+            self.pos_vec[new.mid] = pos
+        if self.same_thing is not None and vec is not None and new.card == "one":
+            self._choose_variant(new, i, add_index)
         same = self._same_key(new.key)
         current = [m for m in same if m.open and not self.successors(m.mid) and m.tense != "past"]
         if s.correction:
@@ -600,11 +647,28 @@ class TypedStore:
                     self._supersede(h, new, rec)
                     linked.append(h.mid)
             self._note("insert", i, add_index, memory=new.mid, key=new.key, value=new.value, linked_history=linked)
+            self._never_conflicts(new, i, add_index, rec)
             return
 
         # 4. a different value than the current one(s): order the starts
+        if self.extend_on_superset and not _is_never(new):
+            for c in current:
+                if _superset(c.nvalue, new.nvalue) and not _is_never(c):
+                    # the same value with less detail ("Bootstrap 5.3.0" then "5.3.0"): a restatement of c
+                    self._add_evidence(c, ev)
+                    self._note("restate", i, add_index, memory=c.mid, key=c.key, value=c.value, via="subset",
+                               new_value=new.value)
+                    del self.memories[new.mid]
+                    self.vec.pop(new.mid, None)
+                    self.pos_vec.pop(new.mid, None)
+                    return
         for c in current:
             if c.nvalue == new.nvalue:
+                continue
+            if self.extend_on_superset and _superset(new.nvalue, c.nvalue) and not _is_never(c):
+                self.extensions.append(Extension(c.mid, new.mid, rec))
+                self._note("extend", i, add_index, base=c.mid, addition=new.mid, key=new.key, base_value=c.value,
+                           value=new.value)
                 continue
             if before(c.start, new.start):
                 c.valid_to, c.valid_to_kind = new.start.label, "successor"
@@ -620,6 +684,71 @@ class TypedStore:
                 self.conflicts.append(Conflict(c.mid, new.mid, rec))
                 self._note("conflict", i, add_index, a=c.mid, b=new.mid, key=new.key, a_value=c.value,
                            b_value=new.value, a_start=c.start.as_dict(), b_start=new.start.as_dict())
+        if new.open and not self.successors(new.mid):
+            self._never_conflicts(new, i, add_index, rec)
+
+    # the "same thing?" check (B0) ----------------------------------------------------------------------------
+    def _sim(self, a: str, b: str) -> Optional[float]:
+        if a in self.vec and b in self.vec:
+            return float(self.vec[a] @ self.vec[b])
+        return None
+
+    def _choose_variant(self, new: Memory, i: int, add_index: int) -> None:
+        """Put a one-valued statement in the variant of its slot it is the same thing as: the variant holding
+        the same current value (a restatement needs no check), else the variant whose memories are most similar
+        if at or above the threshold, else a new variant `slot#n`."""
+        dead = self.retracted_ids()
+        group: dict[str, list[Memory]] = {}
+        for m in self.memories.values():
+            if m.slot == new.slot and m.card == "one" and m.mid not in dead:
+                group.setdefault(m.key, []).append(m)
+        if not group:
+            return
+        if new.tense != "past":
+            for key, ms in group.items():
+                if any(m.nvalue == new.nvalue and m.open and not self.successors(m.mid) for m in ms):
+                    new.key = key
+                    return
+        scores = {}
+        for key, ms in group.items():
+            cur = [m for m in ms if m.open and not self.successors(m.mid)] or ms
+            sims = [x for x in (self._sim(m.mid, new.mid) for m in cur) if x is not None]
+            if sims:
+                scores[key] = max(sims)
+        best = max(scores, key=scores.get) if scores else None
+        if best is not None and scores[best] >= self.same_thing:
+            new.key = best
+            return
+        n = 2
+        while f"{new.slot}#{n}" in group:
+            n += 1
+        new.key = f"{new.slot}#{n}"
+        self._note("new-variant", i, add_index, key=new.key, value=new.value, nearest=best,
+                   cosine=round(scores[best], 3) if best else None)
+
+    def _never_conflicts(self, new: Memory, i: int, add_index: int, rec: str) -> None:
+        """A never-claim conflicts with every current positive memory or event of its slot that is the same
+        thing (cosine at or above the threshold), and with the single most similar one of another slot; a
+        positive memory likewise with current never-claims."""
+        if self.same_thing is None or new.mid not in self.vec:
+            return
+        neg_new = _is_never(new)
+        paired = {frozenset((c.a, c.b)) for c in self.conflicts}
+        cands = []
+        for m in self.current():
+            if m.mid == new.mid or _is_never(m) == neg_new or frozenset((m.mid, new.mid)) in paired:
+                continue
+            never, positive = (new, m) if neg_new else (m, new)
+            nv = self.pos_vec.get(never.mid, self.vec.get(never.mid))
+            sim = float(nv @ self.vec[positive.mid]) if nv is not None and positive.mid in self.vec else None
+            if sim is not None and sim >= self.same_thing:
+                cands.append((sim, m))
+        same_slot = [c for c in cands if c[1].slot == new.slot]
+        other = sorted((c for c in cands if c[1].slot != new.slot), key=lambda c: -c[0])[:1]
+        for sim, m in same_slot + other:
+            self.conflicts.append(Conflict(m.mid, new.mid, rec))
+            self._note("conflict-never", i, add_index, a=m.mid, b=new.mid, a_key=m.key, b_key=new.key,
+                       a_value=m.value, b_value=new.value, cosine=round(sim, 3))
 
     def _splice_before(self, new: Memory, c: Memory, rec: str) -> Memory:
         """Put new into c's chain at its place by start: walk back while a predecessor certainly starts after
@@ -682,10 +811,51 @@ class TypedStore:
             "memories": [dict(m.as_dict(), current=m.mid in cur) for m in self.memories.values()],
             "supersessions": [asdict(s) for s in self.supersessions],
             "conflicts": [asdict(c) for c in self.conflicts],
+            "extensions": [asdict(e) for e in self.extensions],
             "retractions": [asdict(r) for r in self.retractions],
             "suppressed_messages": sorted(self.suppressed_messages()),
             "log": self.log,
         }
+
+
+_NEG_WORDS = re.compile(r"\b(?:never(?: ever)?|not ever|no longer|hasn't|haven't|has not|have not|didn't|did not|"
+                        r"doesn't|does not|don't|do not)\b\s*", re.IGNORECASE)
+
+
+def positive_form(text: str) -> str:
+    """'The user has never integrated any Flask-Login' -> 'The user has integrated Flask-Login': what a
+    never-claim denies. Negation pulls embeddings apart only a little, but enough to hide a contradiction
+    (cosine 0.77-0.83 against 0.88-0.95 in the positive form on the B0 sample), so never-claims are matched in
+    this form."""
+    t = _NEG_WORDS.sub("", text)
+    t = re.sub(r"\bany\s+", "", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def looks_never(s: "Statement") -> bool:
+    """Before resolution: is this statement a never-claim (its value starts with never, or a whole-past claim
+    that is negative)?"""
+    first = (norm_value(s.value).split() or [""])[0]
+    return first == "never" or (s.tense == "ever" and (s.neg or first in {"no", "none", "not", "false"}))
+
+
+_NEVER_FIRST = {"never"}
+_NEG_FIRST = {"no", "none", "not", "false"}
+
+
+def _is_never(m: Memory) -> bool:
+    """A claim that something never happened / never held ("I have never used Flask-Login")."""
+    first = (m.nvalue.split() or [""])[0]
+    return first in _NEVER_FIRST or (m.tense == "ever" and (m.neg or first in _NEG_FIRST))
+
+
+def _superset(a: str, b: str) -> bool:
+    """Value a holds every token of value b and more: the same thing with more detail (a negated value never
+    contains its positive)."""
+    if a.startswith("not ") or b.startswith("not "):
+        return False
+    ta, tb = set(a.split()), set(b.split())
+    return bool(tb) and tb < ta
 
 
 def ms_to_datetime(ts: Optional[int]) -> dt.datetime:

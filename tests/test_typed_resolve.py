@@ -346,3 +346,113 @@ def test_a_slot_keeps_the_cardinality_of_its_first_statement():
     log = c.add("2023-05-27", [st("rachel|home", "the suburbs", card="many")])
     assert [e["action"] for e in log] == ["card-fixed", "supersede"]
     assert c.values("rachel|home") == ["the suburbs"]
+
+
+# ------------------------------------------------------------------------------------------------ B0: same thing?
+import numpy as np  # noqa: E402
+
+
+def _v(*xs):
+    v = np.array(xs, dtype=np.float32)
+    return v / np.linalg.norm(v)
+
+
+class VConv(Conv):
+    def __init__(self, threshold=0.8, **kw):
+        super().__init__()
+        self.store = TypedStore("u1", same_thing=threshold, **kw)
+
+    def addv(self, date, pairs, n_msgs=1):
+        """pairs: [(statement, vector)]"""
+        t = dt.datetime.fromisoformat(date).replace(tzinfo=dt.timezone.utc)
+        msgs = []
+        for _ in range(n_msgs):
+            msgs.append(MessageRef(f"m{self.upos}", t, self.upos))
+            self.upos += 1
+        log = self.store.apply([p[0] for p in pairs], msgs, add_index=self.adds, vectors=[p[1] for p in pairs])
+        self.adds += 1
+        return log
+
+
+def test_different_things_under_one_key_open_a_new_variant():
+    c = VConv()
+    c.addv("2024-03-15", [(st("user|response_time", "150ms", text="The homepage responds in 150ms."), _v(1, 0, 0))])
+    log = c.addv("2024-04-05", [(st("user|response_time", "120ms", text="The DB query takes 120ms."), _v(0, 1, 0))])
+    assert [e["action"] for e in log] == ["new-variant", "insert"]
+    assert sorted(m.value for m in c.current()) == ["120ms", "150ms"]
+    log = c.addv("2024-04-06", [(st("user|response_time", "90ms", text="The DB query now takes 90ms."),
+                                 _v(0.1, 1, 0))])
+    assert [e["action"] for e in log] == ["supersede"]
+    assert sorted(m.value for m in c.current()) == ["150ms", "90ms"]
+
+
+def test_same_value_restates_without_the_check():
+    c = VConv()
+    c.addv("2024-03-15", [(st("user|response_time", "150ms"), _v(1, 0, 0))])
+    log = c.addv("2024-03-20", [(st("user|response_time", "150 ms"), _v(0, 1, 0))])
+    assert [e["action"] for e in log] == ["restate"]
+
+
+def test_never_claim_conflicts_with_a_similar_memory_or_event_of_another_slot():
+    c = VConv()
+    c.addv("2024-03-15", [(Statement("event", "The user integrated Flask-Login 0.6.2.", "flask_login|integration",
+                                     "0.6.2", card="many", evidence=[0]), _v(1, 0.2, 0)),
+                          (st("user|editor", "VS Code"), _v(0, 0, 1))])
+    log = c.addv("2024-04-05", [(st("flask_login|integrated", "never", tense="ever",
+                                    text="The user has never integrated Flask-Login."), _v(1, 0, 0))])
+    assert [e["action"] for e in log] == ["insert", "conflict-never"]
+    (pair,) = c.store.conflicts
+    assert {c.store.memories[pair.a].value, c.store.memories[pair.b].value} == {"0.6.2", "never"}
+
+
+def test_never_claim_does_not_conflict_with_an_unrelated_memory():
+    c = VConv()
+    c.addv("2024-03-15", [(st("user|editor", "VS Code"), _v(0, 0, 1))])
+    log = c.addv("2024-04-05", [(st("project|unit_tests", "never", tense="ever"), _v(1, 0, 0))])
+    assert [e["action"] for e in log] == ["insert"]
+
+
+def test_a_more_detailed_value_extends_instead_of_superseding():
+    c = VConv(extend_on_superset=True)
+    c.addv("2024-04-10", [(st("contact_form|validation", "HTML5 validation"), _v(1, 0, 0))])
+    log = c.addv("2024-04-12", [(st("contact_form|validation", "HTML5 validation and JS fallback"), _v(1, 0.1, 0))])
+    assert [e["action"] for e in log] == ["extend"]
+    assert len(c.current()) == 2 and len(c.store.extensions) == 1
+
+
+def test_known_pairs_and_described_key_list_see_variants_by_slot():
+    c = VConv()
+    c.addv("2024-03-15", [(st("user|response_time", "150ms", text="The homepage responds in 150ms."), _v(1, 0, 0))])
+    c.addv("2024-04-05", [(st("user|response_time", "120ms", text="The DB query takes 120ms."), _v(0, 1, 0))])
+    assert ("user|response_time", "120ms") in c.store.known_pairs()
+    assert c.store.key_list(describe=True) == ["user|response_time = 150ms  (The homepage responds in 150ms.)",
+                                               "user|response_time = 120ms  (The DB query takes 120ms.)"]
+
+
+def test_a_less_detailed_value_is_a_restatement():
+    c = VConv(extend_on_superset=True)
+    c.addv("2024-03-15", [(st("portfolio_site|framework", "Bootstrap v5.3.0"), _v(1, 0, 0))])
+    log = c.addv("2024-05-05", [(st("portfolio_site|framework", "5.3.0"), _v(1, 0.1, 0))])
+    assert [e["action"] for e in log] == ["restate"] and len(c.store.memories) == 1
+    log = c.addv("2024-05-06", [(st("portfolio_site|framework", "not Bootstrap v5.3.0"), _v(1, 0.1, 0))])
+    assert [e["action"] for e in log] == ["supersede"]
+
+
+def test_never_claims_are_matched_in_their_positive_form():
+    from tam.typed.resolve import looks_never, positive_form
+    s = st("portfolio_site|bootstrap_experience", "never", tense="ever",
+           text="The user has never implemented any Bootstrap components.")
+    assert looks_never(s) and positive_form(s.text) == "The user has implemented Bootstrap components."
+    c = VConv()
+    c.addv("2024-03-15", [(st("portfolio_site|framework", "Bootstrap 5.3.0"), _v(1, 0, 0))])
+    t = dt.datetime(2024, 3, 16, tzinfo=dt.timezone.utc)
+    log = c.store.apply([s], [MessageRef("m9", t, 9)], add_index=1, vectors=[_v(1, 1, 0)],   # cosine 0.71
+                        pos_vectors=[_v(1, 0.2, 0)])                                       # positive form 0.98
+    assert [e["action"] for e in log] == ["insert", "conflict-never"]
+
+
+def test_a_past_tense_never_claim_is_a_whole_past_claim():
+    c = Conv()
+    c.add("2024-05-01", [st("project|code_reviews", "never", tense="past")])
+    (m,) = c.current()
+    assert m.tense == "ever"
