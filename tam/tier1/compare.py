@@ -48,7 +48,7 @@ def mcnemar(b: int, c: int) -> dict:
     k = min(b, c)
     tail = Fraction(sum(math.comb(n, i) for i in range(k + 1)), 2 ** n)
     p_exact = float(min(Fraction(1), 2 * tail))
-    chi2 = (abs(b - c) - 1) ** 2 / n
+    chi2 = max(0, abs(b - c) - 1) ** 2 / n
     p_chi2 = math.erfc(math.sqrt(chi2 / 2))  # survival function of chi-square with 1 dof
     return {"b": b, "c": c, "p_exact": p_exact, "p_chi2_cc": p_chi2}
 
@@ -92,10 +92,12 @@ def compare(path_x: str | Path, path_y: str | Path, n_boot: int = 10_000, seed: 
 
 
 def format_report(r: dict) -> str:
+    if not r["n"]:
+        return "no common questions\n" + "\n".join("WARNING: " + w for w in r["warnings"])
     lines = [f"X = {r['arm_x']} ({r['x']})", f"Y = {r['arm_y']} ({r['y']})",
              f"n = {r['n']}  mean X = {r['mean_x']:.4f}  mean Y = {r['mean_y']:.4f}",
-             f"diff X-Y = {r['diff']:+.4f}  95% paired bootstrap CI [{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}]"
-             f"{'  (excludes 0)' if r['ci_excludes_zero'] else ''}"]
+             (f"diff X-Y = {r['diff']:+.4f}  95% paired bootstrap CI [{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}]"
+              f"{'  (excludes 0)' if r['ci_excludes_zero'] else ''}")]
     if "mcnemar" in r:
         m = r["mcnemar"]
         lines.append(f"McNemar: X-only right {m['b']}, Y-only right {m['c']}, exact p = {m['p_exact']:.4g} "

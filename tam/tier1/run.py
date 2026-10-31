@@ -93,29 +93,40 @@ class RunSpec:
         return f"{self.dataset}_{self.arm}_{self.budget}"
 
 
-def process_question(spec: RunSpec, q: dict, items: list[Item], reader_chat, judge_chat,
-                     tok_cache: dict[str, int]) -> dict:
-    kind = reader_mod.kind_of(spec.dataset)
-    rp = reader_mod.build_prompt(spec.dataset, q, items, spec.budget, scope=spec.scope, top_k=spec.top_k,
-                                 tok_cache=tok_cache)
+def items_sha256(items: list[Item]) -> str:
+    blob = json.dumps([i.as_dict() for i in items], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def read_question(spec: RunSpec, q: dict, items: list[Item], reader_chat, tok_cache: dict[str, int]) -> dict:
+    """Reader half: the row up to the answer (or a reader error)."""
     row = {"qa_id": q["qa_id"], "dataset": spec.dataset, "arm": spec.arm, "budget": spec.budget,
+           "items_sha256": items_sha256(items),
            "category": q.get("category"), "governance": q.get("governance"),
-           "abstention": bool(q.get("_abstention")), "question": q["query"], "gold": q.get("answer"),
-           "n_items": rp.n_items, "n_kept": rp.n_kept, "prompt_tokens_o200k": rp.prompt_tokens,
-           "items_tokens_o200k": rp.items_tokens, "truncated_to_top_k": rp.truncated_to_top_k,
-           "evidence_in_context": evidence_in_context(q, rp.kept_message_ids),
-           "kept_message_ids": rp.kept_message_ids,
-           "prompt_sha256": hashlib.sha256(rp.prompt.encode("utf-8")).hexdigest()[:16]}
+           "abstention": bool(q.get("_abstention")), "question": q["query"], "gold": q.get("answer")}
     try:
-        answer, reader_call = reader_mod.read(reader_chat, spec.dataset, rp.prompt, think=spec.reader_think)
+        rp, answer, reader_call, fallback = reader_mod.read_within_context(
+            reader_chat, spec.dataset, q, items, spec.budget, scope=spec.scope, top_k=spec.top_k,
+            think=spec.reader_think, tok_cache=tok_cache)
     except Exception as e:  # noqa: BLE001 - one failed call must not stop the run; the row records it
+        rp = reader_mod.build_prompt(spec.dataset, q, items, spec.budget, scope=spec.scope, top_k=spec.top_k,
+                                     tok_cache=tok_cache)
+        row.update(_prompt_fields(q, rp))
         row.update(answer=None, reader_call=None, judge=None, score=0.0,
                    error=f"reader: {type(e).__name__}: {str(e)[:300]}")
         return row
-    row["answer"] = answer
-    row["reader_call"] = reader_call
+    row.update(_prompt_fields(q, rp))
+    row.update(context_fallback=fallback, answer=answer, reader_call=reader_call)
+    return row
+
+
+def judge_question(spec: RunSpec, q: dict, row: dict, judge_chat) -> dict:
+    """Judge half: completes a row from read_question (rows with a reader error pass through)."""
+    if row.get("answer") is None:
+        return row
     try:
-        verdict = judge_mod.judge(judge_chat, kind, q, answer, eo_field=spec.eo_field, think=spec.judge_think)
+        verdict = judge_mod.judge(judge_chat, reader_mod.kind_of(spec.dataset), q, row["answer"],
+                                  eo_field=spec.eo_field, think=spec.judge_think)
     except Exception as e:  # noqa: BLE001
         row.update(judge=None, score=0.0, error=f"judge: {type(e).__name__}: {str(e)[:300]}")
         return row
@@ -123,6 +134,19 @@ def process_question(spec: RunSpec, q: dict, items: list[Item], reader_chat, jud
     row["score"] = verdict["score"]
     row["error"] = f"judge-parse: {verdict['error']}" if verdict.get("error") else None
     return row
+
+
+def process_question(spec: RunSpec, q: dict, items: list[Item], reader_chat, judge_chat,
+                     tok_cache: dict[str, int]) -> dict:
+    return judge_question(spec, q, read_question(spec, q, items, reader_chat, tok_cache), judge_chat)
+
+
+def _prompt_fields(q: dict, rp) -> dict:
+    return {"n_items": rp.n_items, "n_kept": rp.n_kept, "prompt_tokens_o200k": rp.prompt_tokens,
+            "items_tokens_o200k": rp.items_tokens, "truncated_to_top_k": rp.truncated_to_top_k,
+            "evidence_in_context": evidence_in_context(q, rp.kept_message_ids),
+            "kept_message_ids": rp.kept_message_ids,
+            "prompt_sha256": hashlib.sha256(rp.prompt.encode("utf-8")).hexdigest()[:16]}
 
 
 def _read_rows(path: Path) -> dict[str, dict]:
@@ -138,12 +162,13 @@ def _read_rows(path: Path) -> dict[str, dict]:
 
 def _pct(vals: list[float], p: float) -> float:
     s = sorted(vals)
-    return s[min(len(s) - 1, int(round(p * (len(s) - 1))))]
+    return s[min(len(s) - 1, round(p * (len(s) - 1)))]
 
 
 def call_stats(calls: list[dict]) -> dict:
     fresh = [c for c in calls if not c.get("cached")]
-    out = {"calls": len(calls), "cached": len(calls) - len(fresh), "fresh": len(fresh)}
+    out = {"calls": len(calls), "cached": len(calls) - len(fresh), "fresh": len(fresh),
+           "safety_cap_hits": sum(1 for c in calls if c.get("safety_cap_hit"))}
     if fresh:
         secs = [c["seconds"] for c in fresh]
         out.update(mean_s=round(statistics.fmean(secs), 2), median_s=round(statistics.median(secs), 2),
@@ -160,9 +185,14 @@ def call_stats(calls: list[dict]) -> dict:
         if ev > 0:
             out["gen_tok_per_s"] = round(sum(c["completion_tokens"] for c in fresh) / ev, 1)
         if tot > 0:
+            load = sum(m.get("load_s", 0) for m in metas)
+            # Ollama's total includes time queued behind other requests for the same model; compute is
+            # load + prompt eval + generation. load_s > 0 on most calls means models are being swapped.
             out["mean_server_s"] = round(tot / len(fresh), 2)
-            out["mean_queue_s"] = round(max(0.0, statistics.fmean(secs) - tot / len(fresh)), 2)
-        out["safety_cap_hits"] = sum(1 for c in fresh if c.get("safety_cap_hit"))
+            out["mean_load_s"] = round(load / len(fresh), 2)
+            out["mean_compute_s"] = round((load + pe + ev) / len(fresh), 2)
+            out["mean_wait_in_server_s"] = round(max(0.0, tot - load - pe - ev) / len(fresh), 2)
+            out["calls_with_model_load"] = sum(1 for m in metas if m.get("load_s", 0) > 1.0)
     return out
 
 
@@ -205,7 +235,8 @@ def summarise(rows: list[dict], spec: RunSpec | None = None) -> dict:
                     if rows else None,
                     "max_prompt_tokens_o200k": max((r["prompt_tokens_o200k"] for r in rows), default=None),
                     "mean_evidence_in_context": _mean(ev), "n_with_evidence": len(ev),
-                    "reader_tokens_per_o200k_token": _mean(ratios)},
+                    "reader_tokens_per_o200k_token": _mean(ratios),
+                    "context_fallbacks": sum(1 for r in rows if r.get("context_fallback"))},
         "timing": {"reader": call_stats(reader_calls), "judge": call_stats(judge_calls),
                    "equivalence": call_stats(eq_calls)},
     }
@@ -226,7 +257,8 @@ def summarise(rows: list[dict], spec: RunSpec | None = None) -> dict:
 
 
 class Tier1Runner:
-    def __init__(self, reader_chat, judge_chat, out_dir: Path, progress: bool = True):
+    def __init__(self, reader_chat, judge_chat, out_dir: Path, progress: bool = True, phased: bool = True):
+        self.phased = phased
         self.reader_chat = reader_chat
         self.judge_chat = judge_chat
         self.out_dir = Path(out_dir)
@@ -254,37 +286,48 @@ class Tier1Runner:
         missing = [q["qa_id"] for q in questions if q["qa_id"] not in items_by_qa]
         if missing:
             raise ValueError(f"{len(missing)} questions have no items, e.g. {missing[:3]}")
-        done = {k: r for k, r in _read_rows(path).items() if not r.get("error") or
-                r["error"].startswith("judge-parse")}
+        # A row is reused only if it finished (a judge-parse error is a final verdict) and was made from the same
+        # items; otherwise the question runs again and its new row supersedes the old one.
+        current = {q["qa_id"]: items_sha256(items_by_qa[q["qa_id"]]) for q in questions}
+        done = {k: r for k, r in _read_rows(path).items()
+                if (not r.get("error") or r["error"].startswith("judge-parse"))
+                and r.get("items_sha256") == current.get(k)}
         todo = [q for q in questions if q["qa_id"] not in done]
         if self.progress:
             print(f"{spec.stem}: {len(questions)} questions, {len(questions) - len(todo)} already done, "
                   f"{len(todo)} to run (concurrency {spec.concurrency})", flush=True)
         lock = threading.Lock()
         t0 = time.time()
-        n_done, score_sum = 0, 0.0
-        with open(path, "a", encoding="utf-8") as fh, ThreadPoolExecutor(max_workers=spec.concurrency) as pool:
-            futs = {pool.submit(process_question, spec, q, items_by_qa[q["qa_id"]], self.reader_chat,
-                                self.judge_chat, self.tok_cache): q for q in todo}
-            for fut in as_completed(futs):
-                row = fut.result()
+        state = {"done": 0, "score": 0.0}
+        with open(path, "a", encoding="utf-8") as fh:
+            def emit(row: dict) -> None:
                 with lock:
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                     fh.flush()
-                    n_done += 1
-                    score_sum += row["score"]
-                if self.progress:
-                    rc = row.get("reader_call") or {}
-                    jc = (row.get("judge") or {}).get("calls", [])
-                    js = sum(c["seconds"] for c in jc if not c.get("cached"))
-                    el = time.time() - t0
-                    eta = el / n_done * (len(todo) - n_done)
-                    print(f"  [{n_done}/{len(todo)}] {row['qa_id']} s={row['score']:.2f} "
-                          f"kept={row['n_kept']}/{row['n_items']} tok={row['prompt_tokens_o200k']} "
-                          f"reader={rc.get('seconds', 0):.1f}s{'(c)' if rc.get('cached') else ''} "
-                          f"judge={js:.1f}s/{len(jc)}calls mean={score_sum / n_done:.3f} "
-                          f"eta={eta / 60:.1f}min" + (f" ERR {row['error'][:80]}" if row.get("error") else ""),
-                          flush=True)
+                    state["done"] += 1
+                    state["score"] += row["score"]
+                    if self.progress:
+                        self._progress(row, state, len(todo), t0)
+
+            with ThreadPoolExecutor(max_workers=spec.concurrency) as pool:
+                if self.phased:
+                    # All reader calls, then all judge calls: Ollama on the Mac keeps two models resident and one
+                    # slot is the embedder, so alternating reader and judge reloads a model on almost every call.
+                    futs = [pool.submit(read_question, spec, q, items_by_qa[q["qa_id"]], self.reader_chat,
+                                        self.tok_cache) for q in todo]
+                    partial = []
+                    for i, fut in enumerate(as_completed(futs), 1):
+                        partial.append(fut.result())
+                        if self.progress and (i % 10 == 0 or i == len(futs)):
+                            print(f"  reader {i}/{len(futs)} ({(time.time() - t0) / 60:.1f} min)", flush=True)
+                    by_id = {q["qa_id"]: q for q in todo}
+                    futs = [pool.submit(judge_question, spec, by_id[r["qa_id"]], r, self.judge_chat)
+                            for r in partial]
+                else:
+                    futs = [pool.submit(process_question, spec, q, items_by_qa[q["qa_id"]], self.reader_chat,
+                                        self.judge_chat, self.tok_cache) for q in todo]
+                for fut in as_completed(futs):
+                    emit(fut.result())
         rows_by_qa = _read_rows(path)
         wanted = [q["qa_id"] for q in questions]
         rows = [rows_by_qa[k] for k in wanted if k in rows_by_qa]
@@ -296,6 +339,18 @@ class Tier1Runner:
         (self.out_dir / f"{spec.stem}.summary.json").write_text(json.dumps(summary, indent=1))
         self.write_run_summary()
         return summary
+
+    @staticmethod
+    def _progress(row: dict, state: dict, total: int, t0: float) -> None:
+        rc = row.get("reader_call") or {}
+        jc = (row.get("judge") or {}).get("calls", [])
+        js = sum(c["seconds"] for c in jc if not c.get("cached"))
+        n = state["done"]
+        eta = (time.time() - t0) / n * (total - n)
+        print(f"  [{n}/{total}] {row['qa_id']} s={row['score']:.2f} kept={row['n_kept']}/{row['n_items']} "
+              f"tok={row['prompt_tokens_o200k']} reader={rc.get('seconds', 0):.1f}s{'(c)' if rc.get('cached') else ''} "
+              f"judge={js:.1f}s/{len(jc)}calls mean={state['score'] / n:.3f} eta={eta / 60:.1f}min"
+              + (f" ERR {row['error'][:80]}" if row.get("error") else ""), flush=True)
 
     def write_run_summary(self) -> None:
         out = {}

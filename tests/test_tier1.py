@@ -136,7 +136,7 @@ def test_beam_prompt_uses_context_slot():
 
 
 def test_budget_keeps_largest_rank_order_prefix(locomo_raw):
-    contents = [f"[2023-05-0{i % 9 + 1} 10:00] Caroline: " + ("word%d " % i) * 40 for i in range(30)]
+    contents = [f"[2023-05-0{i % 9 + 1} 10:00] Caroline: " + f"word{i} " * 40 for i in range(30)]
     q = q_locomo()
     base = reader.build_prompt("locomo_refined", q, [], budget=100_000).prompt_tokens
     budget = base + 700
@@ -439,3 +439,98 @@ def test_mcnemar_and_bootstrap(tmp_path):
     assert r["diff"] == pytest.approx(0.1) and r["mcnemar"]["b"] == 10 and r["mcnemar"]["c"] == 0
     assert r["ci_excludes_zero"] and r["ci95"][0] > 0
     assert "McNemar" in compare.format_report(r)
+
+
+def test_context_overflow_shrinks_rank_order_prefix(tmp_path, locomo_raw):
+    class OverflowBackend(FakeBackend):
+        def request(self, messages, *, max_tokens, json_mode, think, temperature):
+            self.calls += 1
+            model_tokens = int(reader.count_tokens(messages[-1]["content"]) * 1.2)
+            if model_tokens > 2000:  # what Ollama answers with truncate=false
+                return Completion("", seconds=0.01, finish_reason="context_overflow",
+                                  meta={"model_prompt_tokens": model_tokens, "ctx": 2000})
+            return Completion("Berlin", prompt_tokens=model_tokens, completion_tokens=2, finish_reason="stop")
+
+    be = OverflowBackend(None)
+    c = CachedChat(be, CallCache(tmp_path / "c.sqlite"))
+    contents = [f"Caroline: fact number {i} " + "blah " * 30 for i in range(80)]
+    rp, ans, _rec, fb = reader.read_within_context(c, "locomo_refined", q_locomo(), mk_items(contents), 2500)
+    assert ans == "Berlin" and fb is not None and fb["budget"] == 2500 and fb["reader_ctx"] == 2000
+    assert rp.n_kept < fb["n_kept_at_budget"] and rp.prompt_tokens <= fb["effective_budget"]
+    assert int(rp.prompt_tokens * 1.2) <= 2000  # the shrunk prompt fits the fake reader's context
+    assert rp.kept_message_ids == [f"locomo_refined:conv-1:D1:{i + 1}" for i in range(rp.n_kept)]
+    calls = be.calls
+    reader.read_within_context(c, "locomo_refined", q_locomo(), mk_items(contents), 2500)
+    # the overflow is asked again (it depends on the server's context size, not in the cache key) and the
+    # shrunk call is served from the cache
+    assert be.calls == calls + len(fb["tries"])
+    assert reader.check_context(30_000, "locomo_refined", 32_768) is not None
+    assert reader.check_context(8_192, "locomo_refined", 32_768) is None
+
+
+def test_unmatched_line_identical_to_reference_counts(locomo_raw):
+    """AML quirk kept: an answer line the judge does not call equivalent is still a true positive when it is
+    textually identical to a reference event (data/beam/pipeline.py:336-341, 368)."""
+    q = q_beam("event_ordering", ("A", "B"))
+    v = judge.judge_beam(chat(lambda m, p: "NO" if m[0]["role"] == "system" else _scores(1.0, 1.0)), q, "A\nB")
+    assert v["event_ordering"]["f1"] == 1.0 and all(d["matched"] is None for d in v["alignment"])
+
+
+def test_phased_and_interleaved_give_the_same_rows(tmp_path, locomo_raw):
+    qs = [q_locomo(i) for i in range(4)]
+    its = {q["qa_id"]: mk_items([f"Caroline: fact {q['qa_id']}"]) for q in qs}
+    order = []
+
+    def reader_resp(m, p):
+        order.append("r")
+        return "Berlin"
+
+    def judge_resp(m, p):
+        order.append("j")
+        return '{"label": "CORRECT"}' if "move? (1)" not in m[0]["content"] else '{"label": "WRONG"}'
+    spec = run.RunSpec(dataset="locomo_refined", arm="t", budget=8192, concurrency=1)
+    out = {}
+    for phased in (True, False):
+        order.clear()
+        r = run.Tier1Runner(chat(reader_resp, "reader"), chat(judge_resp, "judge"), tmp_path / str(phased),
+                            progress=False, phased=phased)
+        s = r.run(spec, qs, its)
+        out[phased] = {k: v["score"] for k, v in run._read_rows(r.out_dir / "locomo_refined_t_8192.jsonl").items()}
+        assert s["overall"]["score"] == 0.75
+        assert "".join(order) == ("rrrrjjjj" if phased else "rjrjrjrj")
+    assert out[True] == out[False]
+
+
+def test_resume_reruns_questions_whose_items_changed(tmp_path, locomo_raw):
+    qs = [q_locomo(i) for i in range(3)]
+    its = {q["qa_id"]: mk_items([f"Caroline: fact {q['qa_id']}"]) for q in qs}
+    runner, rb, _ = _run_fixture(tmp_path, lambda m, p: "Berlin", lambda m, p: '{"label": "CORRECT"}')
+    spec = run.RunSpec(dataset="locomo_refined", arm="t", budget=8192)
+    runner.run(spec, qs, its)
+    assert rb.calls == 3
+    its[qs[1]["qa_id"]] = mk_items(["Caroline: a different retrieval result"])
+    s = runner.run(spec, qs, its)
+    assert rb.calls == 4 and s["overall"]["n"] == 3
+    rows = run._read_rows(tmp_path / "out" / "locomo_refined_t_8192.jsonl")
+    assert rows[qs[1]["qa_id"]]["items_sha256"] == run.items_sha256(its[qs[1]["qa_id"]])
+
+
+def test_judge_agreement_sampling_and_keys():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("judge_agreement",
+                                                  Path(__file__).parent.parent / "scripts" / "judge_agreement.py")
+    ja = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ja)
+    pairs = {"beam_100k": [{"qa_id": f"b{i}"} for i in range(50)],
+             "locomo_refined": [{"qa_id": f"l{i}"} for i in range(500)],
+             "longmemeval_s": [{"qa_id": f"m{i}"} for i in range(500)]}
+    sample = ja.stratified_sample(pairs, 300, seed=0)
+    counts = {d: sum(1 for r in sample if r in pairs[d]) for d in pairs}
+    assert len(sample) == 300 and counts["beam_100k"] == 50 and counts["locomo_refined"] + counts["longmemeval_s"] == 250
+    assert abs(counts["locomo_refined"] - counts["longmemeval_s"]) <= 1
+    assert ja.stratified_sample(pairs, 300, seed=0) == sample
+    a = {"score": 0.5, "rubric_scores": [{"score": 1.0}, {"score": 0.0}]}
+    b = {"score": 0.5, "rubric_scores": [{"score": 0.0}, {"score": 1.0}]}
+    assert ja.verdict_key("beam", a) != ja.verdict_key("beam", b)  # same mean, different nuggets: disagree
+    assert ja.verdict_key("binary", {"label": None}) == "UNPARSEABLE"
+    assert ja.cohen_kappa([("CORRECT", "CORRECT"), ("WRONG", "WRONG")]) == 1.0

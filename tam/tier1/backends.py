@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import threading
 import time
@@ -54,10 +55,13 @@ class ModelNotAvailable(ModelError):
     pass
 
 
+# Ollama with truncate=false: 'request (49014 tokens) exceeds the available context size (32768 tokens), ...'
+_OVERFLOW_RE = re.compile(r"request \((\d+) tokens\) exceeds the available context size \((\d+) tokens\)")
+
+
 def ollama_root(base_url: str) -> str:
     """http://host:11434/v1 -> http://host:11434"""
-    url = base_url.rstrip("/")
-    return url[:-3] if url.endswith("/v1") else url
+    return base_url.rstrip("/").removesuffix("/v1")
 
 
 def ollama_tags(base_url: str = config.MODEL_URL, timeout: float = 15.0) -> dict[str, str]:
@@ -113,7 +117,16 @@ class OllamaNative:
         if json_mode:
             body["format"] = "json"
         t0 = time.time()
-        resp = _post(self.root + "/api/chat", body, "", self.timeout, self.attempts)
+        try:
+            resp = _post(self.root + "/api/chat", body, "", self.timeout, self.attempts)
+        except ModelError as e:
+            m = _OVERFLOW_RE.search(str(e))
+            if not m:
+                raise
+            # Returned as an outcome (not raised) so the reader can shrink the prompt; never cached.
+            return Completion(text="", seconds=time.time() - t0, finish_reason="context_overflow",
+                              meta={"model_prompt_tokens": int(m.group(1)), "ctx": int(m.group(2)),
+                                    "error": str(e)[-200:]})
         wall = time.time() - t0
         msg = resp.get("message") or {}
         ns = 1e9
@@ -177,7 +190,7 @@ def make_backend(api: str, model: str, base_url: str | None = None, api_key: str
 
 
 class CallCache:
-    """sqlite: key -> the Completion of the first successful call. Safe across threads of one process."""
+    """sqlite: key -> the Completion of a successful call. Safe across threads of one process."""
 
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -255,7 +268,9 @@ class CachedChat:
         else:
             comp = self.backend.request(messages, max_tokens=max_tokens, json_mode=json_mode, think=think,
                                         temperature=temperature)
-        if self.cache is not None:
+        if self.cache is not None and comp.finish_reason != "context_overflow":
+            # An overflow depends on the server's context size, which is not in the key; Ollama rejects before
+            # prefill, so asking again is cheap.
             self.cache.put(key, {"identity": self.identity(), "params": params}, comp)
         with self._lock:
             self.stats["calls"] += 1

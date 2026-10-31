@@ -19,8 +19,9 @@ the same binary prompt against their gold ("You did not mention this information
 by their rubric nugget. (Upstream LongMemEval has a separate abstention judge prompt; AML does not use it.)
 
 Judge output AML cannot parse aborts AML's public run. Here the question gets s_i = 0 and `error` is set, so the
-count is visible in the summary; errors are not cached as successes, but the judge call itself is (temperature 0
-would give the same text again).
+count is visible in the summary. The exception is an event_ordering question scored by the alignment
+(`final_score` or `tau_norm`): its s_i does not depend on the rubric reply, so it keeps the alignment score and the
+error flag. The judge call itself is cached (temperature 0 would give the same text again).
 """
 from __future__ import annotations
 

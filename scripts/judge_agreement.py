@@ -5,8 +5,8 @@ judge used for Tier 1 (default qwen3:14b, Ollama's Q4_K_M) and a higher-precisio
 (default qwen3:14b-q8_0) must agree on at least 97% of answers. Agreement is per answer:
 
 * LoCoMo-Refined / LongMemEval: the same CORRECT/WRONG label (an unparseable reply counts as its own label);
-* BEAM: the same per-question score s_i (every rubric nugget's 0/0.5/1, and for event_ordering the alignment
-  score too). Nugget-level agreement and mean |delta s_i| are reported alongside.
+* BEAM: the same score for every rubric nugget (0/0.5/1) and the same s_i (for event_ordering this includes the
+  alignment). Nugget-level agreement and mean |delta s_i| are reported alongside.
 
 Both judges run through the same cached calls as Tier 1, with AML's judge prompts and parameters, thinking off.
 
@@ -74,9 +74,12 @@ def stratified_sample(pairs: dict[str, list[dict]], n: int, seed: int) -> list[d
 
 
 def verdict_key(kind: str, v: dict):
+    """Binary: the label. BEAM: s_i plus every nugget score (an unparseable reply has no nugget scores), so two
+    judges agree only if they score each nugget the same and, for event_ordering, align the lines the same."""
     if kind == "binary":
         return v.get("label") or "UNPARSEABLE"
-    return round(v["score"], 6)
+    nuggets = tuple(r["score"] for r in v["rubric_scores"]) if v.get("rubric_scores") else "UNPARSEABLE"
+    return (round(v["score"], 6), nuggets)
 
 
 def cohen_kappa(pairs: list[tuple[str, str]]) -> float | None:

@@ -95,6 +95,8 @@ def load_items(path: str | Path) -> dict[str, list[Item]]:
             records = doc
         elif isinstance(doc, dict) and isinstance(doc.get("questions") or doc.get("rows"), list):
             records = doc.get("questions") or doc.get("rows")
+        elif isinstance(doc, dict) and "qa_id" in doc:
+            records = [doc]
         elif isinstance(doc, dict):
             for qa_id, raw in doc.items():
                 out[str(qa_id)] = normalise_items(raw)
@@ -112,10 +114,9 @@ def load_items(path: str | Path) -> dict[str, list[Item]]:
 def write_items(path: str | Path, items_by_qa: dict[str, list[Item]], arm: str, dataset: str) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        for qa_id, items in items_by_qa.items():
-            f.write(json.dumps({"qa_id": qa_id, "arm": arm, "dataset": dataset,
-                                "items": [i.as_dict() for i in items]}, ensure_ascii=False) + "\n")
+    path.write_text("".join(json.dumps({"qa_id": qa_id, "arm": arm, "dataset": dataset,
+                                        "items": [i.as_dict() for i in items]}, ensure_ascii=False) + "\n"
+                            for qa_id, items in items_by_qa.items()), encoding="utf-8")
 
 
 def tier0_numpy_items(dataset: str, questions: list[dict], top_k: int = TOP_K, embedder=None,
@@ -126,10 +127,9 @@ def tier0_numpy_items(dataset: str, questions: list[dict], top_k: int = TOP_K, e
     like. Only the users the questions belong to are loaded. Embeddings come from the on-disk cache; with
     allow_embed False a cache miss raises instead of sending work to the (busy) model server.
     """
-    import numpy as np  # noqa: F401  (tier0 needs it; imported here to keep this module light)
-
+    # imported here: tier0 loads numpy and tiktoken
     from tam import tier0
-    from tam.models import EmbeddingCache, Embedder
+    from tam.models import Embedder, EmbeddingCache
 
     msgs, _, _ = tier0.load_prepared(dataset)
     users = {q["user_id"] for q in questions}
