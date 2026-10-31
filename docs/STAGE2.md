@@ -124,18 +124,77 @@ it, so A3's Tier 0 gain over its base comes only from the whole history; the tim
 
 ## Parity with the live service
 
-`tam/arms/parity.py` `check_parity(cases, replies, arm)` checks that A2 `msg0` reproduces captured Search replies
-of the live service: item ids (A2 computes the service's `msg_<hash>` ids from user, request and index), content,
-and order up to ties (runs of equal service score may be in any order; the last run may be cut by `top_k`). The
-service's BM25 IDF is global over every row in its sidecar, so build the A2 index over exactly the users the
-service holds (a fresh database with one replayed dataset). After the soak:
+`tam/arms/parity.py` `check_parity(cases, replies, arm)` checks that an A2 arm reproduces captured Search replies of
+the live service: item ids (A2 computes the service's ids from user, request and index: `msg_<hash>` for a message,
+`win_<first hash>_<last hash>` for a window), content, and order up to ties (runs of equal service score may be in
+any order; for `msg0` the last run may be cut by `top_k`). The arm is A2 `msg0` for the service's `msg` assembly
+(Stage 1) and A2 `fit<w>` for its `fit` assembly (Stage 2, the default: `fitw0`), and must match the service's
+Search configuration (keyword weight, candidate caps, answer budget, framing), which the capture records. A list
+that differs is re-assembled with tied input candidates (equal cosine or BM25) in the service's order before it is
+called different ("input-ties"). When BM25 is in the fusion, its IDF is global over every row in the sidecar, so
+build the A2 index over exactly the users the service holds (a fresh database with one replayed dataset).
 
 ```
-# one JSON line per Search: {"user_id": ..., "query": ..., "response": {"data": [...]}}
-.venv/bin/python scripts/compare_arms.py locomo_refined --parity runs/parity/locomo_replies.jsonl
+# replay a dataset into a fresh database, then one Search per labelled question (JSONL + FILE.meta.json)
+.venv/bin/python scripts/capture_search.py locomo_refined --url http://127.0.0.1:8190 --labelled-only \
+    --out runs/parity/locomo_fit_117760.jsonl
+.venv/bin/python scripts/compare_arms.py locomo_refined --arms A2 --variants fitw0 \
+    --parity runs/parity/locomo_fit_117760.jsonl          # parity, plus Tier 0 v2 on the service's own replies
 ```
 
-It is unit-tested on synthetic replies (identical, tied swap, untied swap, edited content, missing item).
+It is unit-tested on synthetic replies (identical, tied swap, untied swap, edited content, missing item), the
+service's assembler is cross-checked against A2's own `_fit` on random datasets (interleaved sessions included,
+`tests/test_assemble.py`), and `tests/test_service_fit.py` runs the parity check against a live in-process service
+at every rung of the ladder.
+
+### Served parity (branch `stage2-service`, 2026-10-31)
+
+The service as deployed (`TAM_ASSEMBLY=fit`, keyword weight 0, candidate caps 200 / 200, `--embedder ollama` from
+the cache) ran against a fresh database per dataset on a second TypeDB instance. Every Add of the dataset was
+replayed in platform order (one Add in flight per user; each user's stored message count and content digest
+checked), then one Search (`top_k` 100) per question with evidence labels was captured. The service was then
+restarted on the same database with `TAM_ANSWER_BUDGET` 32,768 and 8,192 and the Searches captured again, so every
+offline budget has a served list made for it. Each capture was checked with
+`compare_arms.py <ds> --arms A2 --variants fitw0 --parity <capture>`. The six captures below are from the final
+code (commit 462f419); an earlier plumbing (one TypeDB walk per window) gave the same lists.
+
+| dataset | answer budget | Searches | identical | input-ties | different | content mismatches | served recall | offline A2 `fitw0` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LoCoMo-Refined | 8,192 | 1,380 | 1,369 | 11 | 0 | 0 | 95.7 | 95.7 |
+| LoCoMo-Refined | 32,768 | 1,380 | 1,372 | 8 | 0 | 0 | 97.2 | 97.2 |
+| LoCoMo-Refined | 117,760 | 1,380 | 1,372 | 8 | 0 | 0 | 97.2 | 97.2 |
+| BEAM 100K | 8,192 | 355 | 354 | 1 | 0 | 0 | 76.2 | 76.2 |
+| BEAM 100K | 32,768 | 355 | 354 | 1 | 0 | 0 | 89.6 | 89.6 |
+| BEAM 100K | 117,760 | 355 | 354 | 1 | 0 | 0 | 98.3 | 98.3 |
+| **all** | | **5,205** | **5,175** | **30** | **0** | **0** | | |
+
+**Item lists match for 100% of Searches up to ties (5,175 of 5,205, 99.4%, byte-identical); there is no mismatch
+to explain.** The input-ties are 15 distinct questions (14 LoCoMo questions, each at one to three budgets, and one
+BEAM 100K question at all three) where two different messages have float32 cosines within 2.4 × 10⁻⁷ of each other
+(four of them exactly equal) among the top 200: TypeDB's cosine and numpy's dot product round differently, so the
+pair swaps, which changes the seeds' order and so the windows. Re-assembled with the tied pair in the service's
+order, every one of them is identical. Contents (dates, day changes, one message per line) and window ids match in
+every item.
+
+**Served recall equals the offline numbers in all six cells**, compared like with like: the "served recall" column
+is Tier 0 v2 at budget B computed from the service's own replies made for budget B (items mapped to messages through
+their ids), and it equals A2 `fitw0` at B (the table above: LoCoMo 95.7 / 97.2 / 97.2, BEAM 100K 76.2 / 89.6 / 98.3).
+The deployed list (made for 117,760) read at a smaller budget is a different list: LoCoMo 95.5 / 97.2 at 8k / 32k
+(its widest rung already fits 32k), BEAM 100K 29.9 / 73.9, because its windows spend a small reader's budget on
+few seeds. A reader with a smaller budget needs the service configured for it (`TAM_ANSWER_BUDGET`).
+
+Not covered: the questions without evidence labels (LoCoMo 2, BEAM 100K 44) were not sent, because their query
+embeddings are not in the cache and the Mac's Ollama was busy; they are not scored by Tier 0 either.
+`scripts/capture_search.py` without `--labelled-only` sends them.
+
+**What differs from the offline arm.**
+* Order inside a session: the arm uses the platform's Add order, the service `seq`, the order it committed the
+  messages. They agree when a user's Adds arrive one at a time and in order, as in this replay; with concurrent or
+  out-of-order Adds for one user the service's windows follow commit order.
+* Equal-cosine candidates may come back in another order (the input-ties above); the arm's numpy order is one valid
+  order among several.
+* The service adds `created_at` (the window's earliest time); the arm has no such field. Neither the reader nor
+  Tier 0 sees it.
 
 ## Results
 
@@ -212,11 +271,16 @@ is a Tier 1 and Stage 4 question, not a Tier 0 one.
   not free for gpt-4o-mini; Stage 4's paid check on context length decides how much to return.
 * About 5% of labels are questionable in the sources; 100% means every labelled message, not every needed one.
 
-### Service changes these results suggest (not made in Stage 2)
+### Service changes these results suggest (now in the service)
 
-* `tam/service/core.py` `_search`: a BM25 weight in the fusion (0 or 0.5, to be settled on LongMemEval-S), and the
-  assembler step (`fit` at 117,760: ±1 same-session windows merged into items, dated, filled to `top_k`).
-* `recall_n` / `bm25_n`: larger candidate pools (the vector templates stop at 400 today).
+* `tam/service/core.py` `_search`: a BM25 weight in the fusion (`TAM_KEYWORD_WEIGHT`, default 0 = vectors only; 0.5
+  remains to be settled on LongMemEval-S), and the assembler step (`TAM_ASSEMBLY=fit`, the default, at
+  `TAM_ANSWER_BUDGET` 117,760: ±1 same-session windows merged into items, dated, filled to `top_k`). It reproduces
+  A2 `fitw0` exactly; see "Served parity" above. `TAM_ASSEMBLY=msg` keeps the Stage 1 Search.
+* `recall_n` / `bm25_n`: configurable candidate pools (`TAM_RECALL_N` up to 2,000, `TAM_KEYWORD_N`); the defaults
+  stay at the arm's 200 / 200, the configuration measured here. Under `fit` the vector pool also bounds the fill
+  step (a BEAM 100K list at 117,760 holds a median 83 items because the 200 candidates run out), so a larger pool
+  changes `fitw0`'s lists too; measure it offline (`--recall-n`) before raising it.
 
 ### Full tables
 

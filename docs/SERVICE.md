@@ -46,6 +46,9 @@ Response `200`: `{"data": [{"id": "...", "content": "...", "score": 0.87, "creat
 - An unknown `user_id` returns `{"data": []}`.
 - The reader sees only `content`, so content carries the date and the speaker label:
   `"[2023-05-08 13:56] Caroline: ..."`.
+- An item is one message (`id` `msg_<message_id>`) or, with the default `fit` assembly, a window of consecutive
+  messages of one session (`id` `win_<first message_id>_<last message_id>`, one message per line, the date on the
+  first line and again when the day changes). See "Search" below.
 - AML retries Search on 408, 425, 429, 500, 502, 503, 504. A request may run up to 30 minutes.
 - `top_k` is required, an integer of at least 1 (`400` otherwise); values above 1000 are treated as 1000.
   `options` must be a list of strings or null; Stage 1 accepts it and does not use it.
@@ -80,16 +83,17 @@ content_digest = hashlib.sha256("".join(digests).encode("ascii")).hexdigest()   
   (`e3b0c442...b855`), with status 200.
 
 `POST /admin/owner` with `{"ids": ["...", ...]}` returns `{"owners": {"<id>": "<user_id or null>"}}`, so the
-replay can prove that no Search result belongs to another user. Ids are Search item ids (`msg_<32 hex>`); an id
+replay can prove that no Search result belongs to another user. Ids are Search item ids (`msg_<32 hex>`, or
+`win_<32 hex>_<32 hex>` for a window, which has an owner only when its first and last message share one); an id
 that names no stored message maps to null.
 
 `GET /admin/metrics` returns the service's counters (Adds written and replayed, 409s, commit conflicts, slot waits,
 sidecar repairs) and its startup report.
 
-# Implementation (Stage 1)
+# Implementation (Stages 1 and 2)
 
-Stage 1 is the verbatim backbone: Add and Search on TypeDB with vectors, plus a BM25 keyword sidecar. There are no
-typed memories yet.
+Stage 1 is the verbatim backbone: Add and Search on TypeDB with vectors, plus a BM25 keyword sidecar. Stage 2 adds
+the budget-aware window assembler to Search (`fit`, the default). There are no typed memories yet.
 
 ```
 python -m server.ctl start                                    # the pinned TypeDB vector build
@@ -109,7 +113,8 @@ python scripts/probe_load.py --users 200 --minutes 10         # short load probe
 | `TAM_READ_SLOTS` | 16 | read queries open at once toward TypeDB |
 
 Code: `tam/service/core.py` (`MemoryService`, transport-independent), `app.py` (stdlib threaded HTTP),
-`queries.py` (the query library), `keywords.py` (the sidecar). Files: the sidecar is `var/sidecar/<db>.sqlite`,
+`queries.py` (the query library), `assemble.py` (Search items: the `fit` window assembler), `keywords.py` (the
+sidecar). Files: the sidecar is `var/sidecar/<db>.sqlite`,
 the request log `var/service/requests.log` (one JSON line per request with latency and phase timings, user ids as
 12-hex hashes, never message content).
 
@@ -150,23 +155,75 @@ commits and dropped on any failed attempt. This assumes one service process writ
 
 ## Search
 
+Two assemblies (`TAM_ASSEMBLY`): `fit`, the default, is the Stage 2 budget-aware window assembler and reproduces the
+offline arm A2 `fit` exactly (docs/STAGE2.md, "Served parity"); `msg` is the Stage 1 single-message Search that the
+soak runs. Both share the ranking:
+
 1. Embed the query with the query instruction (`embed_queries`), truncated to 8,192 tokens for the embedder only.
 2. Vector recall: the per-user bound exact-cosine shape (bind the space by `user_key`, then its messages, then
-   their `msg_embedding`, then `cosine_similarity_search(..., -1.0)`), top 200 (more when `top_k` is larger, up
-   to 400). Never the unbound shape across users.
-3. Keyword recall: BM25 top 200 from the sidecar for this user (at most 64 query terms, each quoted, ORed).
-4. Reciprocal-rank fusion, k = 60; `score` is the fused score.
-5. Fetch content and time for the best `top_k + 16` ids with a query that again binds the user's space: an id the
-   space does not own is dropped (the isolation post-filter), and the reply keeps at most `top_k` items.
+   their `msg_embedding`, then `cosine_similarity_search(..., -1.0)`), top `TAM_RECALL_N` (200; a larger `top_k`
+   raises it up to 400), rounded up to a registered template limit (50, 100, 200, 400, 1000, 2000). Never the unbound
+   shape across users.
+3. Keyword recall, only when the keyword weight is above 0: BM25 top `TAM_KEYWORD_N` (200) from the sidecar for this
+   user (at most 64 query terms, each quoted, ORed).
+4. Weighted reciprocal-rank fusion, k = 60: score = 1/(60 + vector rank) + w/(60 + BM25 rank), ties in order of first
+   appearance (vector list first). `w` is `TAM_KEYWORD_WEIGHT`: 0 under `fit` (vectors only, the Stage 2 pick), 1
+   under `msg` (Stage 1), unless set.
 
-`content` is `"[YYYY-MM-DD HH:MM] <verbatim content>"` (UTC), with no prefix when the message had no timestamp;
-`created_at` is the ISO UTC time, omitted when unknown. An unknown user gets `{"data": []}`.
+**`fit`** then builds the items (`tam/service/assemble.py`):
+
+5. Fetch the fused candidates in fused order with their content, time, `seq` and session key
+   (`fetch_messages_meta`, which binds the user's space: an id the space does not own is dropped, the isolation
+   post-filter). The first `max(top_k, 100) + 16` come at once, the rest only if the fill step reaches them.
+6. The top 100 candidates are the seeds. Every session a seed belongs to is walked once (`session_index`: the
+   `seq` and message id of each of its messages; it binds the space and requires it to own the session). A
+   message's position in its session is its rank by `seq` there, so neighbours are the previous and next message of
+   the same session even when other sessions' Adds came in between. TypeDB has no (session, seq) index, so this
+   walk is the main cost of the assembler for users with long sessions.
+7. Spans: each seed's window is its position ±1, clipped to the session. A window that overlaps or touches a span of
+   the same session joins the first such span (which keeps its earlier rank and score) and absorbs any later span it
+   now touches; otherwise it opens a new span, unless `top_k` spans exist already. The members of the widest rung's
+   spans (seeds 100), which hold every narrower rung's spans, are the fused candidates already fetched plus the rest
+   by message id through `fetch_messages` (which requires the space to own each message). Every span must come back
+   whole, and every item's messages must have come from a template that bound the user's space.
+8. For seeds N = 100, 50, 20, 10, 5, 0 (`FIT_LADDER`), widest first: the spans of the top N seeds, one item per span,
+   then single messages in fused order (skipping messages a span holds) until `top_k` items. The first N whose whole
+   list fits `TAM_ANSWER_BUDGET` (117,760, AML's reader budget) is returned: o200k_base tokens of each item's
+   content, special-token text counted as plain text, plus 4 framing tokens per item. N = 0 is the single-message
+   list, returned even when it does not fit (the reader keeps a prefix).
+
+**`msg`** fetches content and time for the best `top_k + 16` fused ids (`fetch_messages`, the same post-filter) and
+returns at most `top_k` single messages.
+
+Items. One message: `id` `msg_<message_id>`, `content` `"[YYYY-MM-DD HH:MM] <verbatim content>"` (UTC; no prefix
+without a timestamp), `created_at` its ISO UTC time (omitted when unknown). A window: `id`
+`win_<first message_id>_<last message_id>` (stable: seq only grows, so a window's members never change), `content`
+one message per line with the date and time on the first line and again whenever the day changes, `created_at` its
+earliest time. `score` is the fused score of the message, or of a window's best-ranked seed, rounded to 6 places.
+An unknown user gets `{"data": []}`. The request log adds the phase timings (`vector_ms`, `meta_ms`, `layout_ms`
+for the session walk, `windows_ms` for the member fetch, `assemble_ms` for building and counting the rungs), the
+rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/metrics` counts
+`search_fit_rung_<N>`, `search_over_budget` and `search_gapped_sessions`.
+
+| setting | default | meaning |
+|---|---|---|
+| `TAM_ASSEMBLY` / `--assembly` | `fit` | `fit` (windows, budget-aware) or `msg` (Stage 1: single messages) |
+| `TAM_KEYWORD_WEIGHT` / `--keyword-weight` | 0 under `fit`, 1 under `msg` | BM25's weight in the fusion; 0 skips the sidecar |
+| `TAM_RECALL_N` / `--recall-n` | 200 | vector candidates (at most 2,000) |
+| `TAM_KEYWORD_N` / `--keyword-n` | 200 | BM25 candidates |
+| `TAM_ANSWER_BUDGET` / `--answer-budget` | 117,760 | `fit`: the reader's token budget the whole list must fit |
+
+`TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
+effective Search configuration under `startup.search`.
+
+LATENCY_PLACEHOLDER
 
 ## Query library and startup check
 
-Every TypeQL statement is a named template in `tam/service/queries.py`; values travel only as `given` rows, never
-formatted into TypeQL. At startup the service waits for TypeDB, creates the database and schema if missing, probes
-the embedder, then checks every template: the HTTP API's `analyze` endpoint (parse and type inference) and a dry
+Every TypeQL statement is a named template in `tam/service/queries.py` (27, including the window templates
+`fetch_messages_meta` and `session_index`); values travel only as `given` rows, never formatted into TypeQL. At
+startup the service waits for TypeDB, creates the database and schema if missing, probes the embedder, then checks
+every template: the HTTP API's `analyze` endpoint (parse and type inference) and a dry
 run of every template with sample values in one write transaction that is closed without commit (this catches
 what analysis cannot, such as a wrong `given` type). The first failure stops startup with the template's name. It
 then compares the sidecar's row count with TypeDB's message count and rebuilds the sidecar on a mismatch.
@@ -199,3 +256,9 @@ write lock for the whole rebuild: stop the service first.
   that lock, and each vector insert takes it exclusively. A recall that takes about 30 ms alone (500 messages)
   takes 200 to 500 ms while Adds are committing. `TAM_SEARCH_SLOTS` and `TAM_WRITE_SLOTS` trade Search
   throughput against Add throughput; they cannot remove the contention.
+- **Recall cost depends on the database's mix of users (Stage 2 latency probe).** In a database of two users where
+  one owns 95% of the 10,737 vectors, the 509-message user's recall took 416 ms instead of 33 ms (the same user in
+  the 10-user LoCoMo database), with identical results. With the 20 BEAM 100K users added (16,537 vectors, 22
+  spaces) it took 42 ms again. This fits the planner pricing an unbound search at n/2 (server/README.md) against
+  a bound plan priced by messages per space, and leaving the bound plan when one space holds about half of all
+  vectors (not profiled). AML's database holds many users, so latency probes need a realistic mix of users.

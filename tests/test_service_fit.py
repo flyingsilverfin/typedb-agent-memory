@@ -168,6 +168,18 @@ def test_parity_with_the_offline_fit_arm(fit, arm, budget, monkeypatch):
     assert rep["summary"]["content_mismatch"] == 0
 
 
+@pytest.mark.parametrize("weight", [0.5, 1.0])
+def test_parity_with_the_keyword_channel(fit, arm, weight, monkeypatch):
+    """TAM_KEYWORD_WEIGHT > 0 fuses the BM25 sidecar into the ranking: the service still equals A2 fit<w> (the arm's
+    FTS5 index holds the same users, so IDF matches; equal BM25 scores may be ordered differently: input-ties)."""
+    monkeypatch.setattr(fit.svc.cfg, "keyword_weight", weight)
+    replies = [_search(fit, u, q) for u, q in QUERIES]
+    arm_w = A2Arm(arm.ix, gran="fit", bm25_weight=weight, tok=arm.tok)
+    rep = check_parity(QUERIES, replies, arm_w, service_config=fit.svc.cfg.search_config())
+    assert rep["summary"]["different"] == 0, [c for c in rep["cases"] if c["status"] == "different"]
+    assert rep["summary"]["identical"] + rep["summary"]["input-ties"] == len(QUERIES)
+
+
 def test_parity_at_every_rung(fit, arm, monkeypatch):
     """Budgets set to each rung's exact list size make the service pick that rung (or another of equal size), so
     parity holds on every granularity the ladder produces, down to single messages. A small top_k makes wider rungs
