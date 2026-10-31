@@ -258,6 +258,20 @@ def test_sidecar_rows_lost_later_are_repaired_by_replay(svc: Running):
     assert any('"sidecar_repaired":1' in line for line in log)
 
 
+def test_startup_repairs_only_users_whose_counts_differ(svc: Running):
+    """Start-up reconciliation rebuilds the sidecar for mismatched users only, not the whole index."""
+    for u in ("rc-a", "rc-b", "rc-c"):
+        assert svc.add(body("rc-" + u, u, "s1", [msg("User: kayak trip on the fjord", 5),
+                                                 msg("User: second message", 6)])).status_code == 200
+    lost = message_key("rc-b", "rc-rc-b", 1)
+    svc.svc.keywords.delete([lost])
+    before = svc.svc.keywords.counts_by_user()
+    assert before["rc-b"] == 1 and before["rc-a"] == 2
+    out = svc.svc._reconcile_sidecar()
+    assert out["repaired"]["users"] == 1 and out["repaired"]["rows"] == 2
+    assert svc.svc.keywords.counts_by_user()["rc-b"] == 2
+
+
 def test_rebuild_keywords_from_typedb(svc: Running):
     for i in range(3):
         b = body("rb-%d" % i, "rb-user", "s%d" % (i % 2), [msg("User: pangolin fact %d" % i, i)])

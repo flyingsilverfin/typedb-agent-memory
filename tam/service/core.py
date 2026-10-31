@@ -416,7 +416,23 @@ class MemoryService:
         if n_db != n_kw:
             log.warning("sidecar has %d rows but TypeDB has %d messages", n_kw, n_db)
             if self.cfg.rebuild_on_mismatch:
-                out["rebuilt"] = self.rebuild_keywords()
+                out["repaired"] = self._repair_mismatched_users()
+        return out
+
+    def _repair_mismatched_users(self) -> dict[str, Any]:
+        """Rebuild the sidecar only for users whose row count differs from TypeDB's message count.
+
+        A mismatch comes from Adds cut off between the TypeDB commit and the sidecar write; AML retries those
+        and the replay path repairs them too, so this is a safety net. Rebuilding every user took ~250 s at 0.9M
+        messages; per-user counts take seconds."""
+        t0 = time.time()
+        res = Q.run(self.db, Q.LIBRARY["count_messages_by_user"], database=self.cfg.database)
+        db_counts = {u: int(n) for u, n in zip(res.column("u"), res.column("n"))}
+        kw_counts = self.keywords.counts_by_user()
+        bad = sorted(u for u in set(db_counts) | set(kw_counts) if db_counts.get(u, 0) != kw_counts.get(u, 0))
+        rows = sum(self.rebuild_keywords(u)["rows"] for u in bad)
+        out = {"users": len(bad), "rows": rows, "seconds": round(time.time() - t0, 2)}
+        log.info("repaired keyword sidecar for users whose counts differed: %s", out)
         return out
 
     def _count_all_messages(self) -> int:

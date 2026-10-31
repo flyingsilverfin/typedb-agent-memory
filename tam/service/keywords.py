@@ -207,6 +207,10 @@ class KeywordIndex:
                 return c.execute("SELECT count(*) FROM msg").fetchone()[0]
             return c.execute("SELECT count(*) FROM msg WHERE user_key = ?", (user_id,)).fetchone()[0]
 
+    def counts_by_user(self) -> dict[str, int]:
+        with self._reader() as c:
+            return {u: n for u, n in c.execute("SELECT user_key, count(*) FROM msg GROUP BY user_key")}
+
     def contents(self, user_id: str) -> dict[str, str]:
         with self._reader() as c:
             return dict(c.execute("SELECT message_id, content FROM msg WHERE user_key = ?", (user_id,)))

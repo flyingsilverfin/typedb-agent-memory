@@ -123,6 +123,10 @@ _t("message_owner", "read", "$mid: string",
    "match $m isa chat_source, has message_id == $mid; $_ isa ownership, links (owner: $sp, owned: $m); "
    "$sp isa memory_space, has user_key $u; select $mid, $u;")
 _t("list_users", "read", "", "match $sp isa memory_space, has user_key $u; select $u;")
+_t("count_messages_by_user", "read", "",
+   "match $sp isa memory_space, has user_key $u; $_ isa ownership, links (owner: $sp, owned: $m); "
+   "$m isa chat_source; reduce $n = count groupby $u;",
+   "per-user message counts (start-up reconciliation of the keyword sidecar)")
 
 
 def recall_template(n: int) -> Template:
@@ -206,6 +210,7 @@ def _dry_run_plan() -> list[tuple[str, list[dict], Optional[dict], Optional[int]
         ("count_sessions", [{"u": u}], None, 1),
         ("message_owner", [{"mid": u + "-m1"}], None, 1),
         ("list_users", [], None, None),
+        ("count_messages_by_user", [], None, None),
     ]
     for lim in RECALL_LIMITS:
         plan.append(("vector_recall_%d" % lim, [{"u": u}], {"q": [_sample_vector("q")]}, 4))
