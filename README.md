@@ -63,8 +63,11 @@ at 8,192 tokens with the local reader is a tie: LoCoMo-Refined 53.0 vs 54.0 (200
 
 **Stage 3: in progress.** Code-decided supersession failed its precision gate three times (22 to 28% of
 supersessions right) because the extractor's free-text fact keys are unreliable. Per-fact timelines, which hide
-nothing, keep the small knowledge-update gain seen so far (4 of 5 vs 1 of 5, in-sample). Running: a 400-question
-answer test on BEAM 100K with and without timelines (B1). Ontology-grounded keys (O1: 6,775 schema.org and
+nothing, kept a small knowledge-update gain on an in-sample check (4 of 5 vs 1 of 5). The pre-registered
+400-question test on BEAM 100K (B1, [metrics](results/stage3/b1_timelines_beam_100k.json)) points the right way
+but missed both criteria: +3.3 points [−0.8, +7.6] on the 160 governance questions, +1.4 [−2.9, +5.8] on the
+other 240. Multi-session reasoning gained significantly (+9.2 [+3.4, +16.5]); abstention lost (−10), because
+related memories coax the reader into answering what it should decline. Ontology-grounded keys (O1: 6,775 schema.org and
 Wikidata concepts loaded into TypeDB as data, with the extractor choosing from a similarity-retrieved menu) were
 no better than free keys on a one-conversation BEAM pilot: general vocabularies lack project attributes, so only
 11 of 40 chosen properties fit. See [docs/STAGE3.md](docs/STAGE3.md) and
