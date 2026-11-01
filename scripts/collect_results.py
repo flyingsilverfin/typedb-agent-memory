@@ -125,6 +125,10 @@ def main() -> int:
 
     # Stage 3: summaries live in docs/STAGE3.md and docs/STAGE3_ONTOLOGY.md; add metric files here as they
     # appear (never review notes: they quote dataset text).
+    p = OUT / "stage3" / "b1_timelines_beam_100k.json"
+    note(copy(RUNS / "typed" / "b1" / "report.json", p), p)
+    p = OUT / "stage3" / "o1_pilot_metrics.md"
+    note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):
         for src in sorted(glob.glob(str(RUNS / pat))):
             p = OUT / "stage3" / name / Path(src).name

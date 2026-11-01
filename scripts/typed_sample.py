@@ -87,7 +87,7 @@ CONFIGS = {
 
 
 def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_adds: int | None,
-             cfg: dict = CONFIGS["v1"], embedder=None) -> dict:
+             cfg: dict = CONFIGS["v1"], embedder=None, skip_no_user: bool = False) -> dict:
     udir = out / user_id.replace(":", "_")
     udir.mkdir(parents=True, exist_ok=True)
     path = udir / "extractions.jsonl"
@@ -96,6 +96,9 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
+                if r.get("error"):          # a failed call is retried on the next run
+                    cached.pop(r["add_index"], None)
+                    continue
                 cached[r["add_index"]] = r
     (udir / "issues_replay.jsonl").unlink(missing_ok=True)
     adds = load_adds(user_id)
@@ -122,6 +125,14 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
                 stmts, issues = postprocess(rec.get("raw") or "{}", msgs, store.known_pairs(), store.user_names,
                                             cfg["user_only"], cfg["keep_changes"])
                 stats["replayed"] += 1
+            elif skip_no_user and not any(m.role != "assistant" for m in msgs):
+                # an Add with no user message holds no user fact: no call (BEAM: a long assistant reply alone)
+                stmts, issues = [], []
+                rec = {"add_index": ai, "request_id": a["request_id"], "skipped": "no user message",
+                       "raw": json.dumps({"statements": []}), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                fout.write(json.dumps(rec) + "\n")
+                fout.flush()
+                stats["skipped"] = stats.get("skipped", 0) + 1
             else:
                 if not budget.take():
                     stats["stopped_at"] = ai
@@ -142,7 +153,8 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
                 fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fout.flush()
                 stats["calls"] += 1
-                print(f"{user_id} add {ai + 1}/{len(adds)}: {len(stmts)} statements, {ex.prompt_tokens}+"
+                print(f"{time.strftime('%H:%M:%S')} {user_id} add {ai + 1}/{len(adds)}: {len(stmts)} statements, "
+                      f"{ex.prompt_tokens}+"
                       f"{ex.completion_tokens} tokens, {ex.seconds:.0f} s, keys shown {len(keys)}", flush=True)
             vectors = pos_vectors = None
             if cfg["same_thing"] is not None and stmts:
@@ -188,6 +200,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--max-calls", type=int, default=150)
     ap.add_argument("--threads", type=int, default=3)
     ap.add_argument("--max-adds", type=int)
+    ap.add_argument("--skip-no-user", action="store_true", help="no call for an Add without a user message")
     ap.add_argument("--config", choices=sorted(CONFIGS), default="v1",
                     help="v1 = Phase A, v2 = B0, v3a/v3b = B0.2 (live calls use the module's prompt, v3; replays "
                          "of older replies need no calls)")
@@ -205,7 +218,7 @@ def main(argv: list[str]) -> int:
     results: dict[str, dict] = {}
 
     def work(u):
-        results[u] = run_user(u, out, extractor, budget, a.max_adds, cfg, embedder)
+        results[u] = run_user(u, out, extractor, budget, a.max_adds, cfg, embedder, a.skip_no_user)
 
     threads = [threading.Thread(target=work, args=(u,)) for u in users]
     running: list[threading.Thread] = []

@@ -29,3 +29,5 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `stage2/retrieval_locomo_refined.md`
 - `stage2/retrieval_longmemeval_s.json`
 - `stage2/retrieval_longmemeval_s.md`
+- `stage3/b1_timelines_beam_100k.json`
+- `stage3/o1_pilot_metrics.md`

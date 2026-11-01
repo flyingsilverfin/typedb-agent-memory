@@ -26,6 +26,7 @@ proposed below.
 | `scripts/typed_calibrate.py` | B0: cosine of every judged link, and the "same thing?" threshold curve |
 | `scripts/typed_review_blind.py` | B0: a blind review set (new sample + Phase A controls, shuffled, renamed) and its key |
 | `scripts/typed_pairs.py` | B0: were the statement pairs behind the BEAM contradiction questions linked? |
+| `scripts/typed_b1.py` | B1: extraction over all BEAM 100K users, items, timeline lines, Tier 1 for both arms, paired report; resumable |
 | `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (v2), `b02/v3a/`, `b02/v3b/`, `b02/v3c/` (B0.2 and v3c, one shared model pass), each round's `review_blind.md`, `labels_blind.json`, `blind/key.json`; smokes in `smoke/`, `b0/smoke_dedup/`, `b02/smoke_v3a/`, `b02/smoke_v3b/`, `b02/smoke_v3c/` |
 
 ## Phase A in one paragraph
@@ -41,6 +42,74 @@ to 4 of 5 correct (two through real supersession chains, one by ranking), left c
 unchanged (0.85 both). n = 17 is a plumbing check, not a result. (B0 and B0.2 below.) The lever for Phase B is key quality, not scale:
 fix the keys (prompt and a code-side "same thing?" check) and gate on supersession precision before spending
 70+ Mac-hours.
+
+## B1: v3c timelines on all of BEAM 100K (pre-registered success not met)
+
+B1 ran the typed layer, in its v3c form (prompt v3 extraction, "same thing?" variants, per-slot timelines, no
+supersession or conflict decisions at Search), on all 20 BEAM 100K users and all 400 questions, paired against the
+same A2 `fitw0` items at 8,192 tokens (`scripts/typed_b1.py`, outputs in `runs/typed/b1/`). Pre-registered success:
+a governance gain whose 95% interval is above 0, and a no-harm interval whose lower end is not below −2 points.
+**Neither held**: the governance subset gained +3.3 points [−0.8, +7.6] and the other 240 questions +1.4 [−2.9,
++5.8]. All point estimates but abstention, event ordering, summarization and preference following are positive;
+only multi-session reasoning (+9.2 [+3.4, +16.5]) clears zero.
+
+### Run
+
+* **Extraction**: 20 users, 1,080 Adds: 71 replies reused from B0.2 (conv-1, conv-3), 47 Adds without a user
+  message skipped (no call), **962 new calls**, 0 failed, 6 replies at the 3,000-token cap (salvaged). 5,526 prompt
+  + 583 completion tokens per call on average. 15:59 to 21:16 UTC (5.3 h, 19.8 s per call with two in flight; calls
+  slowed from about 25 s to 60–130 s for two hours while another job shared the Mac). Store: 4,106 memories, 3,425
+  current, 417 new variants opened by the "same thing?" check.
+* **Items**: the 355 questions with evidence come from the Stage 2 dump; the 45 without (40 abstention, 4
+  summarization, 1 preference) were built with the same arm code, which rebuilt 9 of 9 sampled dumped questions
+  identically. Timeline lines: top 10 slot variants by cosine, date order for the 40 event-ordering questions,
+  prepended with the budget taken from the end of the list (46.0 items kept on average against 38.3; evidence in
+  context 0.755 against 0.762).
+* **Tier 1** (phased; reader qwen3-30b, judge qwen3-14b): A2 fitw0 21:16 to 00:27 (100 answers from the Stage 2
+  cache), A2 fitw0 + v3c 00:27 to 03:12. Judge parse errors: 9 and 8 (scored 0, as in Tier 1).
+* **Power guard**: one pause, 22:20:44 to 23:19:51 UTC (59 min, battery 9% → 80%) during the baseline reader
+  phase; both processes resumed and finished without a restart. **Wall clock 11.2 h** (5.3 extraction, 3.2 + 2.75
+  Tier 1, including the pause).
+
+### Results (paired, 10,000 bootstrap resamples over questions, seed 0)
+
+| Set | n | A2 fitw0 | + v3c timelines | Difference [95% CI], points | better / worse / same |
+| --- | ---: | ---: | ---: | ---: | --- |
+| **all** | 400 | 38.1 | 40.2 | +2.2 [-0.9, +5.3] | 72 / 60 / 268 |
+| **governance (target)** | 160 | 17.8 | 21.1 | +3.3 [-0.8, +7.6] | 32 / 22 / 106 |
+| **other 240 (no harm)** | 240 | 51.6 | 53.0 | +1.4 [-2.9, +5.8] | 40 / 38 / 162 |
+| governance: knowledge_update | 40 | 46.9 | 57.5 | +10.6 [-4.4, +25.6] | 8 / 3 / 29 |
+| governance: contradiction | 40 | 6.9 | 8.8 | +1.9 [-1.9, +5.6] | 6 / 3 / 31 |
+| governance: temporal | 80 | 8.6 | 9.0 | +0.4 [-2.4, +3.4] | 18 / 16 / 46 |
+
+| Ability | n | A2 fitw0 | + v3c | Difference [95% CI] | better / worse / same |
+| --- | ---: | ---: | ---: | ---: | --- |
+| abstention | 40 | 42.5 | 32.5 | -10.0 [-22.5, +0.0] | 1 / 5 / 34 |
+| contradiction_resolution | 40 | 6.9 | 8.8 | +1.9 [-1.9, +5.6] | 6 / 3 / 31 |
+| event_ordering | 40 | 8.5 | 5.6 | -3.0 [-6.9, +0.7] | 15 / 16 / 9 |
+| information_extraction | 40 | 70.2 | 75.8 | +5.6 [-6.9, +18.8] | 8 / 5 / 27 |
+| instruction_following | 40 | 47.5 | 56.2 | +8.8 [-2.5, +20.0] | 7 / 2 / 31 |
+| knowledge_update | 40 | 46.9 | 57.5 | +10.6 [-4.4, +25.6] | 8 / 3 / 29 |
+| multi_session_reasoning | 40 | 43.2 | 52.4 | +9.2 [+3.4, +16.5] | 11 / 2 / 27 |
+| preference_following | 40 | 71.2 | 70.6 | -0.6 [-11.2, +10.0] | 5 / 7 / 28 |
+| summarization | 40 | 35.1 | 30.4 | -4.6 [-13.7, +4.5] | 8 / 17 / 15 |
+| temporal_reasoning | 40 | 8.8 | 12.5 | +3.8 [+0.0, +8.8] | 3 / 0 / 37 |
+
+### What moved
+
+* **Knowledge update** (+10.6, 8 better, 3 worse): the timelines supply the latest count or amount (165 commits,
+  10 cards, 12 books, 12 problems, $8,000, $4,000). The 3 losses picked an older value from a timeline or a second
+  slot ($6,200 → $5,000; 5 → 3 interviews; 7 → 5 women).
+* **Multi-session reasoning** (+9.2, the only interval above 0) and instruction following (+8.8): facts gathered
+  across sessions in one line.
+* **Abstention** (−10.0 [−22.5, 0.0], 1 better, 5 worse): related memories make the reader answer a question it
+  should decline (e.g. "the format of the virtual therapy sessions": "online via Zoom, as preferred by the user").
+  This is the main no-harm risk.
+* **Contradiction** (+1.9) and **event ordering** (−3.0): as in the smoke, lines that show both sides of a
+  contradiction do not make the reader say so, and date-ordered lines do not help ordering.
+* The governance subset is 160 questions from 20 users; its interval is about ±4.2 points, so a gain of the size
+  seen (+3.3) would clear zero with about 1.6 times as many questions at the same spread (some 260, e.g. BEAM 100K
+  plus part of BEAM 1M). The bootstrap resamples questions, not users, so the true intervals are somewhat wider.
 
 ## v3c: per-slot timelines instead of current-state lines (replay only)
 
