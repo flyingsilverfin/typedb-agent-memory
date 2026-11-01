@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tam import config
+from tam import config, spend
 
 # Qwen3-Embedding is asymmetric: queries carry a one-line task instruction, documents carry none.
 # text-embedding-v4 (the hosted member of the same family) takes the same convention.
@@ -33,6 +33,16 @@ class ModelError(RuntimeError):
 
 
 def _post(url: str, body: dict, api_key: str, timeout: float, attempts: int = 6) -> dict:
+    paid = spend.is_paid(url)
+    if paid:
+        spend.check(str(body.get("model", "")))  # raises SpendCapReached at the cap
+    resp = _post_raw(url, body, api_key, timeout, attempts)
+    if paid:
+        spend.record(url, body, resp)
+    return resp
+
+
+def _post_raw(url: str, body: dict, api_key: str, timeout: float, attempts: int = 6) -> dict:
     data = json.dumps(body).encode()
     delay = 2.0
     for attempt in range(1, attempts + 1):
