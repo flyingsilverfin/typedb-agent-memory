@@ -4,7 +4,7 @@ Build: PR typedb/typedb#8014, commit `ecb0ed89` (29 October 2026), linux-arm64 s
 `--experimental-vector-search-enabled=true`. Workload: an agent-memory service writing chat messages with one
 1024-d float32 vector each, under the Agent Memory Leaderboard's load shape (64 concurrent 20-message writes,
 32 concurrent per-user similarity reads). Host: shared aarch64 container, 10 vCPU, 24 GB, overlay filesystem.
-Status: draft, to be completed with the 12-hour soak's final numbers.
+Status: current as of 2026-11-01; the soak ran 7 of its planned 12 hours.
 
 ## 1. One lock per vector attribute type serialises commits and reads
 
@@ -64,14 +64,15 @@ write rate and the index size.
 
 - `{ $x is $y; } or { … }` (an `is` constraint inside a disjunction branch) fails with planner error `[QPL1]`.
 - A four-branch disjunction using `let $d = 1;`-style marker assignments in each branch crashed the server
-  (`immediate_executor.rs:611`); a restart recovered it. Reproduction: tam/tags/db.py history in the project repo.
-- Function calls are not cached per input row, so calling a function once per candidate in a join is slow;
-  inlining the body was several times faster.
+  (`immediate_executor.rs:611`); a restart recovered it. Context: docs/STAGE3_TAGS.md in the project repo.
+- Function calls are not cached per input row, so calling a function once per candidate in a join is slow.
 - TypeQL has no logarithm, so IDF weights must be computed by the client (a power-based check in TypeQL matched
   to 7e-10).
 
 ## What worked
 
-So far (soak in progress): no crash, panic, lost write or cross-user row, with restarts under load. Per-user
+The Stage 1 soak (stopped at 7 of 12 hours) wrote 1,094,541 messages for 1,826 users at AML's concurrency with
+21 restarts under load: no crash, panic, lost or duplicated write, or cross-user row among 18.9 million returned
+rows; Add p99 3.3 s, Search p99 4.1 s; TypeDB peak memory 6.1 GB (about 6 KB per 1024-d vector). Per-user
 exact ranking matched numpy's exact ranking on real embeddings (1,367 of 1,380 identical top-100 lists, the rest
 tie-order only, max similarity difference 5e-7).
