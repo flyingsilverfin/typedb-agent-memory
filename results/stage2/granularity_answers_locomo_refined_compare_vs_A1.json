@@ -1,0 +1,59 @@
+{
+ "x": "runs/tier1/granularity_locomo_refined_A2fitw0c320/locomo_refined_A2fitw0c320_8192.jsonl",
+ "y": "runs/tier1/stage2_locomo_refined_A1/locomo_refined_A1_8192.jsonl",
+ "n": 200,
+ "arm_x": "A2fitw0c320",
+ "arm_y": "A1",
+ "mean_x": 0.54,
+ "mean_y": 0.53,
+ "diff": 0.01,
+ "ci95": [
+  -0.05,
+  0.07
+ ],
+ "n_boot": 10000,
+ "ci_excludes_zero": false,
+ "errors_x": 0,
+ "errors_y": 0,
+ "warnings": [],
+ "mcnemar": {
+  "b": 21,
+  "c": 19,
+  "p_exact": 0.8746293123804207,
+  "p_chi2_cc": 0.8743670611628919
+ },
+ "by_category": {
+  "multi-hop": {
+   "n": 50,
+   "diff": -0.04,
+   "ci95": [
+    -0.18,
+    0.1
+   ]
+  },
+  "open-domain": {
+   "n": 50,
+   "diff": 0.0,
+   "ci95": [
+    -0.12,
+    0.12
+   ]
+  },
+  "single-hop": {
+   "n": 50,
+   "diff": 0.08,
+   "ci95": [
+    -0.02,
+    0.2
+   ]
+  },
+  "temporal": {
+   "n": 50,
+   "diff": 0.0,
+   "ci95": [
+    -0.12,
+    0.12
+   ]
+  }
+ }
+}

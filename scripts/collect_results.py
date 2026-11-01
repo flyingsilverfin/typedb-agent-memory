@@ -115,6 +115,13 @@ def main() -> int:
         for ext in ("md", "json"):
             p = OUT / "stage2" / f"retrieval_{ds}.{ext}"
             note(copy(RUNS / run / f"compare_{ds}.{ext}", p), p)
+    for f in sorted(glob.glob(str(RUNS / "arms" / "granularity" / "compare_*.md"))):
+        p = OUT / "stage2" / ("granularity_" + Path(f).name)
+        note(copy(Path(f), p), p)
+    for ds in ("locomo_refined", "beam_100k"):
+        for cmp in ("compare_vs_A1.json", "compare_vs_A2fitw0.json"):
+            p = OUT / "stage2" / f"granularity_answers_{ds}_{cmp}"
+            note(copy(RUNS / "tier1" / f"granularity_{ds}_A2fitw0c320" / cmp, p), p)
     for ds in ("locomo_refined", "beam_100k"):
         for arm in ("A1", "A2fitw0"):
             p = OUT / "stage2" / f"answers_{ds}_{arm}_8192.summary.json"

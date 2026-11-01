@@ -231,6 +231,9 @@ FIT_LADDER = (100, 50, 20, 10, 5, 0)
 class A2Arm:
     """The service's fused ranking plus the Stage 2 assembler."""
     name = "A2"
+    # item builders for one ranked unit and for a window of consecutive units (tam.arms.chunked swaps them)
+    _single = staticmethod(single_item)
+    _block = staticmethod(block_item)
 
     def __init__(self, ix: BackboneIndex, gran: str = "msg", seeds: int = 20, radius: int = 1,
                  bm25_weight: float = 1.0, tok: Optional[TokenCounter] = None, framing: int = FRAMING_TOKENS):
@@ -276,7 +279,7 @@ class A2Arm:
         def add(m: Msg, s: float) -> None:
             if id(m) not in seen and len(out) < top_k:
                 seen.add(id(m))
-                out.append(single_item(m, s))
+                out.append(self._single(m, s))
 
         for m, s in fused[:self.seeds]:
             for n in self.ix.window(m, self.radius):  # session order: previous, seed, next
@@ -313,14 +316,14 @@ class A2Arm:
                         spans.remove(sp)
                         changed = True
                         break
-        out = [block_item(sp[0][sp[1]:sp[2] + 1], sp[3]) for sp in spans]
+        out = [self._block(sp[0][sp[1]:sp[2] + 1], sp[3]) for sp in spans]
         covered = {id(m) for sp in spans for m in sp[0][sp[1]:sp[2] + 1]}
         for m, s in fused:
             if len(out) >= top_k:
                 break
             if id(m) not in covered:
                 covered.add(id(m))
-                out.append(single_item(m, s))
+                out.append(self._single(m, s))
         return out
 
     def _sessions(self, fused, top_k):

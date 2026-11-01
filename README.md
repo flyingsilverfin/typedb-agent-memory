@@ -59,7 +59,10 @@ results/stage2/retrieval_*.md):
 
 TypeDB serves the same rankings (5,175 of 5,205 Searches identical, the rest tie-order only). Answer accuracy
 at 8,192 tokens with the local reader is a tie: LoCoMo-Refined 53.0 vs 54.0 (200 q), BEAM 100K 40.1 vs 38.1
-(100 q).
+(100 q). Splitting long messages into InvMem-style 320-token chunks did not change that (BEAM 100K 41.8,
++1.7 [−2.4, +6.2] vs InvMem), so item granularity does not explain the tie. InvMem's exact recipe, with real
+chunk vectors, scores 3.9 points below the InvMem arm in the table at 8k on BEAM 100K, so the margins above
+understate our lead over InvMem's real recipe.
 
 **Stage 3: in progress.** Code-decided supersession failed its precision gate three times (22 to 28% of
 supersessions right) because the extractor's free-text fact keys are unreliable. Per-fact timelines, which hide

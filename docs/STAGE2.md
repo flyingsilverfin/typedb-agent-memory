@@ -383,3 +383,105 @@ Tokens the reader reads (median) at 8k / 32k / 117k, and rank metrics:
 Per-category and per-governance summaries are in each `runs/arms/stage2_final/<dataset>_<arm>.json`, and the same
 tables per budget, with McNemar counts, in `compare_<dataset>.md`.
 
+
+## Granularity: do InvMem-sized chunks help the reader? (2026-11-01)
+
+**Question.** A2 `fitw0` beats A1 on evidence recall at 8,192 tokens on BEAM 100K (76.2 against 68.7), yet the
+local reader scores them the same (Tier 1, 100 stratified questions, `--limit 100 --seed 1`: A1 40.1, `fitw0` 38.1,
+difference −2.0 [−8.9, +5.0]). Hypothesis: item granularity. InvMem cuts long messages into 320-token chunks with 40
+overlap, so a tight budget holds many short snippets; `fitw0` returns whole messages (at 8k on BEAM the fit ladder
+falls back to single messages, so no windows), some of them thousands of tokens long.
+
+**Variant `fitw0c320`** (`tam/arms/chunked.py`, `--chunk-variants`). Everything of `fitw0` except the unit:
+
+* every message longer than 320 InvMem tokens is split exactly as InvMem's `split_memory_text` does
+  (`memory_store.py:157-176`). InvMem's tokens are `chunking.TOKEN_PATTERN` matches (ASCII words, single CJK
+  characters, single punctuation marks), not o200k tokens; a chunk is the original text from its first token to its
+  last, windows of 320 tokens moved by 280. The unit test checks the chunker against InvMem's own function (and the
+  token windows of `chunking.chunk_document`) on synthetic text, and it matches InvMem on every message of both
+  datasets (0 mismatches in 11,682);
+* each chunk is embedded as its own text (document, no instruction, as InvMem embeds it) through the shared cache:
+  BEAM 100K splits 2,905 of 5,800 messages into 10,011 chunks (9,901 distinct texts, embedded in 533 s at 20/s);
+  LoCoMo-Refined has no message over 320 tokens, so nothing was embedded and its units are its messages;
+* ranking: vectors only, exact cosine over the user's units (whole short messages and chunks), top 200;
+* items: A2's assembler unchanged (`fit` ladder, ±1 same-session neighbours, now neighbouring chunks). Consecutive
+  chunks of one message in a window print once, as the text they span. Each line keeps its date prefix, and a chunk
+  that starts inside a message gets its speaker prefix back ("Assistant: ...");
+* evidence: a chunk counts as its message, as A1's chunks do.
+
+`msg0w0c320` (single chunks in vector order, no windows) is reported for Tier 0 only. A second A1,
+`A1:missing=embed` (`--a1-also embed`), runs InvMem's exact recipe now that the chunk vectors are cached (43 more
+texts embedded); the Stage 2 A1 gave chunks their whole message's vector.
+
+```
+.venv/bin/python runs/arms/granularity/embed_chunks.py beam_100k        # 9,901 chunk texts into the cache, once
+.venv/bin/python scripts/compare_arms.py beam_100k locomo_refined --arms A1,A2 --variants fitw0 \
+    --chunk-variants fitw0c320,msg0w0c320 --a1-also embed --max-uncached 300 --dump-items --out runs/arms/granularity
+.venv/bin/python runs/arms/granularity/analyse_tier0.py                 # chunk vs fitw0, categories
+.venv/bin/python scripts/tier1.py --dataset beam_100k --budgets 8192 --limit 100 --seed 1 --arm A2fitw0c320 \
+    --items 'runs/arms/granularity/items/A2_fitw0c320@{budget}_beam_100k.jsonl' \
+    --out runs/tier1/granularity_beam_100k_A2fitw0c320
+```
+
+The run reproduces Stage 2: A1's and `fitw0`'s item files are byte-identical to `runs/arms/t1items/items/`.
+
+**Tier 0 v2, BEAM 100K** (n = 355 questions with evidence; recall within the budget, and the paired difference in
+points [95% interval]; all-evidence rate; median items and tokens the reader reads at 8k):
+
+| arm | 8,192 | 32,768 | 117,760 | all-ev 8k / 32k / 117k | items / tokens at 8k |
+|---|---:|---:|---:|---:|---:|
+| A1 (Stage 2: whole-message vectors for chunks) | 68.7 | 85.1 | 85.1 | 54.9 / 71.5 / 71.5 | 38 / 8,072 |
+| A1 exact (`A1:missing=embed`), vs A1 | 64.8, −3.9 [−5.9, −1.9] | 84.1, −1.0 [−2.3, +0.2] | 84.1, −1.0 | 51.0 / 71.0 / 71.0 | 37 / 8,075 |
+| A2 `fitw0`, vs A1 | 76.2, +7.5 [+4.7, +10.4] | 89.6, +4.5 [+2.8, +6.4] | 98.3, +13.1 [+10.6, +15.8] | 62.3 / 77.5 / 94.4 | 34 / 7,912 |
+| **A2 `fitw0c320`**, vs A1 | 73.6, +4.9 [+1.9, +7.9] | 88.2, +3.1 [+1.7, +4.5] | 94.5, +9.4 [+7.3, +11.6] | 60.0 / 75.5 / 84.5 | 45 / 8,081 |
+| `fitw0c320` vs `fitw0` | −2.6 [−4.8, −0.6] | −1.4 [−2.8, −0.1] | −3.8 [−5.1, −2.4] | −2.2 / −2.0 / −9.9 | |
+| A2 `msg0w0c320`, vs A1 | 73.6, +4.9 [+1.9, +7.9] | 84.9, −0.2 [−1.7, +1.3] | 84.9, −0.2 | 60.0 / 72.7 / 72.7 | 45 / 8,081 |
+
+What the 8k prefix holds (BEAM 100K, mean over the 355 questions; `prefix_stats.py`): A1 37.6 items from 29.6
+distinct messages (median item 233 tokens, largest 396); `fitw0` 38.3 items, all single messages (at 8k the fit
+ladder never fits a window), median 69 tokens but p90 769 and largest 4,009; `fitw0c320` 47.3 items from 38.7
+messages, median 96, largest 459. So chunking does what the hypothesis says to the shape of the context (a quarter
+more items, no item over 459 tokens), and at 8k `fitw0c320` is also single units (identical to `msg0w0c320`). By
+category at 8k, chunks help summarization (24.3 → 29.9; A1 30.4) and information extraction (79.2 → 82.9) and hurt
+preference following (88.9 → 75.2), instruction following (86.7 → 79.2) and event ordering (49.1 → 39.4). At 117,760
+chunk-sized windows fill the 100-item cap with half the text (51,851 tokens against 99,447) and lose 9.9 points of
+all-evidence.
+
+**LoCoMo-Refined** has no message over 320 InvMem tokens, so `fitw0c320` is `fitw0` there: its item files are
+byte-identical at every budget (95.7 / 97.2 / 97.2, +2.2 [+1.3, +3.2] over A1 at 8k), and its 200 Tier 1 answers
+are `fitw0`'s, from the call cache (54.0 against A1 53.0, +1.0 [−5.0, +7.0]; McNemar 21/19, p = 0.87). Single
+units without windows (`msg0w0c320` = `msg0w0`) lose 3.8 points to A1 there: on LoCoMo the windows are the lever.
+
+**Tier 1, BEAM 100K at 8,192** (the same 100 questions, `--limit 100 --seed 1`; local reader qwen3:30b-a3b, judge
+qwen3:14b; score 0-100; paired bootstrap over questions, 10,000 resamples; `runs/tier1/granularity_beam_100k_A2fitw0c320/`):
+
+| arm | score | evidence in context | items kept | vs A1 [95% CI] | vs `fitw0` [95% CI] |
+|---|---:|---:|---:|---:|---:|
+| A1 | 40.1 | 69.1 | 37.6 | ref | |
+| A2 `fitw0` | 38.1 | 76.1 | 38.5 | −2.0 [−8.9, +5.0] | ref |
+| **A2 `fitw0c320`** | **41.8** | 76.4 | 48.0 | +1.7 [−2.4, +6.2] | +3.6 [−2.7, +10.3] |
+
+Against `fitw0`, the chunk variant scores higher on 15 questions, lower on 17 and the same on 68 (no prompt is
+identical). By category (11 or 12 questions each) the largest moves are information extraction +18.0
+[−10.6, +48.5], knowledge update +18.2 [−18.2, +54.5], summarization −8.6 [−22.7, +5.0], instruction following −9.1
+[−27.3, 0.0] and event ordering −4.5 [−9.7, −0.1].
+The gain is not where the hypothesis puts it (`analyse_tier1.py`): on the 71 questions whose `fitw0` prefix holds a
+message over 1,000 tokens, chunking moves the score by +1.0 [−5.4, +8.0]; on the 29 without one, +10.0 [−4.3, +24.9].
+Judge parse failures (scored 0) are 2, 2 and 1 for the chunk variant, `fitw0` and A1.
+
+**Verdict.** Granularity does not explain the tie. InvMem-sized chunks give the reader what the hypothesis asks
+for (47 short snippets instead of 38 messages, none over 459 tokens) at the cost of 2.6 points of evidence recall at
+8k against `fitw0` (still 4.9 above A1), and the local reader's score moves by +3.6 [−2.7, +10.3] against `fitw0`
+and +1.7 [−2.4, +6.2] against A1: within noise both ways, with 15 questions up and 17 down, and no concentration on
+the questions where `fitw0` spends its budget on long messages. On LoCoMo the variant is `fitw0` exactly. The
+evidence gap Tier 0 measures (76 against 69 in the reader's context) is not turning into answers for this reader at
+8k whatever the item size, so the next lever is the reader side (the paid reader in Stage 4, and the categories where
+every arm scores near 10: contradiction resolution and event ordering), not chunking. Keep `fitw0` as the gate arm:
+at AML's 117,760 chunking costs 3.8 points of recall and 9.9 of all-evidence. A side result: InvMem's exact recipe
+(true chunk vectors, `A1:missing=embed`) is 3.9 points *below* the A1 Stage 2 used at 8k on BEAM, so the Stage 2
+deviation favoured A1 and A2's margins over InvMem's real recipe are larger than the tables above show.
+
+Files: `runs/arms/granularity/` (`compare_<dataset>.json/.md`, per-arm rows, `items/`, `tier0_extra.json`,
+`prefix_stats_8192.json`, `tier1_breakdown.json`, logs), `runs/tier1/granularity_beam_100k_A2fitw0c320/` and
+`runs/tier1/granularity_locomo_refined_A2fitw0c320/` (with `compare_vs_A1.json`, `compare_vs_A2fitw0.json`). Wall
+clock: embedding 9 min, Tier 0 both datasets 2.6 min, Tier 1 BEAM 46 min, Tier 1 LoCoMo 3 s (all cached).

@@ -21,6 +21,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `stage2/answers_locomo_refined_A1_8192.summary.json`
 - `stage2/answers_locomo_refined_A1_vs_A2fitw0_8192.txt`
 - `stage2/answers_locomo_refined_A2fitw0_8192.summary.json`
+- `stage2/granularity_answers_beam_100k_compare_vs_A1.json`
+- `stage2/granularity_answers_beam_100k_compare_vs_A2fitw0.json`
+- `stage2/granularity_answers_locomo_refined_compare_vs_A1.json`
+- `stage2/granularity_answers_locomo_refined_compare_vs_A2fitw0.json`
+- `stage2/granularity_compare_beam_100k.md`
+- `stage2/granularity_compare_locomo_refined.md`
 - `stage2/retrieval_beam_100k.json`
 - `stage2/retrieval_beam_100k.md`
 - `stage2/retrieval_beam_1m.json`

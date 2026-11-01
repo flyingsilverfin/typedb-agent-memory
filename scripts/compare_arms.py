@@ -5,6 +5,8 @@
     .venv/bin/python scripts/compare_arms.py longmemeval_s --limit-users 20 --variants msg0,win20
     .venv/bin/python scripts/compare_arms.py locomo_refined --parity runs/parity/search_replies.jsonl  # msg0
     .venv/bin/python scripts/compare_arms.py locomo_refined --arms A2 --variants fitw0 --parity replies.jsonl
+    .venv/bin/python scripts/compare_arms.py beam_100k --arms A1,A2 --variants fitw0 --chunk-variants fitw0c320 \
+        --max-uncached 20000                                  # A2 over InvMem-sized chunks (tam/arms/chunked.py)
 
 Writes runs/arms/<ts>/<dataset>_<arm>.json (config, summary, per-question rows), compare_<dataset>.json/.md, and
 prints, per budget, each arm's evidence recall and all-evidence rate with the paired difference against A1 (95%
@@ -76,10 +78,18 @@ def build_arms(names, data, emb, vecs, query_vec, qvecs, tok, args):
             doc_vecs = {}
             for m, v in zip(data.msgs, vecs):
                 doc_vecs.setdefault(m.content, v)
+            base_vecs = dict(doc_vecs)  # A1 "embed" writes chunk vectors into the dict it gets
             a1 = A1Arm(data, emb, doc_vecs, qvecs, tmp_dir=TMP, missing=args.a1_missing, keep=args.keep_tmp)
             log("  A1 InvMem store: %d rows, %d parent-vector fallbacks, %.1f s"
                 % (a1.chunks, a1.emb.fallbacks, time.time() - t))
             arms.append(a1)
+            if getattr(args, "a1_also", None):  # a second A1 with another policy for uncached chunks, paired
+                t = time.time()
+                a1x = A1Arm(data, emb, base_vecs, qvecs, tmp_dir=TMP, missing=args.a1_also, keep=args.keep_tmp)
+                a1x.label = "A1:missing=%s" % args.a1_also
+                log("  %s InvMem store: %d rows, %d fallbacks, %d chunks embedded, %.1f s"
+                    % (a1x.label, a1x.chunks, a1x.emb.fallbacks, a1x.emb.embedded_docs, time.time() - t))
+                arms.append(a1x)
         elif n == "A2":
             for v in args.variants.split(","):
                 arms.append(A2Arm(ix, **parse_variant(v.strip()), tok=tok, framing=args.framing))
@@ -89,6 +99,20 @@ def build_arms(names, data, emb, vecs, query_vec, qvecs, tok, args):
                 arms.append(A3Arm(base, tok, args.framing, args.a3_history))
         else:
             raise SystemExit("unknown arm %r" % n)
+    if getattr(args, "chunk_variants", None):  # A2 over InvMem-sized chunks of long messages, vectors only
+        from tam.arms.chunked import ChunkArm, ChunkIndex, parse_chunk_variant
+        cix: dict = {}
+        for v in args.chunk_variants.split(","):
+            kw = parse_chunk_variant(v.strip())
+            n = kw.pop("chunk_tokens")
+            if n not in cix:
+                t = time.time()
+                cix[n] = ChunkIndex(data, vecs, emb.embed, query_vec, chunk_tokens=n,
+                                    overlap_tokens=args.chunk_overlap, recall_n=args.recall_n)
+                log("  chunk index %d/%d: %d of %d messages split into %d chunks (%d units), %.1f s"
+                    % (n, args.chunk_overlap, cix[n].split_messages, len(data.msgs), cix[n].chunk_count,
+                       cix[n].unit_count, time.time() - t))
+            arms.append(ChunkArm(cix[n], **kw, tok=tok, framing=args.framing))
     return arms, ix
 
 
@@ -267,8 +291,10 @@ def run_dataset(ds: str, args, out_dir: Path) -> dict:
             if arm.name in ("A2", "A3"):
                 a2 = arm if arm.name == "A2" else arm.base
                 res["config"] = {"variant": a2.variant, "gran": a2.gran, "seeds": a2.seeds, "radius": a2.radius,
-                                 "bm25_weight": a2.bm25_weight, "recall_n": ix.recall_n, "bm25_n": ix.bm25_n,
-                                 "rrf_k": ix.rrf_k}
+                                 "bm25_weight": a2.bm25_weight, "recall_n": a2.ix.recall_n, "bm25_n": a2.ix.bm25_n,
+                                 "rrf_k": a2.ix.rrf_k}
+                if hasattr(a2.ix, "chunk_tokens"):
+                    res["config"]["chunks"] = a2.ix.stats()
                 if arm.name == "A3":
                     res["config"]["history"] = arm.history
             path = out_dir / ("%s_%s.json" % (safe_ds, re.sub(r"[^A-Za-z0-9_.+-]", "_", arm.label)))
@@ -384,6 +410,13 @@ def main() -> None:
     ap.add_argument("--a3-history", default="all", choices=["all", "temporal", "off"])
     ap.add_argument("--a1-missing", default="parent", choices=["parent", "embed", "fail"],
                     help="InvMem chunk texts missing from the embedding cache: parent message vector, embed, fail")
+    ap.add_argument("--a1-also", default=None, choices=["parent", "embed", "fail"],
+                    help="also run A1 with this policy for uncached chunks, labelled A1:missing=<policy>")
+    ap.add_argument("--chunk-variants", default=None,
+                    help="A2 over InvMem-sized chunks of long messages, vectors only: <A2 fit or msg variant with "
+                         "w0>c<chunk tokens>, e.g. fitw0c320,msg0w0c320 (tam/arms/chunked.py); chunk texts not in "
+                         "the cache count against --max-uncached")
+    ap.add_argument("--chunk-overlap", type=int, default=40, help="chunk overlap in InvMem tokens (InvMem: 40)")
     ap.add_argument("--recall-n", type=int, default=200, help="A0/A2/A3 vector candidates (service: 200)")
     ap.add_argument("--bm25-n", type=int, default=200, help="A0/A2/A3 BM25 candidates (service: 200)")
     ap.add_argument("--ref", default="A1", help="reference arm label for paired differences")

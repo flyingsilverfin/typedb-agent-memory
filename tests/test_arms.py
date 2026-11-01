@@ -437,3 +437,123 @@ def test_item_dump_for_tier1(index, toy, tmp_path):
     except ImportError:
         return
     assert set(load_items(tmp_path / "items" / "A2_fit_toy.jsonl")) == {"q1", "q2", "q3", "q4"}
+
+
+# ------------------------------------------------------------------------------------------------ A2 chunk variants
+def _synthetic_texts():
+    import random
+    rng = random.Random(7)
+    words = ["sourdough", "crumb", "crust", "Berlin", "rex_2", "42", "x", "naïve", "café", "über", "日本", "語",
+             "API", "v1.2", "e-mail", "(", ")", "!", "?", "--", "...", "“quoted”", " ", "→", "#", "`code`"]
+    seps = [" ", " ", " ", "  ", "\n", "\n\n", "\t", ""]
+    out = ["", "   ", "\n\t", "Ann: hi", "  Ann: padded  ", "é", "café", "日本語のテキスト", "!!!",
+           "Bob: " + " ".join("w%d" % i for i in range(320)),    # exactly 322 tokens ("Bob", ":", 320 words)
+           " ".join("w%d" % i for i in range(320)),              # exactly 320: one chunk
+           " ".join("w%d" % i for i in range(321)),              # 321: two chunks
+           " ".join("w%d" % i for i in range(600)) + " trailing é"]
+    for n in (5, 50, 319, 320, 321, 559, 560, 561, 1000, 2500):
+        out.append("".join(rng.choice(words) + rng.choice(seps) for _ in range(n)))
+    return out
+
+
+def test_chunker_matches_invmem_on_synthetic_text(invmem):
+    """tam.arms.chunked's spans give exactly InvMem's split_memory_text chunks, and the same token windows as its
+    chunking.py (chunk_document joins the tokens with spaces; same boundaries)."""
+    from tam.arms.chunked import TOKEN_PATTERN, chunk_spans, split_text
+    ms = invmem.import_invmem()
+    from vanilla_rag import chunking
+    from vanilla_rag.schema import Document
+    assert TOKEN_PATTERN.pattern == chunking.TOKEN_PATTERN.pattern
+    for text in _synthetic_texts():
+        for size, overlap in ((320, 40), (5, 2), (7, 0), (2, 1), (1, 0)):
+            ours = split_text(text, size, overlap)
+            assert ours == ms.split_memory_text(text, size, overlap), (text[:40], size, overlap)
+            assert [text[s:e] for s, e in chunk_spans(text, size, overlap)] == ours
+            if ours:
+                docs = chunking.chunk_document(Document(id="d", text=text, title="t", metadata={}), size, overlap)
+                assert [" ".join(TOKEN_PATTERN.findall(c)) for c in ours] == [d.text for d in docs]
+    for size, overlap in ((0, 0), (5, 5), (5, -1)):
+        with pytest.raises(ValueError):
+            split_text("a b c", size, overlap)
+        with pytest.raises(ValueError):
+            ms.split_memory_text("a b c", size, overlap)
+
+
+def _chunk_index(toy, chunk_tokens, overlap=40, calls=None):
+    from tam.arms.chunked import ChunkIndex
+    emb = StubEmbedder()
+    vecs = emb.embed([m.content for m in toy.msgs])
+
+    def embed_docs(texts):
+        if calls is not None:
+            calls.append(list(texts))
+        return emb.embed(list(texts))
+    return ChunkIndex(toy, vecs, embed_docs, lambda t: emb.embed_queries([t])[0], chunk_tokens=chunk_tokens,
+                      overlap_tokens=overlap)
+
+
+def test_chunk_variant_without_long_messages_is_a2(index, toy):
+    """When no message is longer than a chunk, the chunk variant returns exactly A2 w0's items (LoCoMo case)."""
+    from tam.arms.chunked import ChunkArm, parse_chunk_variant
+    calls = []
+    cix = _chunk_index(toy, 5000, calls=calls)
+    assert cix.split_messages == 0 and cix.unit_count == len(toy.msgs) and calls == []
+    tok = TokenCounter()
+    for v in ("fitw0", "msg0w0", "msg20w0"):
+        a2 = A2Arm(index, **parse_variant(v), tok=tok)
+        ch = ChunkArm(cix, **parse_chunk_variant(v + "c5000"), tok=tok)
+        assert ch.label == "A2:%sc5000" % v and ch.budget_aware == a2.budget_aware
+        for q in toy.scored_questions:
+            for b in (50, 300, 117_760):
+                kw = {"budget": b} if a2.budget_aware else {}
+                assert ch.search(q["user_id"], q["query"], None, 100, **kw) == \
+                    a2.search(q["user_id"], q["query"], None, 100, **kw)
+
+
+def test_chunk_variant_splits_long_messages_like_invmem(toy):
+    from tam.arms.chunked import ChunkArm, parse_chunk_variant, split_text
+    calls = []
+    cix = _chunk_index(toy, 6, 2, calls=calls)
+    long_msgs = [m for m in toy.msgs if len(split_text(m.content, 6, 2)) > 1]
+    assert cix.split_messages == len(long_msgs) >= 3
+    # only the chunks are embedded, each exactly as InvMem would store it
+    assert calls == [[c for m in toy.msgs if m in long_msgs for c in split_text(m.content, 6, 2)]]
+    units = [u for (uid, _), sl in cix.sessions.items() for u in sl]
+    assert all(u.text == split_text(u.msg.content, 6, 2)[u.k] for u in units if not u.whole)
+    assert all([u.spos for u in sl] == list(range(len(sl))) for sl in cix.sessions.values())
+    tok = TokenCounter()
+    single = ChunkArm(cix, **parse_chunk_variant("msg0w0c6"), tok=tok)
+    items = single.search("toy:u1", "Where did Ann move?", None, 400)
+    assert_isolated(items, "toy:u1", toy.owner)
+    assert len(items) == len(cix.users["toy:u1"][0]) == 135     # one item per unit, every unit once
+    assert len({it.item_id for it in items}) == len(items)
+    # every snippet is dated and says who spoke, also when it starts inside a message
+    berlin = [it for it in items if it.message_ids == {"toy:u1:D1:1"}]
+    assert len(berlin) == 2
+    assert {it.content for it in berlin} == {"[2024-03-03 09:01] Ann: I moved to Berlin",      # tokens 0-5
+                                             "[2024-03-03 09:01] Ann: to Berlin last year"}    # 4-7 + speaker
+    assert all(it.content.startswith("[2024-03-0") for it in items)
+    # windows: consecutive chunks of one message print once, as the span they cover; dates as A2
+    fit = ChunkArm(cix, **parse_chunk_variant("fitw0c6"), tok=tok)
+    wide = fit.search("toy:u1", "Where did Ann move?", None, 100, budget=100_000)
+    assert_isolated(wide, "toy:u1", toy.owner)
+    s1 = next(it for it in wide if "toy:u1:D1:1" in it.message_ids)
+    assert s1.content.splitlines()[0] == "[2024-03-03 09:01] Ann: I moved to Berlin last year"
+    assert s1.content.count("Berlin") == 1 and s1.content.count("[2024") == 1
+    assert [b for b, _ in s1.spans] == sorted(s1.message_ids, key=lambda b: int(b.rsplit(":", 1)[1]))
+    narrow = fit.search("toy:u1", "Where did Ann move?", None, 100, budget=60)
+    assert len(narrow) > len(wide)
+    assert sum(tok(it.content) + 4 for it in wide) <= 100_000
+    rows = tier0v2.evaluate(fit.search, toy.scored_questions, toy.owner, budgets=(60, 117_760), budget_aware=True,
+                            tok=tok)
+    assert {r["qa_id"] for r in rows} == {"q1", "q2", "q3", "q4"}
+
+
+def test_chunk_variant_names():
+    from tam.arms.chunked import parse_chunk_variant
+    assert parse_chunk_variant("fitw0c320") == {"gran": "fit", "seeds": 20, "radius": 1, "bm25_weight": 0.0,
+                                                "chunk_tokens": 320}
+    assert parse_chunk_variant("msg0w0c320")["seeds"] == 0
+    for bad in ("fitc320", "fitw0.5c320", "sessw0c320", "win20w0c320", "fitw0"):
+        with pytest.raises(ValueError):
+            parse_chunk_variant(bad)
