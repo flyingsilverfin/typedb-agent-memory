@@ -1,0 +1,62 @@
+# T1: memories with tag sets, tags as shared attribute instances, tag concepts with an HNSW-indexed embedding.
+# A minimal experiment schema in its own database; schema/memory.tql is not touched. Targets the pinned vector
+# snapshot (typedb/typedb#8014; --experimental-vector-search-enabled=true). No function takes a vector parameter and
+# no query vector is bound from a stored attribute (server/README.md crash patterns 1 and 2).
+
+define
+
+attribute user_key, value string;                 # "beam_100k:conv-3"
+attribute mem_id, value string;                   # globally unique: "beam_100k:conv-3/mem0012"
+attribute mem_text, value string;
+attribute mem_slot, value string;                 # today's key (subject|attribute), for the K baseline
+attribute tag, value string;                      # one instance per distinct tag string, shared by every owner
+attribute tag_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+attribute tag_df, value integer;                  # memories of the user carrying the tag
+attribute tag_idf, value double;                  # ln(N_user / df): the per-user weight
+attribute mem_count, value integer;               # N_user
+attribute similarity, value double;
+
+entity user_space,
+    owns user_key @key,
+    owns mem_count @card(0..1),
+    plays holding:space,
+    plays tag_use:space;
+
+entity memory,
+    owns mem_id @key,
+    owns mem_text @card(0..1),
+    owns mem_slot @card(0..1),
+    owns tag @card(0..),
+    plays holding:item;
+
+# The tag as a concept: the same `tag` attribute instance the memories own, plus its embedding for soft matching.
+entity tag_concept,
+    owns tag @key,
+    owns tag_embedding @card(0..1),
+    plays tag_use:concept,
+    plays tag_similar:member;
+
+relation holding,
+    relates space @card(1),
+    relates item @card(1);
+
+# Per-user statistics of a tag (IDF is per user: a project name on most of one user's memories weighs ~0).
+relation tag_use,
+    relates space @card(1),
+    relates concept @card(1),
+    owns tag_df @card(0..1),
+    owns tag_idf @card(0..1);
+
+# Near-synonym edges between tag concepts, materialised from the HNSW index at cosine >= the lowest tau used.
+relation tag_similar,
+    relates member @card(2),
+    owns similarity @card(1);
+
+# A memory's weight mass: the sum of its tags' per-user IDF (the Dice denominator).
+fun tag_mass($m: memory) -> double:
+    match
+        (space: $s, item: $m) isa holding;
+        $m has tag $t;
+        $c isa tag_concept, has tag $t;
+        (space: $s, concept: $c) isa tag_use, has tag_idf $w;
+    return sum($w);

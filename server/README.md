@@ -153,3 +153,9 @@ The planner is cost-based, and its cost model for `cosine_similarity_search` dec
    - `pytest -m server`;
    - `python scripts/check_vector_scale.py --with-tests`, which rewrites `VALIDATION.md`.
 6. Keep the new pin only if both pass and the crash patterns above have been re-probed or are still avoided.
+
+## More query pitfalls on this build (found 2026-11-01)
+
+- `is` inside a disjunction branch fails with `[QPL1]`.
+- A four-branch disjunction with `let` marker assignments per branch crashed the server (`immediate_executor.rs:611`).
+- Function results are not cached per row; avoid calling a function once per candidate inside a large join.

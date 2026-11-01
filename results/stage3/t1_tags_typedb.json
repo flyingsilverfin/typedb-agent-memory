@@ -1,0 +1,74 @@
+{
+ "variant": "text",
+ "tau": 0.8,
+ "users": 20,
+ "memories": 4106,
+ "distinct_tags": 2427,
+ "load": {
+  "spaces": 20,
+  "memories": 4106,
+  "memory_tags": 26717,
+  "tag_concepts": 2427,
+  "tag_uses": 5422,
+  "seconds": 8.5
+ },
+ "edges": {
+  "tau": 0.8,
+  "edges": 6677,
+  "search_latency": {
+   "n": 2427,
+   "median_ms": 5.6,
+   "p90_ms": 12.5,
+   "p99_ms": 22.6,
+   "max_ms": 48.8
+  },
+  "hnsw_recall_vs_exact": 0.9999,
+  "exact_pairs_directed": 13354,
+  "hits_not_in_exact": 0,
+  "seconds": 27.4
+ },
+ "check": {
+  "df_mismatches": 0,
+  "idf_rows": 5422,
+  "idf_stored_vs_python_mismatch": 0,
+  "idf_typeql_ln_max_abs_error": 7.290612558108478e-10
+ },
+ "bench": {
+  "E": {
+   "n": 200,
+   "equal_up_to_ties": 200,
+   "failures": [],
+   "latency": {
+    "n": 200,
+    "median_ms": 42.3,
+    "p90_ms": 51.7,
+    "p99_ms": 61.7,
+    "max_ms": 62.8
+   }
+  },
+  "S0.8": {
+   "n": 200,
+   "equal_up_to_ties": 200,
+   "failures": [],
+   "latency": {
+    "n": 200,
+    "median_ms": 124.1,
+    "p90_ms": 205.6,
+    "p99_ms": 287.2,
+    "max_ms": 396.3
+   }
+  },
+  "S0.9": {
+   "n": 200,
+   "equal_up_to_ties": 200,
+   "failures": [],
+   "latency": {
+    "n": 200,
+    "median_ms": 80.8,
+    "p90_ms": 102.1,
+    "p99_ms": 114.2,
+    "max_ms": 149.2
+   }
+  }
+ }
+}

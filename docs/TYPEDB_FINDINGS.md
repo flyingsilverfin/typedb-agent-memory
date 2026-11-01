@@ -60,6 +60,16 @@ write rate and the index size.
   bypass HNSW; three server panics (`let $qv = $attr`, a function with a vector parameter, vector equality in
   some data states).
 
+## 5. Query-language problems found while building tag-overlap queries (2026-11-01)
+
+- `{ $x is $y; } or { … }` (an `is` constraint inside a disjunction branch) fails with planner error `[QPL1]`.
+- A four-branch disjunction using `let $d = 1;`-style marker assignments in each branch crashed the server
+  (`immediate_executor.rs:611`); a restart recovered it. Reproduction: tam/tags/db.py history in the project repo.
+- Function calls are not cached per input row, so calling a function once per candidate in a join is slow;
+  inlining the body was several times faster.
+- TypeQL has no logarithm, so IDF weights must be computed by the client (a power-based check in TypeQL matched
+  to 7e-10).
+
 ## What worked
 
 So far (soak in progress): no crash, panic, lost write or cross-user row, with restarts under load. Per-user

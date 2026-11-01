@@ -70,7 +70,12 @@ nothing, kept a small knowledge-update gain on an in-sample check (4 of 5 vs 1 o
 400-question test on BEAM 100K (B1, [metrics](results/stage3/b1_timelines_beam_100k.json)) points the right way
 but missed both criteria: +3.3 points [−0.8, +7.6] on the 160 governance questions, +1.4 [−2.9, +5.8] on the
 other 240. Multi-session reasoning gained significantly (+9.2 [+3.4, +16.5]); abstention lost (−10), because
-related memories coax the reader into answering what it should decline. Ontology-grounded keys (O1: 6,775 schema.org and
+related memories coax the reader into answering what it should decline. Tag sets per memory (T1) find the other half of a
+labelled update or contradiction far better than today's keys: rarity-weighted tag overlap blended with text
+similarity ranks it first for 49% of pairs, against 25% for exact keys and 35% for text similarity (held-out
+users: MRR 0.53 vs 0.46 for text). Embedding similarity between single tags added nothing. In TypeDB, tags are
+shared attribute instances and the overlap is one join with a weighted count (top-10 parity with Python on 200
+of 200 memories, 42 ms median). See [docs/STAGE3_TAGS.md](docs/STAGE3_TAGS.md). Ontology-grounded keys (O1: 6,775 schema.org and
 Wikidata concepts loaded into TypeDB as data, with the extractor choosing from a similarity-retrieved menu) were
 no better than free keys on a one-conversation BEAM pilot: general vocabularies lack project attributes, so only
 11 of 40 chosen properties fit. See [docs/STAGE3.md](docs/STAGE3.md) and
