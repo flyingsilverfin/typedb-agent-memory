@@ -290,7 +290,10 @@ def status() -> int:
     if healthy:
         print("version   %s" % server_version())
     pin = load_pin()["pinned"]
-    print("build     %s (%s, %s)" % (pin["sha12"], pin["pr"], pin["reports_version"]))
+    if os.environ.get("TAM_TYPEDB_DIST"):
+        print("build     %s (TAM_TYPEDB_DIST; not the pinned snapshot)" % os.environ["TAM_TYPEDB_DIST"])
+    else:
+        print("build     %s (%s, %s)" % (pin["sha12"], pin["pr"], pin["reports_version"]))
     print("grpc      %s\nhttp      %s" % (GRPC_ADDR, HTTP_ADDR))
     print("data      %s\nlogs      %s" % (DATA_DIR, LOG_DIR))
     if healthy and not alive:

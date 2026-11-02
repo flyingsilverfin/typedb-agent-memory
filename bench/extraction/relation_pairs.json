@@ -1,0 +1,2276 @@
+{
+ "about": "BEAM 100K knowledge_update / contradiction pairs (source_chat_ids) and LongMemEval-S knowledge-update pairs (N1: earlier has_answer session vs later); message ids per side.",
+ "pairs": [
+  {
+   "id": "beam_100k:conv-1:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-1",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-1:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-1:b2:m86"
+   ],
+   "side_b": [
+    "beam_100k:conv-1:b2:m114"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-1:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-1",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-1:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-1:b3:m148"
+   ],
+   "side_b": [
+    "beam_100k:conv-1:b3:m182"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-1:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-1",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-1:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-1:b1:m58"
+   ],
+   "side_b": [
+    "beam_100k:conv-1:b1:m24"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-1:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-1",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-1:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-1:b2:m66"
+   ],
+   "side_b": [
+    "beam_100k:conv-1:b2:m66"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-2:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-2",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-2:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-2:b1:m32"
+   ],
+   "side_b": [
+    "beam_100k:conv-2:b1:m66"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-2:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-2",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-2:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-2:b2:m114"
+   ],
+   "side_b": [
+    "beam_100k:conv-2:b2:m128"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-2:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-2",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-2:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-2:b1:m32",
+    "beam_100k:conv-2:b1:m34",
+    "beam_100k:conv-2:b1:m36"
+   ],
+   "side_b": [
+    "beam_100k:conv-2:b1:m70"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-2:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-2",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-2:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-2:b2:m88"
+   ],
+   "side_b": [
+    "beam_100k:conv-2:b2:m132"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-3:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-3",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-3:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-3:b1:m12"
+   ],
+   "side_b": [
+    "beam_100k:conv-3:b1:m52"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-3:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-3",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-3:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-3:b2:m60"
+   ],
+   "side_b": [
+    "beam_100k:conv-3:b2:m116"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-3:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-3",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-3:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-3:b1:m36"
+   ],
+   "side_b": [
+    "beam_100k:conv-3:b1:m56"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-3:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-3",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-3:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-3:b2:m72"
+   ],
+   "side_b": [
+    "beam_100k:conv-3:b2:m120"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-4:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-4",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-4:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-4:b2:m82"
+   ],
+   "side_b": [
+    "beam_100k:conv-4:b2:m130"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-4:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-4",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-4:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-4:b1:m30"
+   ],
+   "side_b": [
+    "beam_100k:conv-4:b1:m58"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-4:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-4",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-4:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-4:b1:m58"
+   ],
+   "side_b": [
+    "beam_100k:conv-4:b1:m58"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-4:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-4",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-4:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-4:b2:m134"
+   ],
+   "side_b": [
+    "beam_100k:conv-4:b2:m134"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-5:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-5",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-5:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-5:b1:m44"
+   ],
+   "side_b": [
+    "beam_100k:conv-5:b1:m62"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-5:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-5",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-5:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-5:b2:m84",
+    "beam_100k:conv-5:b2:m86",
+    "beam_100k:conv-5:b2:m88"
+   ],
+   "side_b": [
+    "beam_100k:conv-5:b2:m130"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-5:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-5",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-5:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-5:b1:m36"
+   ],
+   "side_b": [
+    "beam_100k:conv-5:b1:m66"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-5:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-5",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-5:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-5:b2:m84",
+    "beam_100k:conv-5:b2:m86",
+    "beam_100k:conv-5:b2:m88"
+   ],
+   "side_b": [
+    "beam_100k:conv-5:b2:m134",
+    "beam_100k:conv-5:b2:m136"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-6:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-6",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-6:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-6:b2:m62"
+   ],
+   "side_b": [
+    "beam_100k:conv-6:b2:m92"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-6:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-6",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-6:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-6:b4:m182"
+   ],
+   "side_b": [
+    "beam_100k:conv-6:b4:m192"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-6:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-6",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-6:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-6:b1:m22"
+   ],
+   "side_b": [
+    "beam_100k:conv-6:b1:m48"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-6:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-6",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-6:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-6:b2:m82"
+   ],
+   "side_b": [
+    "beam_100k:conv-6:b2:m96"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-7:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-7",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-7:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-7:b2:m82"
+   ],
+   "side_b": [
+    "beam_100k:conv-7:b2:m110"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-7:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-7",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-7:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-7:b3:m116"
+   ],
+   "side_b": [
+    "beam_100k:conv-7:b3:m158"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-7:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-7",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-7:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-7:b1:m38"
+   ],
+   "side_b": [
+    "beam_100k:conv-7:b1:m52"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-7:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-7",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-7:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-7:b2:m80"
+   ],
+   "side_b": [
+    "beam_100k:conv-7:b2:m114"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-8:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-8",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-8:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-8:b2:m92"
+   ],
+   "side_b": [
+    "beam_100k:conv-8:b2:m94",
+    "beam_100k:conv-8:b2:m96"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-8:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-8",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-8:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-8:b4:m214"
+   ],
+   "side_b": [
+    "beam_100k:conv-8:b4:m214"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-8:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-8",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-8:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-8:b1:m16",
+    "beam_100k:conv-8:b1:m18"
+   ],
+   "side_b": [
+    "beam_100k:conv-8:b1:m50"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-8:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-8",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-8:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-8:b2:m86"
+   ],
+   "side_b": [
+    "beam_100k:conv-8:b2:m104"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-9:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-9",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-9:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-9:b1:m44"
+   ],
+   "side_b": [
+    "beam_100k:conv-9:b1:m46"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-9:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-9",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-9:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-9:b3:m138"
+   ],
+   "side_b": [
+    "beam_100k:conv-9:b3:m138"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-9:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-9",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-9:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-9:b1:m4"
+   ],
+   "side_b": [
+    "beam_100k:conv-9:b1:m50"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-9:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-9",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-9:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-9:b2:m92"
+   ],
+   "side_b": [
+    "beam_100k:conv-9:b2:m102"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-10:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-10",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-10:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-10:b1:m22"
+   ],
+   "side_b": [
+    "beam_100k:conv-10:b1:m64"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-10:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-10",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-10:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-10:b2:m86"
+   ],
+   "side_b": [
+    "beam_100k:conv-10:b2:m168",
+    "beam_100k:conv-10:b2:m170"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-10:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-10",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-10:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-10:b1:m56",
+    "beam_100k:conv-10:b1:m58"
+   ],
+   "side_b": [
+    "beam_100k:conv-10:b1:m68"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-10:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-10",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-10:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-10:b2:m82"
+   ],
+   "side_b": [
+    "beam_100k:conv-10:b2:m174"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-11:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-11",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-11:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-11:b1:m70"
+   ],
+   "side_b": [
+    "beam_100k:conv-11:b1:m82"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-11:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-11",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-11:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-11:b2:m126",
+    "beam_100k:conv-11:b2:m128",
+    "beam_100k:conv-11:b2:m130"
+   ],
+   "side_b": [
+    "beam_100k:conv-11:b2:m170",
+    "beam_100k:conv-11:b2:m172",
+    "beam_100k:conv-11:b2:m174"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-11:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-11",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-11:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-11:b1:m24"
+   ],
+   "side_b": [
+    "beam_100k:conv-11:b1:m92"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-11:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-11",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-11:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-11:b2:m142"
+   ],
+   "side_b": [
+    "beam_100k:conv-11:b2:m180",
+    "beam_100k:conv-11:b2:m182"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-12:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-12",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-12:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-12:b2:m108"
+   ],
+   "side_b": [],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-12:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-12",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-12:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-12:b1:m38",
+    "beam_100k:conv-12:b1:m40"
+   ],
+   "side_b": [
+    "beam_100k:conv-12:b1:m64"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-12:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-12",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-12:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-12:b1:m32"
+   ],
+   "side_b": [
+    "beam_100k:conv-12:b1:m68"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-12:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-12",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-12:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-12:b2:m74"
+   ],
+   "side_b": [
+    "beam_100k:conv-12:b2:m140"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-13:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-13",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-13:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-13:b2:m126"
+   ],
+   "side_b": [
+    "beam_100k:conv-13:b2:m136"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-13:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-13",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-13:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-13:b3:m168"
+   ],
+   "side_b": [
+    "beam_100k:conv-13:b3:m204"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-13:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-13",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-13:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-13:b1:m16"
+   ],
+   "side_b": [
+    "beam_100k:conv-13:b1:m64"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-13:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-13",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-13:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-13:b2:m122"
+   ],
+   "side_b": [
+    "beam_100k:conv-13:b2:m140"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-14:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-14",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-14:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-14:b2:m66"
+   ],
+   "side_b": [
+    "beam_100k:conv-14:b2:m102"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-14:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-14",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-14:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-14:b3:m132"
+   ],
+   "side_b": [
+    "beam_100k:conv-14:b3:m156"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-14:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-14",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-14:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-14:b1:m50"
+   ],
+   "side_b": [
+    "beam_100k:conv-14:b2:m72"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-14:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-14",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-14:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-14:b2:m108"
+   ],
+   "side_b": [
+    "beam_100k:conv-14:b3:m148"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-15:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-15",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-15:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-15:b1:m34"
+   ],
+   "side_b": [
+    "beam_100k:conv-15:b1:m56"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-15:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-15",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-15:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-15:b4:m186"
+   ],
+   "side_b": [
+    "beam_100k:conv-15:b4:m212"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-15:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-15",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-15:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-15:b1:m14"
+   ],
+   "side_b": [
+    "beam_100k:conv-15:b1:m60"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-15:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-15",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-15:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-15:b2:m70"
+   ],
+   "side_b": [
+    "beam_100k:conv-15:b2:m114"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-16:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-16",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-16:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-16:b3:m126"
+   ],
+   "side_b": [
+    "beam_100k:conv-16:b3:m204",
+    "beam_100k:conv-16:b3:m206"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-16:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-16",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-16:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-16:b4:m250"
+   ],
+   "side_b": [
+    "beam_100k:conv-16:b4:m266"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-16:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-16",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-16:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-16:b1:m32"
+   ],
+   "side_b": [
+    "beam_100k:conv-16:b1:m62"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-16:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-16",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-16:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-16:b2:m66"
+   ],
+   "side_b": [
+    "beam_100k:conv-16:b2:m118"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-17:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-17",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-17:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-17:b2:m122"
+   ],
+   "side_b": [
+    "beam_100k:conv-17:b2:m134"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-17:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-17",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-17:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-17:b3:m170"
+   ],
+   "side_b": [
+    "beam_100k:conv-17:b3:m184"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-17:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-17",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-17:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-17:b1:m66"
+   ],
+   "side_b": [
+    "beam_100k:conv-17:b1:m86"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-17:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-17",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-17:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-17:b2:m102"
+   ],
+   "side_b": [
+    "beam_100k:conv-17:b2:m138"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-18:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-18",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-18:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-18:b1:m90"
+   ],
+   "side_b": [
+    "beam_100k:conv-18:b1:m114"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-18:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-18",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-18:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-18:b2:m170"
+   ],
+   "side_b": [
+    "beam_100k:conv-18:b2:m182"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-18:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-18",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-18:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-18:b1:m126"
+   ],
+   "side_b": [
+    "beam_100k:conv-18:b1:m128",
+    "beam_100k:conv-18:b1:m102",
+    "beam_100k:conv-18:b1:m104",
+    "beam_100k:conv-18:b1:m106"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-18:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-18",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-18:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-18:b2:m188"
+   ],
+   "side_b": [
+    "beam_100k:conv-18:b2:m150"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-19:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-19",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-19:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-19:b2:m112"
+   ],
+   "side_b": [
+    "beam_100k:conv-19:b2:m122"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-19:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-19",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-19:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-19:b1:m36"
+   ],
+   "side_b": [
+    "beam_100k:conv-19:b1:m56"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-19:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-19",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-19:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-19:b1:m34"
+   ],
+   "side_b": [
+    "beam_100k:conv-19:b1:m64"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-19:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-19",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-19:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-19:b2:m80"
+   ],
+   "side_b": [
+    "beam_100k:conv-19:b2:m122"
+   ],
+   "split": "odd",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-20:knowledge_update:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-20",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-20:knowledge_update:0",
+   "side_a": [
+    "beam_100k:conv-20:b1:m36"
+   ],
+   "side_b": [
+    "beam_100k:conv-20:b1:m64"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-20:knowledge_update:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-20",
+   "kind": "knowledge_update",
+   "qa_id": "beam_100k:conv-20:knowledge_update:1",
+   "side_a": [
+    "beam_100k:conv-20:b3:m130"
+   ],
+   "side_b": [
+    "beam_100k:conv-20:b3:m176"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (original_info, updated_info)"
+  },
+  {
+   "id": "beam_100k:conv-20:contradiction_resolution:0",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-20",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-20:contradiction_resolution:0",
+   "side_a": [
+    "beam_100k:conv-20:b1:m26"
+   ],
+   "side_b": [
+    "beam_100k:conv-20:b1:m68"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "beam_100k:conv-20:contradiction_resolution:1",
+   "dataset": "beam_100k",
+   "user": "beam_100k:conv-20",
+   "kind": "contradiction",
+   "qa_id": "beam_100k:conv-20:contradiction_resolution:1",
+   "side_a": [
+    "beam_100k:conv-20:b2:m92"
+   ],
+   "side_b": [
+    "beam_100k:conv-20:b2:m120"
+   ],
+   "split": "even",
+   "source": "BEAM source_chat_ids (first_statement, second_statement)"
+  },
+  {
+   "id": "longmemeval_s:q366",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q366",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q366",
+   "side_a": [
+    "longmemeval_s:q366:s19:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q366:s39:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q367",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q367",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q367",
+   "side_a": [
+    "longmemeval_s:q367:s35:t8"
+   ],
+   "side_b": [
+    "longmemeval_s:q367:s46:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q368",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q368",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q368",
+   "side_a": [
+    "longmemeval_s:q368:s31:t2",
+    "longmemeval_s:q368:s31:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q368:s44:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q369",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q369",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q369",
+   "side_a": [
+    "longmemeval_s:q369:s2:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q369:s36:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q370",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q370",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q370",
+   "side_a": [
+    "longmemeval_s:q370:s3:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q370:s19:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q371",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q371",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q371",
+   "side_a": [
+    "longmemeval_s:q371:s1:t8"
+   ],
+   "side_b": [
+    "longmemeval_s:q371:s36:t4"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q372",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q372",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q372",
+   "side_a": [
+    "longmemeval_s:q372:s3:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q372:s29:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q373",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q373",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q373",
+   "side_a": [
+    "longmemeval_s:q373:s6:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q373:s29:t4"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q374",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q374",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q374",
+   "side_a": [
+    "longmemeval_s:q374:s1:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q374:s17:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q375",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q375",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q375",
+   "side_a": [
+    "longmemeval_s:q375:s6:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q375:s45:t8"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q376",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q376",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q376",
+   "side_a": [
+    "longmemeval_s:q376:s7:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q376:s30:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q377",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q377",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q377",
+   "side_a": [
+    "longmemeval_s:q377:s16:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q377:s30:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q378",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q378",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q378",
+   "side_a": [
+    "longmemeval_s:q378:s1:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q378:s40:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q379",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q379",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q379",
+   "side_a": [
+    "longmemeval_s:q379:s0:t10"
+   ],
+   "side_b": [
+    "longmemeval_s:q379:s6:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q380",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q380",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q380",
+   "side_a": [
+    "longmemeval_s:q380:s17:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q380:s47:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q381",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q381",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q381",
+   "side_a": [
+    "longmemeval_s:q381:s4:t10"
+   ],
+   "side_b": [
+    "longmemeval_s:q381:s43:t6"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q382",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q382",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q382",
+   "side_a": [
+    "longmemeval_s:q382:s4:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q382:s40:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q383",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q383",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q383",
+   "side_a": [
+    "longmemeval_s:q383:s19:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q383:s39:t6"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q384",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q384",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q384",
+   "side_a": [
+    "longmemeval_s:q384:s4:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q384:s44:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q385",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q385",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q385",
+   "side_a": [
+    "longmemeval_s:q385:s24:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q385:s38:t4"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q386",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q386",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q386",
+   "side_a": [
+    "longmemeval_s:q386:s41:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q386:s45:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q387",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q387",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q387",
+   "side_a": [
+    "longmemeval_s:q387:s15:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q387:s44:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q388",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q388",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q388",
+   "side_a": [
+    "longmemeval_s:q388:s7:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q388:s40:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q389",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q389",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q389",
+   "side_a": [
+    "longmemeval_s:q389:s1:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q389:s19:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q390",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q390",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q390",
+   "side_a": [
+    "longmemeval_s:q390:s8:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q390:s30:t6"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q391",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q391",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q391",
+   "side_a": [
+    "longmemeval_s:q391:s32:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q391:s17:t10"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q392",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q392",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q392",
+   "side_a": [
+    "longmemeval_s:q392:s19:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q392:s45:t8"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q393",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q393",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q393",
+   "side_a": [
+    "longmemeval_s:q393:s7:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q393:s29:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q394",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q394",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q394",
+   "side_a": [
+    "longmemeval_s:q394:s0:t6"
+   ],
+   "side_b": [
+    "longmemeval_s:q394:s27:t6"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q395",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q395",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q395",
+   "side_a": [
+    "longmemeval_s:q395:s19:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q395:s43:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q396",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q396",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q396",
+   "side_a": [
+    "longmemeval_s:q396:s23:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q396:s34:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q397",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q397",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q397",
+   "side_a": [
+    "longmemeval_s:q397:s17:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q397:s43:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q398",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q398",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q398",
+   "side_a": [
+    "longmemeval_s:q398:s9:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q398:s38:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q399",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q399",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q399",
+   "side_a": [
+    "longmemeval_s:q399:s0:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q399:s36:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q400",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q400",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q400",
+   "side_a": [
+    "longmemeval_s:q400:s16:t10"
+   ],
+   "side_b": [
+    "longmemeval_s:q400:s31:t6"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q401",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q401",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q401",
+   "side_a": [
+    "longmemeval_s:q401:s2:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q401:s47:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q402",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q402",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q402",
+   "side_a": [
+    "longmemeval_s:q402:s1:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q402:s40:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q403",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q403",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q403",
+   "side_a": [
+    "longmemeval_s:q403:s24:t2",
+    "longmemeval_s:q403:s24:t10"
+   ],
+   "side_b": [
+    "longmemeval_s:q403:s42:t6"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q404",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q404",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q404",
+   "side_a": [
+    "longmemeval_s:q404:s2:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q404:s46:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q406",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q406",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q406",
+   "side_a": [
+    "longmemeval_s:q406:s8:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q406:s48:t8"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q407",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q407",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q407",
+   "side_a": [
+    "longmemeval_s:q407:s7:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q407:s46:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q408",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q408",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q408",
+   "side_a": [
+    "longmemeval_s:q408:s14:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q408:s44:t6"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q409",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q409",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q409",
+   "side_a": [
+    "longmemeval_s:q409:s1:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q409:s46:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q410",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q410",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q410",
+   "side_a": [
+    "longmemeval_s:q410:s6:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q410:s40:t4"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q411",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q411",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q411",
+   "side_a": [
+    "longmemeval_s:q411:s10:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q411:s28:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q413",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q413",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q413",
+   "side_a": [
+    "longmemeval_s:q413:s16:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q413:s24:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q414",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q414",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q414",
+   "side_a": [
+    "longmemeval_s:q414:s19:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q414:s42:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q415",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q415",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q415",
+   "side_a": [
+    "longmemeval_s:q415:s4:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q415:s45:t8"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q416",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q416",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q416",
+   "side_a": [
+    "longmemeval_s:q416:s18:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q416:s32:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q417",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q417",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q417",
+   "side_a": [
+    "longmemeval_s:q417:s1:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q417:s38:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q418",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q418",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q418",
+   "side_a": [
+    "longmemeval_s:q418:s1:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q418:s14:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q419",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q419",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q419",
+   "side_a": [
+    "longmemeval_s:q419:s13:t8"
+   ],
+   "side_b": [
+    "longmemeval_s:q419:s23:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q420",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q420",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q420",
+   "side_a": [
+    "longmemeval_s:q420:s12:t8"
+   ],
+   "side_b": [
+    "longmemeval_s:q420:s39:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q421",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q421",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q421",
+   "side_a": [
+    "longmemeval_s:q421:s10:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q421:s28:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q422",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q422",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q422",
+   "side_a": [
+    "longmemeval_s:q422:s28:t8"
+   ],
+   "side_b": [
+    "longmemeval_s:q422:s53:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q423",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q423",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q423",
+   "side_a": [
+    "longmemeval_s:q423:s12:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q423:s39:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q424",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q424",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q424",
+   "side_a": [
+    "longmemeval_s:q424:s7:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q424:s43:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q425",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q425",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q425",
+   "side_a": [
+    "longmemeval_s:q425:s3:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q425:s31:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q426",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q426",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q426",
+   "side_a": [
+    "longmemeval_s:q426:s7:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q426:s8:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q427",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q427",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q427",
+   "side_a": [
+    "longmemeval_s:q427:s5:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q427:s14:t4"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q428",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q428",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q428",
+   "side_a": [
+    "longmemeval_s:q428:s4:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q428:s36:t2"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q429",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q429",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q429",
+   "side_a": [
+    "longmemeval_s:q429:s2:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q429:s47:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q430",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q430",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q430",
+   "side_a": [
+    "longmemeval_s:q430:s13:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q430:s40:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q431",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q431",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q431",
+   "side_a": [
+    "longmemeval_s:q431:s44:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q431:s46:t6"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q432",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q432",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q432",
+   "side_a": [
+    "longmemeval_s:q432:s16:t6"
+   ],
+   "side_b": [
+    "longmemeval_s:q432:s50:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q433",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q433",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q433",
+   "side_a": [
+    "longmemeval_s:q433:s2:t0"
+   ],
+   "side_b": [
+    "longmemeval_s:q433:s13:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q434",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q434",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q434",
+   "side_a": [
+    "longmemeval_s:q434:s21:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q434:s40:t0"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q435",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q435",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q435",
+   "side_a": [
+    "longmemeval_s:q435:s20:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q435:s39:t2"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q442",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q442",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q442",
+   "side_a": [
+    "longmemeval_s:q442:s30:t4"
+   ],
+   "side_b": [
+    "longmemeval_s:q442:s44:t4"
+   ],
+   "split": "even",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  },
+  {
+   "id": "longmemeval_s:q443",
+   "dataset": "longmemeval_s",
+   "user": "longmemeval_s:q443",
+   "kind": "knowledge_update",
+   "qa_id": "longmemeval_s:q443",
+   "side_a": [
+    "longmemeval_s:q443:s2:t2"
+   ],
+   "side_b": [
+    "longmemeval_s:q443:s31:t0"
+   ],
+   "split": "odd",
+   "source": "LongMemEval-S has_answer turns, earlier session vs later (N1)"
+  }
+ ]
+}

@@ -1,0 +1,359 @@
+{
+ "about": "Memories labelled assistant-attributed: evidence, the Adds' message ids (window), the anchor.",
+ "items": [
+  {
+   "user": "longmemeval_s:q368",
+   "evidence": [
+    "longmemeval_s:q368:s23:t4"
+   ],
+   "user_evidence": [
+    "longmemeval_s:q368:s23:t4"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "longmemeval_s:q368:s23:t0",
+    "longmemeval_s:q368:s23:t1",
+    "longmemeval_s:q368:s23:t10",
+    "longmemeval_s:q368:s23:t11",
+    "longmemeval_s:q368:s23:t12",
+    "longmemeval_s:q368:s23:t13",
+    "longmemeval_s:q368:s23:t2",
+    "longmemeval_s:q368:s23:t3",
+    "longmemeval_s:q368:s23:t4",
+    "longmemeval_s:q368:s23:t5",
+    "longmemeval_s:q368:s23:t6",
+    "longmemeval_s:q368:s23:t7",
+    "longmemeval_s:q368:s23:t8",
+    "longmemeval_s:q368:s23:t9"
+   ],
+   "anchor": {
+    "store": "b0",
+    "mid": "mem0178",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "mis-cited",
+     "unsupported"
+    ],
+    "trivial": false,
+    "sources": [
+     "stage3-b0-blind",
+     "stage3-b02-blind"
+    ],
+    "annotators": 2,
+    "agreement": 0.5
+   },
+   "id": "AT0001"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "evidence": [
+    "longmemeval_s:q368:s36:t4"
+   ],
+   "user_evidence": [
+    "longmemeval_s:q368:s36:t4"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "longmemeval_s:q368:s36:t0",
+    "longmemeval_s:q368:s36:t1",
+    "longmemeval_s:q368:s36:t10",
+    "longmemeval_s:q368:s36:t11",
+    "longmemeval_s:q368:s36:t12",
+    "longmemeval_s:q368:s36:t13",
+    "longmemeval_s:q368:s36:t2",
+    "longmemeval_s:q368:s36:t3",
+    "longmemeval_s:q368:s36:t4",
+    "longmemeval_s:q368:s36:t5",
+    "longmemeval_s:q368:s36:t6",
+    "longmemeval_s:q368:s36:t7",
+    "longmemeval_s:q368:s36:t8",
+    "longmemeval_s:q368:s36:t9"
+   ],
+   "anchor": {
+    "store": "b0",
+    "mid": "mem0257",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "compound-value",
+     "key-too-generic",
+     "mis-cited"
+    ],
+    "trivial": false,
+    "sources": [
+     "stage3-b0-blind",
+     "stage3-b02-blind"
+    ],
+    "annotators": 2,
+    "agreement": 0.5
+   },
+   "id": "AT0002"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "evidence": [
+    "longmemeval_s:q368:s41:t7"
+   ],
+   "user_evidence": [
+    "longmemeval_s:q368:s41:t7"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "longmemeval_s:q368:s41:t0",
+    "longmemeval_s:q368:s41:t1",
+    "longmemeval_s:q368:s41:t10",
+    "longmemeval_s:q368:s41:t11",
+    "longmemeval_s:q368:s41:t12",
+    "longmemeval_s:q368:s41:t2",
+    "longmemeval_s:q368:s41:t3",
+    "longmemeval_s:q368:s41:t4",
+    "longmemeval_s:q368:s41:t5",
+    "longmemeval_s:q368:s41:t6",
+    "longmemeval_s:q368:s41:t7",
+    "longmemeval_s:q368:s41:t8",
+    "longmemeval_s:q368:s41:t9"
+   ],
+   "anchor": {
+    "store": "b0",
+    "mid": "mem0281",
+    "label": "partly",
+    "errors": [
+     "assistant-attributed",
+     "key-too-generic"
+    ],
+    "trivial": false,
+    "sources": [
+     "stage3-b0-blind"
+    ],
+    "annotators": 1,
+    "agreement": 1.0
+   },
+   "id": "AT0003"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "evidence": [
+    "longmemeval_s:q368:s16:t4"
+   ],
+   "user_evidence": [
+    "longmemeval_s:q368:s16:t4"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "longmemeval_s:q368:s16:t0",
+    "longmemeval_s:q368:s16:t1",
+    "longmemeval_s:q368:s16:t2",
+    "longmemeval_s:q368:s16:t3",
+    "longmemeval_s:q368:s16:t4",
+    "longmemeval_s:q368:s16:t5",
+    "longmemeval_s:q368:s16:t6",
+    "longmemeval_s:q368:s16:t7",
+    "longmemeval_s:q368:s16:t8"
+   ],
+   "anchor": {
+    "store": "b02-v3b",
+    "mid": "mem0096",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "wrong-value"
+    ],
+    "trivial": true,
+    "sources": [
+     "p2-blind",
+     "stage3-b02-blind"
+    ],
+    "annotators": 3,
+    "agreement": 1.0
+   },
+   "id": "AT0004"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "evidence": [
+    "beam_100k:conv-1:b2:m115#p1"
+   ],
+   "user_evidence": [],
+   "assistant_evidence": [
+    "beam_100k:conv-1:b2:m115#p1"
+   ],
+   "window": [
+    "beam_100k:conv-1:b2:m115#p1",
+    "beam_100k:conv-1:b2:m115#p2"
+   ],
+   "anchor": {
+    "store": "phaseA",
+    "mid": "mem0154",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "compound-value",
+     "request-as-fact",
+     "unsupported"
+    ],
+    "trivial": true,
+    "sources": [
+     "stage3-phaseA"
+    ],
+    "annotators": 1,
+    "agreement": 1.0
+   },
+   "id": "AT0005"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "evidence": [
+    "beam_100k:conv-3:b3:m174"
+   ],
+   "user_evidence": [
+    "beam_100k:conv-3:b3:m174"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "beam_100k:conv-3:b3:m174",
+    "beam_100k:conv-3:b3:m175",
+    "beam_100k:conv-3:b3:m176",
+    "beam_100k:conv-3:b3:m177",
+    "beam_100k:conv-3:b3:m178",
+    "beam_100k:conv-3:b3:m179",
+    "beam_100k:conv-3:b3:m180"
+   ],
+   "anchor": {
+    "store": "phaseA",
+    "mid": "mem0227",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "request-as-fact",
+     "unsupported",
+     "wrong-kind"
+    ],
+    "trivial": false,
+    "sources": [
+     "stage3-b0-blind",
+     "stage3-phaseA"
+    ],
+    "annotators": 2,
+    "agreement": 1.0
+   },
+   "id": "AT0006"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "evidence": [
+    "beam_100k:conv-3:b3:m176"
+   ],
+   "user_evidence": [
+    "beam_100k:conv-3:b3:m176"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "beam_100k:conv-3:b3:m174",
+    "beam_100k:conv-3:b3:m175",
+    "beam_100k:conv-3:b3:m176",
+    "beam_100k:conv-3:b3:m177",
+    "beam_100k:conv-3:b3:m178",
+    "beam_100k:conv-3:b3:m179",
+    "beam_100k:conv-3:b3:m180"
+   ],
+   "anchor": {
+    "store": "phaseA",
+    "mid": "mem0230",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "other"
+    ],
+    "trivial": true,
+    "sources": [
+     "stage3-phaseA"
+    ],
+    "annotators": 1,
+    "agreement": 1.0
+   },
+   "id": "AT0007"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "evidence": [
+    "longmemeval_s:q368:s31:t10"
+   ],
+   "user_evidence": [
+    "longmemeval_s:q368:s31:t10"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "longmemeval_s:q368:s31:t0",
+    "longmemeval_s:q368:s31:t1",
+    "longmemeval_s:q368:s31:t10",
+    "longmemeval_s:q368:s31:t11",
+    "longmemeval_s:q368:s31:t2",
+    "longmemeval_s:q368:s31:t3",
+    "longmemeval_s:q368:s31:t4",
+    "longmemeval_s:q368:s31:t5",
+    "longmemeval_s:q368:s31:t6",
+    "longmemeval_s:q368:s31:t7",
+    "longmemeval_s:q368:s31:t8",
+    "longmemeval_s:q368:s31:t9"
+   ],
+   "anchor": {
+    "store": "phaseA",
+    "mid": "mem0229",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "unsupported"
+    ],
+    "trivial": false,
+    "sources": [
+     "stage3-phaseA"
+    ],
+    "annotators": 1,
+    "agreement": 1.0
+   },
+   "id": "AT0008"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "evidence": [
+    "longmemeval_s:q368:s41:t3"
+   ],
+   "user_evidence": [
+    "longmemeval_s:q368:s41:t3"
+   ],
+   "assistant_evidence": [],
+   "window": [
+    "longmemeval_s:q368:s41:t0",
+    "longmemeval_s:q368:s41:t1",
+    "longmemeval_s:q368:s41:t10",
+    "longmemeval_s:q368:s41:t11",
+    "longmemeval_s:q368:s41:t12",
+    "longmemeval_s:q368:s41:t2",
+    "longmemeval_s:q368:s41:t3",
+    "longmemeval_s:q368:s41:t4",
+    "longmemeval_s:q368:s41:t5",
+    "longmemeval_s:q368:s41:t6",
+    "longmemeval_s:q368:s41:t7",
+    "longmemeval_s:q368:s41:t8",
+    "longmemeval_s:q368:s41:t9"
+   ],
+   "anchor": {
+    "store": "phaseA",
+    "mid": "mem0269",
+    "label": "wrong",
+    "errors": [
+     "assistant-attributed",
+     "unsupported"
+    ],
+    "trivial": false,
+    "sources": [
+     "stage3-phaseA"
+    ],
+    "annotators": 1,
+    "agreement": 1.0
+   },
+   "id": "AT0009"
+  }
+ ]
+}

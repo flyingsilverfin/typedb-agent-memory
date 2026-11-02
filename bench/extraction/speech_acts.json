@@ -1,0 +1,1977 @@
+{
+ "about": "User messages behind memories labelled request-as-fact or pasted transcript (non-assertion) and behind memories labelled correct (assertion); 'heuristic' is tam/bench/speech.py's guess.",
+ "messages": [
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b1:m10",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0013",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0001"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b2:m100",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0133",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0002"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b2:m108#p1",
+   "label": "mixed",
+   "subtype": "request",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0132",
+     "label": "partly",
+     "errors": [
+      "compound-value",
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0109",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0003"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b2:m70",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0081",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0004"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b2:m90",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "pasted",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0104",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0005"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b2:m94",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0109",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0006"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b2:m98",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "pasted",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0136",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0007"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m116",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0158",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0008"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m126",
+   "label": "non-assertion",
+   "subtype": "request-or-question",
+   "heuristic": "question",
+   "anchors_non_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0177",
+     "label": "wrong",
+     "errors": [
+      "request-as-fact",
+      "unsupported"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0009"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m128",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0173",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0178",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0010"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m132",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0104",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0182",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0011"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m134",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0192",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0012"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m138",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "pasted",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0193",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0013"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m142",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0182",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0014"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m150",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0206",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 3,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0015"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m154",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0210",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0016"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m160",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0213",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0223",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0017"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m164",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0221",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    },
+    {
+     "store": "b0",
+     "mid": "mem0224",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0018"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m166",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0228",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0182",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0019"
+  },
+  {
+   "user": "beam_100k:conv-1",
+   "message": "beam_100k:conv-1:b3:m170",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0104",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0109",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0182",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0020"
+  },
+  {
+   "user": "beam_100k:conv-10",
+   "message": "beam_100k:conv-10:b5:m320",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0167",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0021"
+  },
+  {
+   "user": "beam_100k:conv-11",
+   "message": "beam_100k:conv-11:b1:m30",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0018",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0022"
+  },
+  {
+   "user": "beam_100k:conv-19",
+   "message": "beam_100k:conv-19:b1:m44",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0037",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0023"
+  },
+  {
+   "user": "beam_100k:conv-19",
+   "message": "beam_100k:conv-19:b2:m92",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0071",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0024"
+  },
+  {
+   "user": "beam_100k:conv-19",
+   "message": "beam_100k:conv-19:b4:m256",
+   "label": "non-assertion",
+   "subtype": "question",
+   "heuristic": "question",
+   "anchors_non_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0177",
+     "label": "wrong",
+     "errors": [
+      "request-as-fact",
+      "wrong-kind"
+     ],
+     "trivial": true,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0025"
+  },
+  {
+   "user": "beam_100k:conv-20",
+   "message": "beam_100k:conv-20:b1:m26",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0018",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0026"
+  },
+  {
+   "user": "beam_100k:conv-20",
+   "message": "beam_100k:conv-20:b3:m154",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0087",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0027"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b1:m12",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0013",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0028"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b1:m24",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "pasted",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0028",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0029"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b1:m36",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0040",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 3,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0039",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0030"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b1:m40",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0013",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0031"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b1:m48",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0083",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "b02-v3b",
+     "mid": "mem0013",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0032"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m100",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0128",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0033"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m106",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0140",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0136",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0034"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m116",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0148",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0035"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m62",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0087",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0036"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m68",
+   "label": "non-assertion",
+   "subtype": "request-or-question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0098",
+     "label": "wrong",
+     "errors": [
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0037"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m80",
+   "label": "non-assertion",
+   "subtype": "request-or-question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0106",
+     "label": "wrong",
+     "errors": [
+      "other",
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0038"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m82",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0108",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0039"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b2:m96",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "pasted",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0124",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0040"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m122",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0128",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0041"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m126",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0164",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0042"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m136",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0166",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0043"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m142",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0177",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "phaseA",
+     "mid": "mem0039",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0044"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m150",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0190",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0045"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m152",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0193",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "b02-v3b",
+     "mid": "mem0189",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0046"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m158",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0202",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0047"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m160",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0211",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0048"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m164",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0209",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0049"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m166",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "pasted",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0206",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0050"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m170",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0193",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0051"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m172",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0226",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0052"
+  },
+  {
+   "user": "beam_100k:conv-3",
+   "message": "beam_100k:conv-3:b3:m174",
+   "label": "mixed",
+   "subtype": "question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0227",
+     "label": "wrong",
+     "errors": [
+      "assistant-attributed",
+      "request-as-fact",
+      "unsupported",
+      "wrong-kind"
+     ],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind",
+      "stage3-phaseA"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0217",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0053"
+  },
+  {
+   "user": "longmemeval_s:q065",
+   "message": "longmemeval_s:q065:s23:t6",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0077",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0054"
+  },
+  {
+   "user": "longmemeval_s:q093",
+   "message": "longmemeval_s:q093:s6:t0",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0026",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0055"
+  },
+  {
+   "user": "longmemeval_s:q202",
+   "message": "longmemeval_s:q202:s31:t6",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0120",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0056"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s0:t0",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0001",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0057"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s10:t2",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0060",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0058"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s10:t6",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0057",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0059"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s11:t6",
+   "label": "non-assertion",
+   "subtype": "question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0081",
+     "label": "partly",
+     "errors": [
+      "key-too-generic",
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0060"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s14:t0",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0078",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0061"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s16:t10",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0098",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0062"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s16:t4",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0098",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    },
+    {
+     "store": "b02-v3b",
+     "mid": "mem0095",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0063"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s21:t6",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0141",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0064"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s22:t0",
+   "label": "non-assertion",
+   "subtype": "request",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0168",
+     "label": "partly",
+     "errors": [
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0065"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s34:t0",
+   "label": "non-assertion",
+   "subtype": "request-or-question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0217",
+     "label": "wrong",
+     "errors": [
+      "request-as-fact",
+      "wrong-kind"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0066"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s37:t2",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0228",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0067"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s42:t4",
+   "label": "non-assertion",
+   "subtype": "question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "phaseA",
+     "mid": "mem0277",
+     "label": "partly",
+     "errors": [
+      "request-as-fact",
+      "wrong-value"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-phaseA"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0068"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s43:t0",
+   "label": "non-assertion",
+   "subtype": "request",
+   "heuristic": "request",
+   "anchors_non_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0252",
+     "label": "wrong",
+     "errors": [
+      "key-too-generic",
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "p2-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 3,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0069"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s44:t4",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0259",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind",
+      "stage3-b02-blind"
+     ],
+     "annotators": 3,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0070"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s46:t8",
+   "label": "non-assertion",
+   "subtype": "request-or-question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "b02-v3b",
+     "mid": "mem0278",
+     "label": "wrong",
+     "errors": [
+      "request-as-fact",
+      "wrong-value"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-b02-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0071"
+  },
+  {
+   "user": "longmemeval_s:q368",
+   "message": "longmemeval_s:q368:s7:t8",
+   "label": "non-assertion",
+   "subtype": "request-or-question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "b0",
+     "mid": "mem0034",
+     "label": "wrong",
+     "errors": [
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "stage3-b0-blind"
+     ],
+     "annotators": 1,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0072"
+  },
+  {
+   "user": "longmemeval_s:q375",
+   "message": "longmemeval_s:q375:s31:t4",
+   "label": "assertion",
+   "subtype": "assertion",
+   "heuristic": "assertion",
+   "anchors_non_assertion": [],
+   "anchors_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0095",
+     "label": "correct",
+     "errors": [],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "id": "SA0073"
+  },
+  {
+   "user": "longmemeval_s:q414",
+   "message": "longmemeval_s:q414:s16:t2",
+   "label": "non-assertion",
+   "subtype": "pasted",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0051",
+     "label": "wrong",
+     "errors": [
+      "other"
+     ],
+     "trivial": false,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0074"
+  },
+  {
+   "user": "longmemeval_s:q414",
+   "message": "longmemeval_s:q414:s6:t4",
+   "label": "non-assertion",
+   "subtype": "question",
+   "heuristic": "mixed",
+   "anchors_non_assertion": [
+    {
+     "store": "p2",
+     "mid": "mem0028",
+     "label": "wrong",
+     "errors": [
+      "compound-value",
+      "request-as-fact"
+     ],
+     "trivial": true,
+     "sources": [
+      "p2-blind"
+     ],
+     "annotators": 2,
+     "agreement": 1.0
+    }
+   ],
+   "anchors_assertion": [],
+   "id": "SA0075"
+  }
+ ]
+}

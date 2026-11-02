@@ -121,7 +121,8 @@ def test_startup_check_names_a_broken_template(tdb: TypeDB, svc: Running):
 
 
 def test_startup_dry_run_catches_what_analyze_cannot(tdb: TypeDB, svc: Running, monkeypatch):
-    """A wrong given type passes the analyzer but the dry run executes it and finds no row."""
+    """A wrong given type passes the analyzer (repro/I7) but fails the dry run: the sample user key is not a
+    number, so decoding the given row fails (GVN3)."""
     wrong = Q.Template(name="find_space", text="given $u: integer; match $sp isa memory_space, has user_key == $u; "
                                                "select $sp;", kind="read", params=("u",))
     lib = dict(Q.LIBRARY, find_space=wrong)

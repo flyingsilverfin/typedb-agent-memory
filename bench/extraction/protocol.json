@@ -1,0 +1,99 @@
+{
+ "frozen": "2026-11-02",
+ "seed": 0,
+ "per_user": 5,
+ "users": [
+  "beam_100k:conv-13",
+  "beam_100k:conv-14",
+  "beam_100k:conv-16",
+  "beam_100k:conv-2",
+  "beam_100k:conv-7",
+  "beam_100k:conv-9",
+  "longmemeval_s:q393",
+  "longmemeval_s:q404",
+  "longmemeval_s:q411",
+  "longmemeval_s:q427",
+  "longmemeval_s:q430",
+  "longmemeval_s:q440"
+ ],
+ "controls": [
+  {
+   "store": "p2",
+   "user": "longmemeval_s:q202",
+   "mid": "mem0120",
+   "label": "correct",
+   "source": "p2-blind M13"
+  },
+  {
+   "store": "p2",
+   "user": "beam_100k:conv-20",
+   "mid": "mem0087",
+   "label": "correct",
+   "source": "p2-blind M19"
+  },
+  {
+   "store": "p2",
+   "user": "longmemeval_s:q093",
+   "mid": "mem0099",
+   "label": "correct",
+   "source": "p2-blind M36"
+  },
+  {
+   "store": "p2",
+   "user": "beam_100k:conv-20",
+   "mid": "mem0018",
+   "label": "correct",
+   "source": "p2-blind M11"
+  },
+  {
+   "store": "p2",
+   "user": "longmemeval_s:q202",
+   "mid": "mem0003",
+   "label": "partly",
+   "source": "p2-blind M33"
+  },
+  {
+   "store": "p2",
+   "user": "longmemeval_s:q375",
+   "mid": "mem0157",
+   "label": "partly",
+   "source": "p2-blind M17"
+  },
+  {
+   "store": "p2",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0148",
+   "label": "partly",
+   "source": "p2-blind M14"
+  },
+  {
+   "store": "p2",
+   "user": "longmemeval_s:q414",
+   "mid": "mem0051",
+   "label": "wrong",
+   "source": "p2-blind M37"
+  },
+  {
+   "store": "p2",
+   "user": "beam_100k:conv-19",
+   "mid": "mem0177",
+   "label": "wrong",
+   "source": "p2-blind M07"
+  },
+  {
+   "store": "p2",
+   "user": "beam_100k:conv-20",
+   "mid": "mem0172",
+   "label": "wrong",
+   "source": "p2-blind M40"
+  }
+ ],
+ "rules": [
+  "users fixed (seed 0: 6 of the 20 BEAM 100K users, 6 of the 78 LongMemEval-S knowledge-update users)",
+  "5 memories per user, stratified by kind, seed 0",
+  "10 controls with agreed P2 labels",
+  "shuffled with seed 0, renamed M01..; extractor, tags and ids hidden",
+  "two annotators, the rubric and prompt in bench/extraction/; the stricter label counts",
+  "gate (NEXT_PLAN E1): wrong <= 10% (stricter of two) on the new memories"
+ ]
+}

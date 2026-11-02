@@ -1,0 +1,56 @@
+{
+ "frozen": "2026-11-02",
+ "files": {
+  "relation_pairs": "683d411595efcbdf",
+  "same_thing": "9e5938b75d1023b3",
+  "speech_acts": "236418a4dacefc89",
+  "attribution": "8cac525fce942336"
+ },
+ "counts": {
+  "relation_pairs": {
+   "beam_100k:knowledge_update": 40,
+   "beam_100k:contradiction": 40,
+   "longmemeval_s:knowledge_update": 70
+  },
+  "same_thing": {
+   "different": 202,
+   "same": 295,
+   "related": 239,
+   "disputed": 12
+  },
+  "same_thing_pairs": 748,
+  "same_thing_dropped": {
+   "unclear-or-bad-extraction": 23,
+   "sides-share-a-message": 188
+  },
+  "speech_acts": {
+   "assertion": 60,
+   "mixed": 2,
+   "non-assertion": 13
+  },
+  "speech_subtypes": {
+   "request": 3,
+   "request-or-question": 6,
+   "question": 5,
+   "pasted": 1
+  },
+  "attribution": 9,
+  "memory_label_drops": {
+   "non-assertion-not-one-user-message": 1
+  },
+  "memory_judgments": 265,
+  "distinct_memories": 180
+ },
+ "same_thing_by_source": {
+  "stage3-phaseA-links": 39,
+  "stage3-b0-blind-links": 49,
+  "stage3-b02-blind-links": 31,
+  "t1-blind-top1": 56,
+  "n1-blind_v2-top1": 188,
+  "n1-blind_v3-top1": 254,
+  "n1-gaps": 75,
+  "n2-blind2-sameslot": 178,
+  "n2-blind-sameslot": 249,
+  "o1-pilot-sameslot": 58
+ }
+}
