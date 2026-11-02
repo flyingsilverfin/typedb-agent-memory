@@ -1,0 +1,181 @@
+# N3: the knowledge graph of extracted memories, in its own database on the experiment's own instance.
+# Messages (verbatim backbone, embedded), memories (extracted statements, embedded), sourcing (memory -> the messages
+# it cites), subjects with aliases, tags as shared attribute instances with per-user weights, precomputed neighbour
+# edges between memories, and subject / tag co-occurrence. Targets the pinned vector snapshot (typedb/typedb#8014):
+# no function takes a vector parameter and no query vector is bound from a stored attribute (server/README.md).
+
+define
+
+attribute user_key, value string;                  # AML user_id, the isolation scope
+attribute message_id, value string;                # prepared message id of one unit (split parts keep #pN)
+attribute base_id, value string;                   # the evidence id (split parts folded)
+attribute session_key, value string;
+attribute seq, value integer;                      # position in the user's history (Add order)
+attribute spos, value integer;                     # position in the session
+attribute said_at, value datetime;
+attribute speaker, value string;
+attribute content, value string;
+attribute msg_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+
+attribute mem_id, value string;                    # "<user>/<mid>"
+attribute mem_text, value string;
+attribute mem_kind, value string;
+attribute fact_key, value string;
+attribute stated_on, value date;                   # every date the user said it
+attribute mem_seq, value integer;                  # extraction order (the store's upos)
+attribute is_current, value boolean;
+attribute mem_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+attribute cite_pos, value integer;                 # order of a message among a memory's citations
+
+attribute tag, value string;                       # one instance per distinct tag, shared by every owner
+attribute tag_idf, value double;                   # per-user ln(N / df)
+attribute tag_df, value integer;
+attribute tag_weight, value double;                # idf / the user's largest idf: a shared rare tag's edge weight
+attribute subject_key, value string;               # "<user>|<canonical name>"
+attribute name, value string;                      # canonical subject name
+attribute subj_alias, value string;                   # a surface form the extractor wrote
+attribute subj_df, value integer;                  # memories about the subject
+attribute subj_weight, value double;               # 1 / sqrt(df): a shared subject's edge weight
+attribute weight, value double;
+attribute co_count, value integer;
+attribute mem_count, value integer;
+
+entity memory_space,
+    owns user_key @key,
+    owns mem_count @card(0..1),
+    plays ownership:owner,
+    plays tag_use:space,
+    plays tag_pair:space;
+
+entity message,
+    owns message_id @key,
+    owns base_id @card(1),
+    owns session_key @card(1),
+    owns seq @card(1),
+    owns spos @card(1),
+    owns said_at @card(0..1),
+    owns speaker @card(0..1),
+    owns content @card(1),
+    owns msg_embedding @card(0..1),
+    plays ownership:owned,
+    plays sourcing:evidence;
+
+entity memory,
+    owns mem_id @key,
+    owns mem_text @card(1),
+    owns mem_kind @card(0..1),
+    owns fact_key @card(0..1),
+    owns stated_on @card(0..),
+    owns mem_seq @card(0..1),
+    owns is_current @card(0..1),
+    owns tag @card(0..),
+    owns mem_embedding @card(0..1),
+    plays ownership:owned,
+    plays sourcing:sourced,
+    plays about:memory,
+    plays neighbour:origin,
+    plays neighbour:target;
+
+entity subject,
+    owns subject_key @key,
+    owns name @card(1),
+    owns subj_alias @card(0..),
+    owns subj_df @card(0..1),
+    owns subj_weight @card(0..1),
+    plays ownership:owned,
+    plays about:topic,
+    plays co_subject:member;
+
+relation ownership,
+    relates owner @card(1),
+    relates owned @card(1);
+
+relation sourcing,                                 # one per (memory, message unit)
+    relates sourced @card(1),
+    relates evidence @card(1),
+    owns cite_pos @card(0..1);
+
+relation about,
+    relates memory @card(1),
+    relates topic @card(1);
+
+relation neighbour,                                # directed: the origin's top-k H neighbours above the floor
+    relates origin @card(1),
+    relates target @card(1),
+    owns weight @card(1);
+
+relation co_subject,
+    relates member @card(2),
+    owns co_count @card(1);
+
+relation tag_use,                                  # per-user statistics of one shared tag instance
+    relates space @card(1),
+    owns tag @card(1),
+    owns tag_idf @card(1),
+    owns tag_df @card(1),
+    owns tag_weight @card(1);
+
+relation tag_pair,                                 # two tags on one memory, counted per user
+    relates space @card(1),
+    owns tag @card(2),
+    owns co_count @card(1);
+
+# ---------------------------------------------------------------------------------------------- traversal functions
+# Edges out of a memory, one stream per kind; a query combines them with a disjunction and keeps the max weight.
+fun h_edges($a: memory) -> { memory, double }:
+    match
+        $e isa neighbour, links (origin: $a, target: $b), has weight $w;
+        let $v = $w + 0.0;
+    return { $b, $v };
+
+fun subject_edges($a: memory, $maxdf: integer) -> { memory, double }:
+    match
+        (memory: $a, topic: $s) isa about;
+        $s has subj_df $df, has subj_weight $w;
+        $df > 1; $df <= $maxdf;
+        (memory: $b, topic: $s) isa about;
+        not { $b is $a; };
+        let $v = $w + 0.0;
+    return { $b, $v };
+
+fun tag_edges($a: memory, $minidf: double) -> { memory, double }:
+    match
+        (owner: $sp, owned: $a) isa ownership;
+        $a has tag $t;
+        $u isa tag_use, links (space: $sp), has tag $t, has tag_idf $i, has tag_weight $w;
+        $i >= $minidf;
+        $b isa memory, has tag $t;
+        (owner: $sp, owned: $b) isa ownership;
+        not { $b is $a; };
+        let $v = $w + 0.0;
+    return { $b, $v };
+
+# All three kinds at once (one row per kind that links a and b; the caller keeps the max). A disjunction of plain
+# patterns, each branch ending in its own value assignment (`let ... in f()` in disjunction branches is rejected:
+# CEX7 "cannot be assigned to multiple times in the same branch").
+fun hst_edges($a: memory, $maxdf: integer, $minidf: double) -> { memory, double }:
+    match
+        { $e isa neighbour, links (origin: $a, target: $b), has weight $w1;
+          let $v = $w1 + 0.0; } or
+        { (memory: $a, topic: $s) isa about;
+          $s has subj_df $df, has subj_weight $w2;
+          $df > 1; $df <= $maxdf;
+          (memory: $b, topic: $s) isa about;
+          not { $b is $a; };
+          let $v = $w2 + 0.0; } or
+        { (owner: $sp, owned: $a) isa ownership;
+          $a has tag $t;
+          $u isa tag_use, links (space: $sp), has tag $t, has tag_idf $i, has tag_weight $w3;
+          $i >= $minidf;
+          $b isa memory, has tag $t;
+          (owner: $sp, owned: $b) isa ownership;
+          not { $b is $a; };
+          let $v = $w3 + 0.0; };
+    return { $b, $v };
+
+# The messages a memory cites, with their order among its citations.
+fun evidence_of($m: memory) -> { message, integer }:
+    match
+        $s isa sourcing, links (sourced: $m, evidence: $x), has cite_pos $p;
+        let $v = $p + 0;
+    return { $x, $v };

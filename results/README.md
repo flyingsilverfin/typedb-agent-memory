@@ -4,6 +4,12 @@ Metrics-only outputs collected from local runs by `scripts/collect_results.py`. 
 model answers and anything quoting dataset text stay out of the repository. See the main README for
 the summary and docs/ for methods. Git history records when each file changed.
 
+- `night/n3_graph_crossfit_beam_100k_b1.md`
+- `night/n3_graph_crossfit_beam_100k_p2.md`
+- `night/n3_graph_crossfit_beam_1m_none.md`
+- `night/n3_graph_crossfit_locomo_refined_none.md`
+- `night/n3_graph_crossfit_longmemeval_s_none.md`
+- `night/n3_graph_crossfit_longmemeval_s_p2.md`
 - `stage0/tier0_beam_100k.json`
 - `stage0/tier0_beam_1m.json`
 - `stage0/tier0_locomo_refined.json`

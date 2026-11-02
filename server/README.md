@@ -159,3 +159,4 @@ The planner is cost-based, and its cost model for `cosine_similarity_search` dec
 - `is` inside a disjunction branch fails with `[QPL1]`.
 - A four-branch disjunction with `let` marker assignments per branch crashed the server (`immediate_executor.rs:611`).
 - Function results are not cached per row; avoid calling a function once per candidate inside a large join.
+- `let $b, $w in f($a)` inside disjunction branches is rejected (`[CEX7]`); put the disjunction inside one function.

@@ -69,6 +69,11 @@ write rate and the index size.
 - TypeQL has no logarithm, so IDF weights must be computed by the client (a power-based check in TypeQL matched
   to 7e-10).
 
+- `let $b, $w in f($a)` (a function call binding a stream) inside disjunction branches is rejected (`[CEX7]`);
+  one function containing a disjunction of plain patterns, each branch ending in its own `let`, works.
+- Joining many rows through one shared attribute instance is slower than an explicit relation: storing tag edges
+  as relations cut a shared-rare-tag traversal from 124 to 79 ms (one hop) and from 191 to 99 ms (two hops).
+
 ## What worked
 
 The Stage 1 soak (stopped at 7 of 12 hours) wrote 1,094,541 messages for 1,826 users at AML's concurrency with
