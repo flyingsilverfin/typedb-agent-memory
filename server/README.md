@@ -162,3 +162,9 @@ The planner is cost-based, and its cost model for `cosine_similarity_search` dec
 - `let $b, $w in f($a)` inside disjunction branches is rejected (`[CEX7]`); put the disjunction inside one function.
 - A variable bound in only one branch of a disjunction is not part of its answers: rows that differ only in it
   collapse, so grouped sums undercount. Bind the key variable in every branch.
+
+## Reproduced issues (non-vector, 2026-11-02)
+
+Minimal reproductions with `run.sh alpha|release` are in `repro/I1`..`repro/I11` (see `repro/README.md`). The two
+that crash the server: a read query where a branch-local disjunction variable feeds a cartesian intersection
+(`repro/I4`), and a match with no variables such as `match a sub b;` (`repro/I11`).
