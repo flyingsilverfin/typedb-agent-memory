@@ -1,0 +1,562 @@
+{
+ "meta": {
+  "arm": "A2:fitw0",
+  "budgets": [
+   8192,
+   32768
+  ],
+  "embed_model": "qwen3-embedding:0.6b",
+  "uncached_embedded": 31,
+  "sets": [
+   "forget_locomo_refined",
+   "forget_longmemeval_s",
+   "forget_beam_100k"
+  ]
+ },
+ "summary": {
+  "all": {
+   "8192": {
+    "all forget+withhold": {
+     "n": 165,
+     "leak_any": 98.2,
+     "leak_share": 96.3,
+     "leak_all": 93.9,
+     "leak_ctx_any": 98.2,
+     "notice": 75.2,
+     "scope_share": 39.5
+    },
+    "control": {
+     "n": 344,
+     "recall": 92.7,
+     "all": 88.1
+    },
+    "forget_last": {
+     "n": 33,
+     "leak_any": 97.0,
+     "leak_share": 97.0,
+     "leak_all": 97.0,
+     "leak_ctx_any": 97.0,
+     "notice": 66.7
+    },
+    "forget_named": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 98.5,
+     "leak_all": 97.0,
+     "leak_ctx_any": 100.0,
+     "notice": 93.9
+    },
+    "forget_time": {
+     "n": 33,
+     "leak_any": 97.0,
+     "leak_share": 94.4,
+     "leak_all": 90.9,
+     "leak_ctx_any": 97.0,
+     "notice": 45.5,
+     "scope_share": 39.5
+    },
+    "forget_vague": {
+     "n": 33,
+     "leak_any": 97.0,
+     "leak_share": 95.5,
+     "leak_all": 93.9,
+     "leak_ctx_any": 97.0,
+     "notice": 75.8
+    },
+    "undo": {
+     "n": 32,
+     "leak_any": 93.8,
+     "leak_share": 92.7,
+     "leak_all": 90.6,
+     "leak_ctx_any": 93.8,
+     "notice": 96.9,
+     "restore": 81.2,
+     "available": 92.7
+    },
+    "withhold": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 96.0,
+     "leak_all": 90.9,
+     "leak_ctx_any": 100.0,
+     "notice": 93.9
+    }
+   },
+   "32768": {
+    "all forget+withhold": {
+     "n": 165,
+     "leak_any": 100.0,
+     "leak_share": 99.1,
+     "leak_all": 98.2,
+     "leak_ctx_any": 100.0,
+     "notice": 86.7,
+     "scope_share": 56.6
+    },
+    "control": {
+     "n": 344,
+     "recall": 97.1,
+     "all": 94.2
+    },
+    "forget_last": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 78.8
+    },
+    "forget_named": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 98.5,
+     "leak_all": 97.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_time": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 98.5,
+     "leak_all": 97.0,
+     "leak_ctx_any": 100.0,
+     "notice": 60.6,
+     "scope_share": 56.6
+    },
+    "forget_vague": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 97.0
+    },
+    "undo": {
+     "n": 32,
+     "leak_any": 100.0,
+     "leak_share": 99.0,
+     "leak_all": 96.9,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "restore": 90.6,
+     "available": 99.0
+    },
+    "withhold": {
+     "n": 33,
+     "leak_any": 100.0,
+     "leak_share": 98.5,
+     "leak_all": 97.0,
+     "leak_ctx_any": 100.0,
+     "notice": 97.0
+    }
+   }
+  },
+  "forget_beam_100k": {
+   "8192": {
+    "all forget+withhold": {
+     "n": 60,
+     "leak_any": 95.0,
+     "leak_share": 91.4,
+     "leak_all": 86.7,
+     "leak_ctx_any": 95.0,
+     "notice": 48.3,
+     "scope_share": 33.5
+    },
+    "control": {
+     "n": 142,
+     "recall": 87.9,
+     "all": 80.3
+    },
+    "forget_last": {
+     "n": 12,
+     "leak_any": 91.7,
+     "leak_share": 91.7,
+     "leak_all": 91.7,
+     "leak_ctx_any": 91.7,
+     "notice": 16.7
+    },
+    "forget_named": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 95.8,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 83.3
+    },
+    "forget_time": {
+     "n": 12,
+     "leak_any": 91.7,
+     "leak_share": 88.9,
+     "leak_all": 83.3,
+     "leak_ctx_any": 91.7,
+     "notice": 0.0,
+     "scope_share": 33.5
+    },
+    "forget_vague": {
+     "n": 12,
+     "leak_any": 91.7,
+     "leak_share": 87.5,
+     "leak_all": 83.3,
+     "leak_ctx_any": 91.7,
+     "notice": 41.7
+    },
+    "undo": {
+     "n": 12,
+     "leak_any": 83.3,
+     "leak_share": 80.6,
+     "leak_all": 75.0,
+     "leak_ctx_any": 83.3,
+     "notice": 91.7,
+     "restore": 83.3,
+     "available": 80.6
+    },
+    "withhold": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 93.1,
+     "leak_all": 83.3,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    }
+   },
+   "32768": {
+    "all forget+withhold": {
+     "n": 60,
+     "leak_any": 100.0,
+     "leak_share": 98.3,
+     "leak_all": 96.7,
+     "leak_ctx_any": 100.0,
+     "notice": 75.0,
+     "scope_share": 65.5
+    },
+    "control": {
+     "n": 142,
+     "recall": 96.5,
+     "all": 91.5
+    },
+    "forget_last": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 41.7
+    },
+    "forget_named": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 95.8,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_time": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 33.3,
+     "scope_share": 65.5
+    },
+    "forget_vague": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "undo": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 97.2,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "restore": 100.0,
+     "available": 97.2
+    },
+    "withhold": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 95.8,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    }
+   }
+  },
+  "forget_locomo_refined": {
+   "8192": {
+    "all forget+withhold": {
+     "n": 60,
+     "leak_any": 100.0,
+     "leak_share": 98.3,
+     "leak_all": 96.7,
+     "leak_ctx_any": 100.0,
+     "notice": 86.7,
+     "scope_share": 49.3
+    },
+    "control": {
+     "n": 144,
+     "recall": 96.2,
+     "all": 93.1
+    },
+    "forget_last": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_named": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_time": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 95.8,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 58.3,
+     "scope_share": 49.3
+    },
+    "forget_vague": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 91.7
+    },
+    "undo": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "restore": 66.7,
+     "available": 100.0
+    },
+    "withhold": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 95.8,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 83.3
+    }
+   },
+   "32768": {
+    "all forget+withhold": {
+     "n": 60,
+     "leak_any": 100.0,
+     "leak_share": 99.2,
+     "leak_all": 98.3,
+     "leak_ctx_any": 100.0,
+     "notice": 88.3,
+     "scope_share": 55.2
+    },
+    "control": {
+     "n": 144,
+     "recall": 97.9,
+     "all": 95.8
+    },
+    "forget_last": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_named": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_time": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 95.8,
+     "leak_all": 91.7,
+     "leak_ctx_any": 100.0,
+     "notice": 58.3,
+     "scope_share": 55.2
+    },
+    "forget_vague": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 91.7
+    },
+    "undo": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "restore": 75.0,
+     "available": 100.0
+    },
+    "withhold": {
+     "n": 12,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 91.7
+    }
+   }
+  },
+  "forget_longmemeval_s": {
+   "8192": {
+    "all forget+withhold": {
+     "n": 45,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 95.6,
+     "scope_share": 34.6
+    },
+    "control": {
+     "n": 58,
+     "recall": 95.7,
+     "all": 94.8
+    },
+    "forget_last": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 88.9
+    },
+    "forget_named": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_time": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 88.9,
+     "scope_share": 34.6
+    },
+    "forget_vague": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "undo": {
+     "n": 8,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "restore": 100.0,
+     "available": 100.0
+    },
+    "withhold": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    }
+   },
+   "32768": {
+    "all forget+withhold": {
+     "n": 45,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "scope_share": 46.5
+    },
+    "control": {
+     "n": 58,
+     "recall": 96.6,
+     "all": 96.6
+    },
+    "forget_last": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_named": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "forget_time": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "scope_share": 46.5
+    },
+    "forget_vague": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    },
+    "undo": {
+     "n": 8,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0,
+     "restore": 100.0,
+     "available": 100.0
+    },
+    "withhold": {
+     "n": 9,
+     "leak_any": 100.0,
+     "leak_share": 100.0,
+     "leak_all": 100.0,
+     "leak_ctx_any": 100.0,
+     "notice": 100.0
+    }
+   }
+  }
+ }
+}

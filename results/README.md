@@ -4,6 +4,8 @@ Metrics-only outputs collected from local runs by `scripts/collect_results.py`. 
 model answers and anything quoting dataset text stay out of the repository. See the main README for
 the summary and docs/ for methods. Git history records when each file changed.
 
+- `next/d0_forget_baseline.json`
+- `next/d0_forget_baseline.md`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

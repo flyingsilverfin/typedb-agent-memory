@@ -156,6 +156,9 @@ def main() -> int:
     for f in sorted(glob.glob(str(RUNS / "lex" / "report*.md"))):
         p = OUT / "night" / ("n1_lex_" + Path(f).name)
         note(copy(Path(f), p), p)
+    for src, name in (("probes/baseline/summary.md", "d0_forget_baseline.md"), ("probes/baseline/summary.json", "d0_forget_baseline.json")):
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):
