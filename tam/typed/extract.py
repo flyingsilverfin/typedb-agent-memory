@@ -178,6 +178,133 @@ _EX3_OUT = {"statements": [
 EXAMPLES = [(_EX1_IN, _EX1_OUT), (_EX2_IN, _EX2_OUT), (_EX3_IN, _EX3_OUT)]
 
 
+# ------------------------------------------------------------------------------------------------ P2: prompt v4
+# v4 = prompt v3 + a `tags` field (docs/STAGE3_TAGS.md's recommendation: 3-6 tags naming the thing and the
+# attribute, numbers kept inside names, tags shown with KNOWN KEYS reused), for gpt-4o-mini with OpenAI's strict
+# structured output. v3 above is unchanged, so B0.2 / B1 replies replay exactly as before.
+PROMPT_VERSION_V4 = "v4"
+MAX_TAGS = 6
+
+
+def _strict(schema):
+    """OpenAI strict mode: every object lists all its properties as required and allows no others."""
+    if isinstance(schema, dict):
+        out = {k: _strict(v) for k, v in schema.items()}
+        if out.get("type") == "object" and "properties" in out:
+            out["additionalProperties"] = False
+            out["required"] = list(out["properties"])
+        return out
+    if isinstance(schema, list):
+        return [_strict(x) for x in schema]
+    return schema
+
+
+def _with_tags(schema: dict) -> dict:
+    item = schema["properties"]["statements"]["items"]
+    props = {}
+    for k, v in item["properties"].items():          # tags just before updates: the order OpenAI emits
+        if k == "updates":
+            props["tags"] = {"type": "array", "items": {"type": "string"}}
+        props[k] = v
+    new_item = dict(item, properties=props, required=list(props))
+    return {**schema, "properties": {"statements": {**schema["properties"]["statements"], "items": new_item}}}
+
+
+SCHEMA_V4 = _strict(_with_tags(SCHEMA))
+
+_TAGS_RULE = """- tags: 3 to 6 short lowercase tags naming what the statement is about, most specific first: the specific thing (a project or a part of it, a person, a place, a pet, an event, a tool: "dashboard api", "sprint 1", "contact form", "rachel", "flask-login") and the attribute ("response time", "deadline", "card count", "home city"), plus the larger thing it belongs to when there is one ("portfolio site"). Keep numbers inside names ("sprint 1", never just "sprint"); never a bare number, amount or date, never "user" or the user's name. Names of tools, people, places and organisations are good tags. REUSE the exact tags shown with KNOWN KEYS when the statement is about the same thing or attribute, and give a never-claim the same tags as a statement that the user did it.
+"""
+_V3_KNOWN = "KNOWN KEYS lists what earlier chunks said, with a description of each; it is only there so you reuse the right key."
+_V4_KNOWN = ("KNOWN KEYS lists what earlier chunks said, with a description and the tags of each; it is only there "
+             "so you reuse the right key and tags.")
+assert _V3_KNOWN in SYSTEM and "\n- updates:" in SYSTEM
+SYSTEM_V4 = SYSTEM.replace(_V3_KNOWN, _V4_KNOWN).replace("\n- updates:", "\n" + _TAGS_RULE.rstrip("\n") + "\n- updates:")
+
+
+def _add_known_tags(ex_in: str, tags: dict) -> str:
+    """Append "[tags: ...]" to the example's KNOWN KEYS lines (as TypedStore.key_list(show_tags=True) writes)."""
+    out = []
+    for line in ex_in.split("\n"):
+        key = line.split(" ", 1)[0]
+        if key in tags:
+            line += "  [tags: " + "; ".join(tags[key]) + "]"
+        out.append(line)
+    return "\n".join(out)
+
+
+def _tagged(doc: dict, tags: list[list[str]]) -> dict:
+    sts = []
+    for st, tg in zip(doc["statements"], tags):
+        d = {}
+        for k, v in st.items():
+            if k == "updates":
+                d["tags"] = tg
+            d[k] = v
+        sts.append(d)
+    assert len(sts) == len(tags)
+    return {"statements": sts}
+
+
+EXAMPLES_V4 = [
+    (_add_known_tags(_EX1_IN, {"sam|employer": ["sam", "employer", "bosch"],
+                               "user|dog_name": ["dog", "dog name", "rex"],
+                               "user|home_city": ["home city", "berlin", "residence"],
+                               "user|hobby": ["hobby", "tennis", "sport"],
+                               "user|morning_routine": ["morning routine", "running", "exercise"]}),
+     _tagged(_EX1_OUT, [["home city", "munich", "residence", "relocation"], ["relocation", "munich", "sam", "siemens"],
+                        ["sam", "employer", "siemens"], ["home city", "hamburg", "residence"],
+                        ["hobby", "tennis", "sport"], ["hobby", "bouldering", "climbing", "sport"]])),
+    (_add_known_tags(_EX2_IN, {"portfolio_site|card_count": ["portfolio gallery", "project cards", "card count"],
+                               "portfolio_site|layout_width_px": ["portfolio site", "layout", "layout width"],
+                               "portfolio_site|css_framework": ["portfolio site", "css framework", "tailwind"],
+                               "search_api|response_time_ms": ["search api", "response time", "latency"],
+                               "user|meeting_timezone": ["meetings", "timezone", "schedule"]}),
+     _tagged(_EX2_OUT, [["portfolio gallery", "project cards", "card count"],
+                        ["portfolio site", "unit tests", "testing"],
+                        ["portfolio site", "test runner", "vitest", "jest", "testing"],
+                        ["search api", "response time", "latency"], ["demo day", "date", "schedule"],
+                        ["portfolio site", "css framework", "tailwind"]])),
+    (_add_known_tags(_EX3_IN, {"party|cupcake_order_count": ["party", "cupcake order", "order count"],
+                               "party|date": ["party", "party date", "schedule"],
+                               "sam|employer": ["sam", "employer", "siemens"],
+                               "user|allergy": ["allergy", "peanuts", "food allergy"],
+                               "user|home_city": ["home city", "munich", "residence"]}),
+     _tagged(_EX3_OUT, [["party", "cupcake order", "order count"], ["allergy", "shellfish", "food allergy"],
+                        ["sam", "employer", "job"]])),
+]
+for _ex_in, _ in EXAMPLES_V4:
+    assert _ex_in.count("[tags: ") == 5, _ex_in
+
+
+_TAG_SPACE = re.compile(r"\s+")
+
+
+def norm_tags(raw) -> list[str]:
+    """The model's tags: lowercased, whitespace collapsed, empty, "user" and duplicates dropped, at most 6."""
+    out: list[str] = []
+    for t in raw or []:
+        t = _TAG_SPACE.sub(" ", str(t)).strip().strip(".,;:").lower()
+        if t and t not in ("user", "the user") and t not in out:
+            out.append(t)
+    return out[:MAX_TAGS]
+
+
+OPENAI_URL = "https://api.openai.com/v1"
+OPENAI_EXTRACTOR = "gpt-4o-mini-2024-07-18"     # AML's reader model and version
+
+
+def openai_chat(model: str = OPENAI_EXTRACTOR, timeout: float = 300.0):
+    """The paid extractor: gpt-4o-mini through tam.models.ChatModel (so tam.spend logs and caps every call). The
+    API key comes from the environment variable TAM_OPENAI_API_KEY only; it is never logged or written. The
+    embedder keeps TAM_MODEL_URL (local Ollama), which is why the key is not passed as TAM_MODEL_API_KEY."""
+    import os
+    from tam.models import ChatModel
+    key = os.environ.get("TAM_OPENAI_API_KEY", "")
+    if not key:
+        raise RuntimeError("TAM_OPENAI_API_KEY is not set")
+    return ChatModel(model=model, base_url=OPENAI_URL, api_key=key, timeout=timeout)
+
+
 @dataclass
 class ChunkMessage:
     content: str
@@ -201,7 +328,15 @@ def render_chunk(msgs: list[ChunkMessage], key_lines: list[str], user_name: Opti
     return "\n".join(lines)
 
 
-def build_messages(chunk_text: str) -> list[dict]:
+def build_messages(chunk_text: str, prompt: str = "v3") -> list[dict]:
+    if prompt == "v4":
+        # OpenAI's structured output emits properties in the schema's order, so the v4 examples keep that order
+        out = [{"role": "system", "content": SYSTEM_V4}]
+        for ex_in, ex_out in EXAMPLES_V4:
+            out.append({"role": "user", "content": ex_in})
+            out.append({"role": "assistant", "content": json.dumps(ex_out, ensure_ascii=False)})
+        out.append({"role": "user", "content": chunk_text})
+        return out
     out = [{"role": "system", "content": SYSTEM}]
     for ex_in, ex_out in EXAMPLES:
         out.append({"role": "user", "content": ex_in})
@@ -284,7 +419,7 @@ def validate(doc, n_msgs: int) -> tuple[list[Statement], list[str]]:
                              tense=tense, time_expr=expr, start=start, end=end, precision=prec,
                              correction=bool(r.get("correction")), targets=targets, evidence=ev,
                              subjects=[str(x) for x in (r.get("subjects") or []) if str(x).strip()][:6],
-                             updates=_s(r.get("updates"))))
+                             updates=_s(r.get("updates")), tags=norm_tags(r.get("tags"))))
     return out, issues
 
 
@@ -444,21 +579,26 @@ def postprocess(doc, msgs: list[ChunkMessage], known: set = frozenset(), user_na
 
 
 class Extractor:
-    def __init__(self, chat=None, max_tokens: int = 3000, user_only: bool = True, keep_changes: bool = True):
+    def __init__(self, chat=None, max_tokens: int = 3000, user_only: bool = True, keep_changes: bool = True,
+                 prompt: str = "v3"):
+        """prompt: "v3" (B0.2, local Ollama) or "v4" (P2: v3 + tags, OpenAI strict schema)."""
         if chat is None:
             from tam.models import ChatModel
             chat = ChatModel()
+        if prompt not in ("v3", "v4"):
+            raise ValueError(prompt)
         self.chat = chat
         self.max_tokens = max_tokens
         self.user_only = user_only
         self.keep_changes = keep_changes
+        self.prompt = prompt
 
     def extract(self, msgs: list[ChunkMessage], key_lines: list[str], user_name: Optional[str],
                 known: set = frozenset()) -> Extraction:
         prompt = render_chunk(msgs, key_lines, user_name)
         t0 = time.time()
-        res = self.chat.chat(build_messages(prompt), temperature=0.0, max_tokens=self.max_tokens,
-                             json_schema=SCHEMA, schema_name="statements")
+        res = self.chat.chat(build_messages(prompt, self.prompt), temperature=0.0, max_tokens=self.max_tokens,
+                             json_schema=SCHEMA_V4 if self.prompt == "v4" else SCHEMA, schema_name="statements")
         stmts, issues = postprocess(res.text, msgs, known, [user_name] if user_name else [], self.user_only,
                                     self.keep_changes)
         return Extraction(stmts, issues, res.text, res.prompt_tokens, res.completion_tokens, time.time() - t0)

@@ -148,6 +148,8 @@ def main() -> int:
                       ("norm/blind2/score.json", "n2_norm_blind_round2.json")):
         p = OUT / "stage3" / name
         note(copy(RUNS / src, p), p)
+    p = OUT / "stage3" / "p2_real_models_report.md"
+    note(copy(RUNS / "typed" / "p2" / "report.md", p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

@@ -266,3 +266,86 @@ def timeline_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[str, n
         out.sort(key=lambda x: x[0])
     return [l for _, l in out]
 
+
+
+# ------------------------------------------------------------------------------------------------ tag groups (v4t)
+def _said_entry(m: dict) -> str:
+    """One statement of a tag group: its sentence, with an explicit start, when it was said, and "ended" for a
+    statement about the past (as a v3c timeline entry, but always the sentence: the group mixes keys)."""
+    when = []
+    st = m.get("start") or {}
+    if st.get("source") == "explicit" and st.get("label"):
+        when.append(f"from {st['label']}")
+    stated = m.get("stated") or []
+    if stated:
+        when.append("said " + stated[0] + (f", again {', '.join(stated[1:3])}" if len(stated) > 1 else ""))
+    if m.get("tense") == "past":
+        when.append("ended")
+    return f"{_sentence(m)} ({'; '.join(when)})" if when else _sentence(m)
+
+
+def tag_group_lines(view: StoreView, query_vec: np.ndarray, mem_vecs: dict[str, np.ndarray], nbh, n: int = 10,
+                    k: int = 3, floor: float = 0.5, order: str = "score", pos: Optional[dict] = None,
+                    max_label_tags: int = 3) -> list[Line]:
+    """v4t (P2): for the memories most similar to the question, one line per memory holding it and its top-k
+    neighbours by H (tam/typed/tagged.py: 0.5 tag overlap + 0.5 text cosine) at or above `floor`, in the order the
+    user said them (latest mention last, marked latest), labelled by the tags they share. A memory already shown in
+    an earlier line is not repeated; identical sentences are one entry. No link decision: every statement stays
+    visible with its date and the reader picks. order="date" puts the lines in the order their first statement was
+    said (event-ordering questions). `nbh` is a tagged.Neighbourhood over the same store."""
+    live = [m for m in view.dump["memories"] if m["mid"] not in view.retracted and m["mid"] in mem_vecs
+            and m["mid"] in nbh.index]
+    if not live:
+        return []
+    scores = np.array([float(mem_vecs[m["mid"]] @ query_vec) for m in live])
+    rank = np.argsort(-scores, kind="stable")
+
+    def last_said(m):
+        if pos:
+            ps = [pos[e] for e in m["evidence"] if e in pos]
+            if ps:
+                return max(ps)
+        return ((m.get("stated") or [""])[-1], m.get("upos", 0))
+
+    def first_said(m):
+        return ((m.get("stated") or [""])[0], m.get("upos", 0))
+
+    shown: set = set()
+    out = []
+    for i in rank:
+        m = live[int(i)]
+        if m["mid"] in shown:
+            continue
+        group = [m] + [view.mem[x] for x in nbh.neighbours(m["mid"], k, floor, exclude=shown | {m["mid"]})
+                       if x not in view.retracted]
+        seen_text, members = set(), []
+        for g in group:
+            t = " ".join(g["text"].lower().split())
+            if t not in seen_text:
+                seen_text.add(t)
+                members.append(g)
+        shown.update(g["mid"] for g in group)
+        members.sort(key=last_said)
+        counts: dict = {}
+        for g in members:
+            for t in nbh.tags.get(g["mid"], []):
+                counts[t] = counts.get(t, 0) + 1
+        top_tags = nbh.tags.get(m["mid"], [])
+        shared = sorted((t for t, c in counts.items() if c >= 2 and len(members) > 1),
+                        key=lambda t: (-counts[t], -nbh.idf.get(t, 0.0), t))
+        label_tags = [t for t in shared if not any(t != o and t in o.split() for o in shared)][:max_label_tags]
+        if not label_tags:
+            label_tags = [t for t in (m.get("tags") or [])][:2] or [_label(m["slot"])]
+        entries = [_said_entry(g) for g in members]
+        if len(entries) > 1:
+            entries[-1] = entries[-1][:-1] + ", latest)" if entries[-1].endswith(")") else entries[-1] + " (latest)"
+            head = f"[Memory, related statements in the order said; {', '.join(label_tags)}]"
+        else:
+            head = f"[Memory; {', '.join(label_tags)}]"
+        out.append((min(first_said(g) for g in members),
+                    Line(m["mid"], float(scores[i]), f"{head} " + " → ".join(entries))))
+        if len(out) >= n:
+            break
+    if order == "date":
+        out.sort(key=lambda x: x[0])
+    return [l for _, l in out]

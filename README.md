@@ -79,7 +79,12 @@ labelled update or contradiction far better than today's keys: rarity-weighted t
 similarity ranks it first for 49% of pairs, against 25% for exact keys and 35% for text similarity (held-out
 users: MRR 0.53 vs 0.46 for text). Embedding similarity between single tags added nothing. In TypeDB, tags are
 shared attribute instances and the overlap is one join with a weighted count (top-10 parity with Python on 200
-of 200 memories, 42 ms median). See [docs/STAGE3_TAGS.md](docs/STAGE3_TAGS.md). Ontology-grounded keys (O1: 6,775 schema.org and
+of 200 memories, 42 ms median). See [docs/STAGE3_TAGS.md](docs/STAGE3_TAGS.md). With AML's real model for both extraction
+and reading ([P2](results/stage3/p2_real_models_report.md), gpt-4o-mini at 117,760 tokens, 528 questions on BEAM
+100K and LongMemEval-S), timelines again missed the pre-registered criteria: +3.5 [−0.7, +7.8] on 238 targeted
+questions, +1.1 [−2.4, +4.7] on 290 others. BEAM contradiction questions gained significantly (+5.6 to +6.2).
+gpt-4o-mini's extraction was not more precise than the local model's. P2 ran at the full budget, which P1 later
+showed hurts this reader. Night experiments on typed values in TypeDB: [docs/NIGHT_NORM.md](docs/NIGHT_NORM.md). Ontology-grounded keys (O1: 6,775 schema.org and
 Wikidata concepts loaded into TypeDB as data, with the extractor choosing from a similarity-retrieved menu) were
 no better than free keys on a one-conversation BEAM pilot: general vocabularies lack project attributes, so only
 11 of 40 chosen properties fit. See [docs/STAGE3.md](docs/STAGE3.md) and

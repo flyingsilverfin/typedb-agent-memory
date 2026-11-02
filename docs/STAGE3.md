@@ -27,7 +27,346 @@ proposed below.
 | `scripts/typed_review_blind.py` | B0: a blind review set (new sample + Phase A controls, shuffled, renamed) and its key |
 | `scripts/typed_pairs.py` | B0: were the statement pairs behind the BEAM contradiction questions linked? |
 | `scripts/typed_b1.py` | B1: extraction over all BEAM 100K users, items, timeline lines, Tier 1 for both arms, paired report; resumable |
+| `scripts/typed_p2.py` | P2: gpt-4o-mini extraction (prompt v4), A2 fitw0 items at 117,760, v3c and v4t lines, the reader through the OpenAI Batch API into the Tier 1 cache, the local judge, the paired report; resumable |
+| `scripts/typed_p2_pairs.py`, `scripts/typed_p2_blind.py` | P2: pair recall with the real tags and the v4t floor; the blind 40-memory review (30 P2 + 10 local controls) |
+| `tam/typed/tagged.py` | P2: real-tag sets and the E / T / H neighbour matrices (tam/tags scoring, read-only) |
 | `runs/typed/` | `sample/` (Phase A, config v1), `b0/sample/` (v2), `b02/v3a/`, `b02/v3b/`, `b02/v3c/` (B0.2 and v3c, one shared model pass), each round's `review_blind.md`, `labels_blind.json`, `blind/key.json`; smokes in `smoke/`, `b0/smoke_dedup/`, `b02/smoke_v3a/`, `b02/smoke_v3b/`, `b02/smoke_v3c/` |
+
+## P2: the real model (gpt-4o-mini) for extraction and reading, at AML's budget (pre-registered success not met)
+
+**Pre-registered success not met.** Stage 3 re-run with AML's real model (gpt-4o-mini-2024-07-18) as extractor
+and reader at AML's budget (117,760 tokens), on all 400 BEAM 100K questions and 128 LongMemEval-S questions (78
+knowledge-update, 50 no-harm), judge local; $18.94 of the $20 budget.
+
+* **Neither typed arm passes.** v4t (tag-group lines, primary): target +3.5 points [−0.7, +7.8] on 238 questions,
+  no harm +1.1 [−2.4, +4.7] on 290. v3c (B1's slot timelines): target +2.6 [−2.0, +7.1], no harm +0.1 [−3.5,
+  +3.6]. All four point estimates are positive; the target gain is the size B1 saw with local models (+3.3).
+* **Contradictions are the one clear gain** (BEAM +5.6 [+1.9, +9.4] v4t, +6.2 [+2.5, +10.0] v3c): with both sides
+  in one line, gpt-4o-mini states the user's own claim and earns partial credit, though it never says "you said
+  both". Knowledge updates +4 to +8 (n.s.); temporal and event ordering flat; preferences −5 to −7 on BEAM.
+  **Abstention is no longer hurt** (BEAM +5 / +10, against −10 with B1's local reader).
+* **v4t's no-harm miss comes from AML's 100-item cap on LongMemEval-S**: ten line items push ten items, and with
+  them labelled evidence, out of full lists (evidence in context 0.992 → 0.928). Exploratory, after the results:
+  the same lines as one item keep the evidence; then LongMemEval-S no harm is +2.0 and, pooled with BEAM, target
+  +4.4 [+0.1, +8.6], no harm +2.1 [−1.1, +5.5]. Post hoc, to be confirmed on fresh questions.
+* **gpt-4o-mini is not a better extractor here**: 30% fewer, shorter memories at $0.00091 per Add, about as precise
+  as the local model on a blind 30-memory check (43–50% correct, 13–17% wrong; local 38% / 14%). Its `tags` are
+  weak (generic words, numbers dropped): with them H reaches r@1 0.388 / MRR 0.518, short of T1's bar (0.55 / 0.65)
+  and no better than tags derived in code, so v4t's pre-registered selection grouped by derived tags.
+
+### Pre-registration (written 2026-11-01 18:44 UTC, before any P2 Tier 1 answer was read; only a 2-question plumbing batch was in flight)
+
+* **Arms**, all at AML's reader budget of 117,760 o200k tokens: **A2 fitw0** (the baseline: the Stage 2 arm's
+  items, the 355 dumped BEAM questions plus 45 rebuilt, and the LongMemEval-S questions likewise); **+ v3c** (B1's
+  top-10 slot timelines); **+ v4t** (top-10 tag-group lines: each of the memories nearest the question with its top
+  3 neighbours by H at or above a floor, in the order said, labelled by shared tags). Lines take their budget from
+  the end of the A2 list (`render.prepend`). The v4t tag variant and floor are fixed on the odd BEAM users by the
+  rule in `scripts/typed_p2_pairs.py` (largest floor keeping 90% of the pairs joined with no floor) before any
+  answer is read.
+* **Models**: extraction and reading by gpt-4o-mini-2024-07-18 at temperature 0 (extraction: prompt v4 = v3 +
+  `tags`, strict JSON schema, one call per Add; reading: AML's templates and max_tokens, through the OpenAI Batch
+  API with the request bodies the synchronous reader sends, answers put in the Tier 1 call cache); judge qwen3:14b
+  on the Mac (local stand-in for AML's Qwen3-14B), thinking off; embeddings qwen3-embedding:0.6b, local and cached
+  (AML's text-embedding-v4 is not available to us).
+* **Questions**: BEAM 100K, all 400. LongMemEval-S: the 78 knowledge-update questions and a no-harm sample of
+  **50** other questions (a seeded shuffle of the 422 others, seed 0, its first 50; their 50 users are extracted
+  like the 78). The brief asked for 100; the extra 50 users' extraction (about $2.5) does not fit the $20 budget
+  next to three arms on BEAM at 117,760 (about $9 at the Batch price), so the sample is 50.
+* **Sets**: **target** = BEAM knowledge_update 40 + contradiction 40 + temporal 80 (temporal_reasoning and
+  event_ordering) + LongMemEval-S knowledge-update 78 = 238 questions. **No harm** = the other 240 BEAM questions +
+  the 50 LongMemEval-S sample = 290.
+* **Success, per typed arm against A2 fitw0** (paired bootstrap over questions, 10,000 resamples, seed 0, scores as
+  points of mean s_i): the target gain's 95% interval lies above 0, **and** the no-harm interval's lower end is not
+  below −2 points. v4t is the primary arm; v3c is the B1 replication with the real models; no correction for the
+  two comparisons. v3c is dropped on LongMemEval-S first if the budget runs short (the brief's order); its sets are
+  then BEAM-only (160 target, 240 no harm), and a LongMemEval-S run of v3c, if budget remains, is reported as a
+  secondary pooled analysis.
+* **Reported besides** (not part of the criterion): each dataset alone, every BEAM ability and LongMemEval-S
+  category, abstention (BEAM's 40 and the LongMemEval-S `_abs` questions in the sets), evidence in context.
+
+### Run and cost
+
+```
+TAM_OPENAI_API_KEY="$(cat var/secrets/openai_api_key)" .venv/bin/python scripts/typed_p2.py pilot      # 2 BEAM users
+TAM_OPENAI_API_KEY=... .venv/bin/python scripts/typed_p2.py extract --noharm 50 --limit 19   # 148 users, resumable
+.venv/bin/python scripts/typed_p2.py items && .venv/bin/python scripts/typed_p2_pairs.py     # items at 117,760; pairs, v4t floor
+.venv/bin/python scripts/typed_p2.py lines                                                     # v3c and v4t lines, prepended
+TAM_OPENAI_API_KEY=... .venv/bin/python scripts/typed_p2.py read                               # reader via the Batch API -> Tier 1 cache
+.venv/bin/python scripts/typed_p2.py judge --wait && .venv/bin/python scripts/typed_p2.py report   # local judge, paired report
+.venv/bin/python scripts/typed_p2_blind.py make|score; .venv/bin/python scripts/typed_p2.py xcompare|moved
+.venv/bin/python scripts/typed_p2.py lines1     # exploratory: v4t's lines as one item (LongMemEval-S)
+```
+
+Outputs in `runs/typed/p2/`: `stores/<user>/` (replies, store dumps), `items/` (the arms' item lists),
+`lines_<ds>.jsonl`, `pairs/`, `blind/`, `batches.jsonl` and `batch_keys/` (every reader batch and its call-cache
+keys), `t1_<ds>/` (Tier 1 rows), `report.json` / `report.md` (pre-registered), `report_explore_lme.*` (the
+one-item arm), `moved_<arm>.md`, `extract_compare.json`, `STAGE3_prereg_snapshot.md` (this file as pre-registered).
+
+| Step | Calls | Tokens (prompt / of which cached / completion) | USD (tag) |
+| --- | ---: | --- | ---: |
+| Extraction, BEAM 100K, 20 users (incl. the 2-user pilot) | 1,031 | 6,210 / ≈ 3,000 / 348 per call | 0.94 |
+| Extraction, LongMemEval-S, 78 knowledge-update users | 4,796 | 6,339 / ≈ 3,000 / 319 per call | 4.37 |
+| Extraction, LongMemEval-S, 50 no-harm users | 3,093 | 6,347 / ≈ 3,000 / 316 per call | 2.81 |
+| Extraction, all (+1 schema check) | 8,921 | 56.4M / 27.6M / 2.87M | **8.12** (p2-extract) |
+| Reader, BEAM 100K, 3 arms × 400 | 1,200 | 118.7M / 0 / 70K (99K per prompt) | 8.92 |
+| Reader, LongMemEval-S, 3 arms × 128 (incl. 8 calls redone, see caveats) | 393 | 18.8M / 0 / 5.2K (49K per prompt) | 1.42 |
+| Reader, LongMemEval-S, exploratory one-item v4t, 128 | 128 | 6.4M / 0 | 0.48 |
+| Reader, all (Batch API, half price) | 1,721 | 143.9M / 0 / 80K | **10.82** (p2-read) |
+| **P2 total** | | | **18.94** of the $20 budget |
+
+Extraction ran synchronously through `tam.models._post` (tam.spend logged and capped every call), 8 users in
+flight, 2.9–3.3 s per call (median), no model errors, 0 invalid JSON, 0 replies at the 3,000-token cap; 49 + 472 + 277
+Adds without a user message got no call, as in B1 (135 calls of 5 no-harm users were first refused by the
+script's own step limit, which counts input at the uncached price, and were made on a rerun before any lines were
+read; see caveats). About half of every prompt was a cache hit (the 3,900-token system
+prompt and examples), which put the extractor at **$0.00091 per Add** on both datasets.
+Wall clock: 2.7 min pilot, 49 min for BEAM + 78 users, 24 + 4 min for the 50 no-harm users. The reader ran through
+the **OpenAI Batch API** (half the price; the synchronous reader would have cost $21.6 for the same calls, more
+than the budget): the request bodies are exactly the ones `tam/tier1` sends (`OpenAICompat`), each answer was put
+in the Tier 1 call cache under the key the synchronous reader would use, and the judge phase then ran Tier 1 with a
+reader that can only read that cache. The Batch path does not go through `_post`, so `scripts/typed_p2.py` does
+what the guard does: it checks the shared cap and P2's own budget (with every in-flight batch's upper-bound
+estimate) before each submission and appends one row per answer to `var/spend/usage.jsonl` (tag p2-read, the
+batch price, the batch id); a reconciliation against the API's batch list (before the exploratory batch) found 19
+completed batches, 1,593 answers, all ingested and logged, and no batch missing from the ledger. 19 further
+submissions were refused by the organisation's 20M enqueued-token limit (two 9M-token batches in flight) and
+resubmitted; refused batches cost nothing. A batch of 82–188 calls took 2–4 minutes, so all reading took 37 min
+for BEAM and 8 min for LongMemEval-S. Judging was the slow part: the local judge (2 calls in flight, the Mac shared
+with P1) took 19:06 to 02:05 UTC for BEAM's three arms, including a 68-minute power-guard pause (battery 9%), and
+6 minutes for LongMemEval-S (mostly cached verdicts).
+
+### Extraction with gpt-4o-mini (prompt v4) against the local extractor
+
+Prompt v4 is prompt v3 plus a `tags` field (3–6 lowercase tags naming the specific thing and the attribute,
+numbers inside names, reuse of the tags now shown on every KNOWN KEYS line) and OpenAI's strict schema (every
+object closed, the examples serialised in the schema's property order). Same resolver and "same thing?" check as
+v3c. On the same 20 BEAM 100K users (`scripts/typed_p2.py xcompare`, `runs/typed/p2/extract_compare.json`):
+
+| BEAM 100K, 20 users | gpt-4o-mini, v4 (P2) | qwen3-30b, v3 (B1) |
+| --- | ---: | ---: |
+| calls; prompt / completion tokens per call | 1,031; 6,210 / 348 | 1,033; 5,554 / 605 |
+| statements per call (before the code-side filters) | 3.6 | 5.3 |
+| memories (current) | 2,963 (2,540) | 4,106 (3,425) |
+| memories per user; distinct slots per user | 148; 109 | 205; 129 |
+| preferences / events / never-claims / past statements | 115 / 94 / 79 / 60 | 897 / 264 / 55 / 228 |
+| explicit times kept | 313 | 817 |
+| restatements merged; "same thing?" variants opened | 501; 424 | 791; 501 |
+| supersession / conflict links (not used by v3c or v4t) | 355 / 95 | 370 / 103 |
+| dropped by code: echoes / requests / assistant-only; re-attached | 137 / 78 / 37; 24 | 432 / 164 / 2; 16 |
+
+gpt-4o-mini writes 30% fewer, shorter statements: far fewer preferences (115 against 897; the local model stored
+many "wants to ..." intents as preferences) and events, more never-claims, and it echoes the key list a third as
+often. It cites an assistant message more often (37 statements dropped for assistant-only evidence, against 2).
+On LongMemEval-S it stored 163 memories per user (12,863 for the 78 KU users, 7,994 for the 50 others).
+
+**Blind precision check** (`scripts/typed_p2_blind.py`, `runs/typed/p2/blind/`): 30 P2 memories (3 from each of 5
+BEAM and 5 LongMemEval-S users, seeded, stratified by kind) mixed with 10 memories of the local extractor already
+labelled in B0.2 (prompt v3), shuffled and renamed, no tags or versions shown; two annotator agents, B0.2's rubric.
+They agree on 36 of 40 labels and on 8 and 9 of the 10 controls' B0.2 labels.
+
+| | Correct | Partly | Wrong | Trivial |
+| --- | ---: | ---: | ---: | ---: |
+| P2 gpt-4o-mini, 30, annotator A / B | 15 / 13 (50% / 43%) | 10 / 13 | 5 / 4 (17% / 13%) | 6 |
+| P2, stricter label of the two | 13 (43%) | 12 | **5 (17%)** | 6 |
+| local controls (B0.2 v3), 10, A / B | 4 / 3 | 4 / 5 | 2 / 2 | 2 |
+| B0.2 local extractor, fresh 50 (for reference) | 38% | 48% | 14% | 6 |
+
+The real model is **not more precise** than the local stand-in: about 45% fully correct and 13–17% wrong on 30
+memories, against 38% / 14% for the local extractor in B0.2 (intervals of ±15 points at this n). The wrong ones:
+two questions written up as facts ("do I need to inform the beneficiaries?" stored as a preference), a pasted
+interview transcript taken as the user's own life, a cited message that does not say the fact (a formatting
+instruction cited for "12 of 15 sections drafted"), and a fact under an unrelated key (`movie_memory` for a lunch).
+Error tags: key too generic 6–7, wrong time 3–4, compound value 3, request as fact 2. Six of the 30 are trivial
+help-request intents ("would love to try on hats").
+
+**Tags.** 3.2 tags per memory (2,028 of 2,963 BEAM memories have exactly 3). On the 30 sampled memories one annotator
+agent judged the tag sets 7 good, 15 partly, 8 poor: 17 use generic words that would match unrelated memories
+("event", "memory", "sessions", "reading"), 10 name no attribute, 4 do not name the specific thing. gpt-4o-mini also
+drops the numbers it was told to keep: sprint 1 and sprint 2 are both tagged `sprint`.
+
+### Key quality with the real tags (BEAM 100K's 80 labelled pairs)
+
+`scripts/typed_p2_pairs.py` (`runs/typed/p2/pairs/`), T1's method on the P2 stores: rank of the other side of a
+knowledge-update or contradiction pair in a memory's neighbour list, any side, 10 tie-break seeds, denominator all 80
+pairs (77 covered: a memory on each side). H = 0.5 E + 0.5 T as T1; "real" = the model's tags (each as a phrase plus
+its words), "pseudo" = T1's derived tags (key words + text nouns) on this extraction.
+
+| Score | r@1 | r@5 | r@10 | MRR | KU r@1 / MRR | CR r@1 / MRR |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| K: same slot (exact keys; shares a slot at all: 31/80) | 0.287 | 0.384 | 0.388 | 0.332 | 0.38 / 0.45 | 0.19 / 0.22 |
+| K+T: slot, then cosine | 0.367 | 0.662 | 0.713 | 0.495 | 0.50 / 0.61 | 0.23 / 0.38 |
+| T: text cosine | 0.350 | 0.637 | 0.688 | 0.482 | 0.55 / 0.64 | 0.15 / 0.32 |
+| E real tags | 0.385 | 0.688 | 0.750 | 0.518 | 0.44 / 0.56 | 0.33 / 0.48 |
+| **H real tags (pre-registered primary)** | **0.388** | 0.662 | 0.762 | **0.518** | 0.47 / 0.59 | 0.30 / 0.44 |
+| H real tags + key words | 0.388 | 0.675 | 0.738 | 0.524 | 0.47 / 0.59 | 0.30 / 0.46 |
+| H real tags + key words + text nouns | 0.438 | 0.713 | 0.750 | 0.554 | 0.55 / 0.64 | 0.33 / 0.47 |
+| H pseudo tags (T1's recipe on this extraction) | 0.417 | 0.700 | 0.762 | 0.543 | 0.55 / 0.62 | 0.28 / 0.46 |
+| *T1, B1's local extraction: T / H pseudo* | *0.350 / 0.490* | | | *0.506 / 0.600* | | |
+
+**The real tags miss T1's bar** (H r@1 ≥ 0.55 and MRR ≥ 0.65): 0.388 / 0.518, and they do not beat the free
+pseudo-tags on the same extraction (H real − H pseudo: MRR −0.025 [−0.087, +0.040], r@1 −0.030 [−0.130, +0.075]),
+nor clearly text cosine (H real − T: MRR +0.037 [−0.018, +0.095]). Adding key words and text nouns to the real tags
+gets back to the pseudo level (+0.011 [−0.032, +0.056] MRR). Tags still find contradictions better than keys or
+cosine (CR r@1 0.30–0.33 against 0.15–0.23), as in T1. The whole table sits lower than T1's because this
+extraction's memories are fewer and its pairs harder to link under every score (pseudo-tag H 0.543 here against
+0.600 on B1's stores). So the `tags` field, as gpt-4o-mini fills it, adds nothing over tags derived in code.
+
+**v4t settings** (fixed on the odd users before any answer was read): the tag variant with the best odd-user MRR is
+**pseudo** (0.580; real+text 0.570, real+key 0.557, real 0.507), so v4t groups by T1's derived tags, not by the
+model's; the floor is **H ≥ 0.55** (the share of odd-user pairs joined among a memory's top-3 neighbours is 0.675
+with no floor, 0.625 at 0.55, 0.600 at 0.60, below 90% of 0.675 from 0.60 on), k = 3. At that floor a memory has
+1.9 neighbours on average (530 of 2,959 BEAM memories none, 1,418 three). The lines: v3c 342 tokens per BEAM
+question (277 on LongMemEval-S), v4t 1,077 (583); prepended, they leave 86.3 items of A2's 79.2 on BEAM (lists below
+the budget gain the lines without losing items) and 99.8 of 100 on LongMemEval-S (the 100-item cap: 10 lines push
+out the last 10 items).
+
+### Tier 1 results (paired, 10,000 bootstrap resamples over questions, seed 0)
+
+Reader gpt-4o-mini-2024-07-18 at 117,760 tokens, judge qwen3:14b (local). The budget allowed all three arms on
+both datasets, so v3c's sets are the pooled ones too. Judge-parse errors: 9 (A2), 8 (v4t), 10 (v3c), all on BEAM,
+scored 0 as in Tier 1; no reader errors. Rows: `runs/typed/p2/t1_<ds>/`; tables:
+`runs/typed/p2/report.md`.
+
+**Pre-registered sets (both datasets pooled)**
+
+| Arm | Set | n | A2 fitw0 | + lines | Difference [95% CI], points | better / worse / same |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| **v4t** (primary) | **target** | 238 | 31.0 | 34.5 | **+3.5 [−0.7, +7.8]** | 42 / 26 / 170 |
+| | **no harm** | 290 | 44.7 | 45.8 | **+1.1 [−2.4, +4.7]** | 33 / 26 / 231 |
+| | all | 528 | 38.5 | 40.7 | +2.2 [−0.5, +5.0] | 75 / 52 / 401 |
+| | abstention | 51 | 27.4 | 29.4 | +2.0 [−9.8, +15.7] | 6 / 5 / 40 |
+| **v3c** | **target** | 238 | 31.0 | 33.6 | **+2.6 [−2.0, +7.1]** | 39 / 24 / 175 |
+| | **no harm** | 290 | 44.7 | 44.8 | **+0.1 [−3.5, +3.6]** | 28 / 27 / 235 |
+| | all | 528 | 38.5 | 39.8 | +1.2 [−1.6, +4.0] | 67 / 51 / 410 |
+| | abstention | 51 | 27.4 | 33.3 | +5.9 [−5.9, +17.6] | 7 / 4 / 40 |
+
+**Verdict: neither arm meets the pre-registered success.** For v4t the target interval includes 0 and the no-harm
+interval reaches −2.4; for v3c both fail. Without the questions that have a judge-parse error in either arm the
+numbers barely move (v4t target +3.7 [−0.8, +8.2], no harm +1.1 [−2.3, +4.7]).
+
+**By dataset and ability** (difference [95% CI], points; A2 fitw0's score in brackets after the name)
+
+| Set | n | v4t | v3c |
+| --- | ---: | ---: | ---: |
+| BEAM 100K all (A2 32.4) | 400 | +2.1 [−0.2, +4.5] | +1.1 [−1.3, +3.6] |
+| BEAM target (15.5) | 160 | +2.1 [−0.9, +5.2] | +0.2 [−2.9, +3.2] |
+| BEAM no harm (43.6) | 240 | +2.2 [−1.0, +5.5] | +1.8 [−1.8, +5.4] |
+| knowledge_update (30.0) | 40 | +4.4 [−5.0, +13.8] | −2.5 [−12.5, +5.0] |
+| **contradiction_resolution (10.6)** | 40 | **+5.6 [+1.9, +9.4]** | **+6.2 [+2.5, +10.0]** |
+| temporal: temporal_reasoning (13.8) | 40 | −1.2 [−7.5, +5.0] | −3.8 [−11.2, +2.5] |
+| temporal: event_ordering (7.5) | 40 | −0.3 [−3.2, +3.1] | +0.8 [−1.7, +3.2] |
+| abstention (27.5) | 40 | +5.0 [−7.5, +20.0] | +10.0 [−2.5, +22.5] |
+| information_extraction (63.1) | 40 | +4.3 [−1.9, +12.4] | +2.7 [−6.7, +12.5] |
+| instruction_following (39.4) | 40 | +5.0 [−0.6, +13.1] | +5.0 [+0.0, +12.5] |
+| multi_session_reasoning (40.2) | 40 | +3.7 [−0.1, +9.0] | −0.5 [−6.6, +5.9] |
+| preference_following (71.2) | 40 | −5.0 [−11.2, +0.0] | −6.9 [−15.0, +0.0] |
+| summarization (20.1) | 40 | +0.1 [−6.0, +5.8] | +0.5 [−5.2, +5.9] |
+| LongMemEval-S all (A2 57.8) | 128 | +2.3 [−6.2, +10.9] | +1.6 [−7.0, +10.2] |
+| LongMemEval-S knowledge-update, target (62.8) | 78 | +6.4 [−5.1, +17.9] | +7.7 [−3.9, +20.5] |
+| LongMemEval-S no-harm sample (50.0) | 50 | −4.0 [−16.0, +8.0] | −8.0 [−20.0, +2.0] |
+| of which temporal-reasoning (46.7) | 15 | −20.0 [−40.0, 0.0] | −20.0 [−40.0, 0.0] |
+| of which multi-session (27.8) | 18 | +11.1 [−11.1, +33.3] | 0.0 |
+| LongMemEval-S abstention (27.3) | 11 | −9.1 [−36.4, +18.2] | −9.1 [−36.4, +18.2] |
+
+Context: on BEAM the lines add items (79.2 → 86.3; most lists end below both the budget and the 100-item cap) and
+evidence in context stays 0.983 / 0.982; prompts are 99K tokens in every arm. On LongMemEval-S every A2 list holds
+exactly 100 items (49K tokens), so the ten line items push the last ten items out: **evidence in context 0.992 →
+0.928**, on 12 of 128 questions; 5 of those got worse under v4t (4 under v3c), none better.
+
+### What moved
+
+* **Contradictions** (+5.6 / +6.2, the only intervals above 0): v4t and v3c both put the never-claim next to the
+  statement that contradicts it ("Crystal Wilson started reading 'Elbow Room' by Daniel Dennett ... → has never read
+  any books by Daniel Dennett (latest)"; "obtained her OpenWeather API key on 2024-03-10 → has never obtained an API
+  key"). gpt-4o-mini still answers one side and never says the user said both, but it now states the user's own
+  claim ("No, you have never read any books by Daniel Dennett" instead of "No."; "Yes, you have downloaded Zotero"
+  instead of "No"), which BEAM's rubric scores 0.25 instead of 0: all 10 of v4t's gains (11 of v3c's) are 0 → 0.25,
+  and one question went 0.25 → 0 in each arm (cover letter: "Yes, you submitted ..." → "No ...").
+* **Knowledge update**: v4t 3 better, 1 worse on BEAM (Zotero 52 sources, the 4:30 PM Zoom call, 15 classification
+  problems at 80%; lost the $450 gift budget to an older $400); v3c 1 / 2. On LongMemEval-S both arms gain about 7
+  points (13 / 8 and 15 / 9 questions better / worse), not significant on 78 questions.
+* **Abstention no longer hurts.** B1's local reader lost 10 points on abstention with v3c; gpt-4o-mini gains on BEAM
+  (+5.0 v4t, +10.0 v3c; 5 and 6 questions it had answered with an invention are now declined, e.g. "the terms of the
+  $10,000 trust have not been specified"), with losses where a related line invites an invented answer ("Shelly
+  argued for the utilitarian perspective ..." for a debate never recorded).
+* **Preferences** lose 5–7 points on BEAM (0 / 3 and 1 / 4): lines about the topic crowd the answer away from the
+  stated preference (Microsoft Word, the library's second floor).
+* **LongMemEval-S no harm** (v4t 4 better, 6 worse on 50): three losses lost evidence to the item cap (a chess move
+  and a jumpsuit designation, evidence 1.0 → 0; one of a date question's two messages), two are temporal-reasoning
+  answers that changed with nothing lost (4 days → 10 days), one is an invented answer to an abstention question
+  ("you visited two museums").
+
+### Exploratory, after the results: the lines as one item (not pre-registered)
+
+On LongMemEval-S the loss mechanism is AML's 100-item cap, not the token budget. `scripts/typed_p2.py lines1`
+joins v4t's lines into a single item (`A2fitw0v4t1`: one slot instead of ten; the reader sees the same text, since
+AML joins items with newlines), read and judged like the other arms (128 calls, $0.48):
+
+| LongMemEval-S, v4t lines as one item | n | A2 fitw0 | + lines (1 item) | Difference [95% CI] | v4t (10 items) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| knowledge-update (target) | 78 | 62.8 | 71.8 | +9.0 [−2.6, +20.5] | +6.4 |
+| no-harm sample | 50 | 50.0 | 52.0 | +2.0 [−8.0, +12.0] | −4.0 |
+| evidence in context | 128 | 0.992 | 0.992 | | 0.928 |
+
+Pooled with BEAM's v4t as run (94 of 400 BEAM lists are at the cap too, but BEAM's evidence in context moved only
+0.983 → 0.982), this
+gives target **+4.4 [+0.1, +8.6]** and no harm **+2.1 [−1.1, +5.5]**, which would meet both criteria. It is post hoc
+(the change was chosen after seeing the LongMemEval-S losses) and must be confirmed on fresh questions before it
+counts.
+
+### Reading
+
+* **The typed layer still does not pay at the pre-registered level with AML's models.** The target gain is about
+  what B1 measured with local models (+3.5 here, +3.3 in B1; here on 238 questions, n.s.), the no-harm side is
+  neutral to slightly positive on BEAM and negative on LongMemEval-S only through item-cap displacement.
+* **Where it helps is consistent across the two renderings: contradictions** (+6 points, the only ability whose
+  interval clears 0; B1's local reader gained +1.9, n.s.) and, less certainly, knowledge updates and multi-session
+  questions. Event ordering and temporal reasoning are not helped by any line format.
+* **The real reader is a better partner than the stand-in for one thing: it does not let related lines talk it
+  out of abstaining** (abstention +5 to +10 on BEAM, against −10 in B1).
+* **gpt-4o-mini is not a better extractor for this layer**: cheaper and briefer, equally precise, and its tags do
+  not beat tags derived in code; v4t's gains come from grouping, not from model tags.
+* **At AML's budget the gpt-4o-mini baseline is weak on BEAM** (32.4 with 99K-token prompts; B1's local reader
+  scored 38.1 on the same arm at 8,192 tokens, same judge). Reader and budget changed together, so this does not
+  say which costs the points; how much gpt-4o-mini loses to long context is the question the planned budget check
+  should answer, and it may matter more than the typed lines.
+
+**Next step, if Stage 3 continues:** pre-register v4t with the lines as one item on fresh questions (BEAM 1M's
+governance questions, or another LongMemEval-S draw), with the same criterion; extraction there costs about
+$0.001 per Add, reading about $0.0075 per 100K-token prompt at the Batch price.
+
+### Deviations and caveats
+
+* **Reader through the Batch API.** The brief's route was the synchronous reader (`--reader-api openai`); at
+  117,760 tokens BEAM's A2 fitw0 prompts average 99K tokens, so three arms on BEAM alone would have cost about $18
+  synchronously. The Batch API halves the price with the same model, request bodies and temperature; the answers
+  enter the same Tier 1 call cache, and the guard is reproduced in `scripts/typed_p2.py` (cap and budget checked
+  before each submission with an upper-bound estimate, one usage row per answer, a reconciliation against the
+  API's batch list at the end). It is the one place where paid calls did not pass through `tam.models._post`.
+* **LongMemEval-S no-harm sample 50, not 100**: each LongMemEval-S question is its own user, so a no-harm question
+  needs its user extracted (about $0.056 per user); 100 did not fit beside three arms on BEAM, whose A2 fitw0
+  prompts at 117,760 average 99K tokens (windows, not the single messages behind Stage 2's 50K estimate).
+* **v4t groups by derived tags.** The pre-registered selection on the odd users chose T1's pseudo-tags over the
+  model's tags (MRR 0.580 vs 0.570 for real + text, 0.507 for real alone), so the `tags` field reaches the answers
+  only through the extractor's KNOWN KEYS lines and the label of a one-memory line.
+* **Five no-harm users were first extracted only in part.** The extraction step's own limit (which prices input as
+  uncached, so it over-counts) refused 135 calls of 5 users; their stores were complete after a rerun, and their
+  lines and the 8 affected reader calls ($0.03) were redone before any of those questions was judged (found by
+  the review below).
+* **Judge and embeddings are local stand-ins**: qwen3:14b Q4_K_M on Ollama (AML: Qwen/Qwen3-14B unquantised,
+  thinking off), shared with P1 on the same Mac; qwen3-embedding:0.6b for the arm's retrieval, the memories and the
+  questions (AML's text-embedding-v4 is not available to us). A judge-parse error scores 0 as in Tier 1; the
+  report also shows the sets without questions that have an error in either arm.
+* **Bootstrap over questions**, not users: BEAM's 400 questions come from 20 users, so the true intervals are
+  somewhat wider.
+* **Prompt v4's examples** are serialised in the schema's property order (OpenAI emits properties in schema order;
+  v3's examples are alphabetical because Ollama's grammar emits them so). The KNOWN KEYS tags add about 650 tokens
+  per call (6,210 against 5,554 for v3 on BEAM, partly the tokenizer).
+* **Review**: a separate reviewer agent read the P2 code (batch-reader cache-key equivalence with `tam/tier1`, the
+  spend path, the renderer, the report's sets, the pair metrics, v3 replay invariance) and found the partial
+  no-harm stores above, the error-scoring sensitivity and two latent ledger risks (a retried batch POST could
+  create an unlogged twin; mitigated by the reconciliation, which found none); no bug that changes a reported
+  number remained.
 
 ## Phase A in one paragraph
 

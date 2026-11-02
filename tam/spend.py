@@ -2,7 +2,7 @@
 
 Every response from a paid endpoint is logged with its token usage to var/spend/usage.jsonl (one JSON line per
 call, no prompt or completion text), and every request first checks the running total against TAM_SPEND_CAP_USD
-(default $30). Reaching the cap raises SpendCapReached, which callers treat as a hard stop.
+(default 0: paid calls are off unless the cap is set explicitly). Reaching the cap raises SpendCapReached, which callers treat as a hard stop.
 
 Prices are USD per million tokens and must be kept in step with the provider's price list.
 """
@@ -28,7 +28,7 @@ class SpendCapReached(RuntimeError):
 
 
 def cap_usd() -> float:
-    return float(os.environ.get("TAM_SPEND_CAP_USD", "30"))
+    return float(os.environ.get("TAM_SPEND_CAP_USD", "0"))  # paid calls off by default (owner, 2026-11-02)
 
 
 def is_paid(url: str) -> bool:

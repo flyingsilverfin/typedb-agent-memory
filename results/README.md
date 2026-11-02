@@ -42,5 +42,6 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `stage3/n2_norm_blind_round1.json`
 - `stage3/n2_norm_blind_round2.json`
 - `stage3/o1_pilot_metrics.md`
+- `stage3/p2_real_models_report.md`
 - `stage3/t1_tags_report.md`
 - `stage3/t1_tags_typedb.json`

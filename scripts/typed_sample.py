@@ -83,6 +83,10 @@ CONFIGS = {
     # (scripts/typed_smoke.py --render timeline).
     "v3c": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60,
             "ordered_never": True, "keep_changes": True},
+    # P2: v3c's store and resolver with prompt v4 (v3 + tags) on gpt-4o-mini; KNOWN KEYS lines show each key's tags
+    # (scripts/typed_p2.py builds the OpenAI extractor; this CLI's Extractor stays the local v3 one).
+    "v4": {**_BASE, "same_thing": 0.80, "describe_keys": True, "user_only": True, "extend": True, "max_keys": 60,
+           "ordered_never": True, "keep_changes": True, "show_tags": True, "prompt": "v4"},
 }
 
 
@@ -119,7 +123,8 @@ def run_user(user_id: str, out: Path, extractor: Extractor, budget: Budget, max_
                 refs.append(MessageRef(mid, t, upos, m.get("role", "user")))
                 upos += 1
             chunk_text = "\n".join(m.content for m in msgs)
-            keys = store.key_list(chunk_text, max_keys=cfg["max_keys"], describe=cfg["describe_keys"])
+            keys = store.key_list(chunk_text, max_keys=cfg["max_keys"], describe=cfg["describe_keys"],
+                                  **({"show_tags": True} if cfg.get("show_tags") else {}))
             if ai in cached:
                 rec = cached[ai]
                 stmts, issues = postprocess(rec.get("raw") or "{}", msgs, store.known_pairs(), store.user_names,
@@ -209,7 +214,8 @@ def main(argv: list[str]) -> int:
     out.mkdir(parents=True, exist_ok=True)
     users = [u.strip() for u in a.users.split(",") if u.strip()]
     cfg = CONFIGS[a.config]
-    extractor = Extractor(user_only=cfg["user_only"], keep_changes=cfg["keep_changes"])
+    extractor = Extractor(user_only=cfg["user_only"], keep_changes=cfg["keep_changes"],
+                          prompt=cfg.get("prompt", "v3"))
     embedder = None
     if cfg["same_thing"] is not None:
         from tam.models import Embedder

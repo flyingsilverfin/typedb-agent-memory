@@ -235,7 +235,10 @@ class Statement:
     subjects: list = field(default_factory=list)
     updates: Optional[str] = None     # B0.2: the known key the user says this statement changes (model's flag)
     change_text: bool = False         # set by the echo guard: the value repeats a known one, the text reports a change
+    tags: list = field(default_factory=list)       # P2 (prompt v4): 3-6 tags naming the thing and the attribute
 
+
+MAX_MEMORY_TAGS = 10
 
 CHANGE_CUE = re.compile(
     r"\b(?:now|updated?|new|newly|moved|changed?|switch(?:ed)?|instead|no longer|anymore|increased|decreased|"
@@ -288,6 +291,7 @@ class Memory:
     corrects: list = field(default_factory=list)       # mids this memory corrected
     upos: int = 0                     # stream position of its first evidence message (date order of lines)
     flagged: bool = False             # the extractor said this statement changes a known value (B0.2)
+    tags: list = field(default_factory=list)          # P2 (prompt v4): the extractor's tags, merged on restatement
 
     @property
     def open(self) -> bool:
@@ -426,10 +430,13 @@ class TypedStore:
     def suppressed_messages(self) -> set:
         return {m for r in self.retractions for m in r.messages}
 
-    def key_list(self, chunk_text: str = "", max_keys: int = 80, describe: bool = False) -> list[str]:
+    def key_list(self, chunk_text: str = "", max_keys: int = 80, describe: bool = False,
+                 show_tags: bool = False) -> list[str]:
         """The user's current fact keys with their values, for the extractor prompt. Over max_keys, the keys
         sharing most words with the chunk are kept, then the most recently stated ones. With describe, each line
-        ends with the latest memory's text as a short description, and each variant of a slot is its own line."""
+        ends with the latest memory's text as a short description, and each variant of a slot is its own line.
+        With show_tags (P2, prompt v4), the line also lists the tags of its memories (latest first, at most 6), so
+        the extractor can reuse them."""
         slots: dict[str, list[Memory]] = {}
         for m in self.current():
             group = m.key if (describe and m.card == "one") else m.slot
@@ -449,6 +456,12 @@ class TypedStore:
             if describe:
                 desc = ms[-1].text if len(ms[-1].text) <= 90 else ms[-1].text[:87].rstrip() + "..."
                 line += f"  ({desc})"
+            if show_tags:
+                tags = []
+                for m in reversed(ms):
+                    tags += [t for t in m.tags if t not in tags]
+                if tags:
+                    line += "  [tags: " + "; ".join(tags[:6]) + "]"
             lines.append((group, max(m.add_index for m in ms), line))
         if len(lines) > max_keys:
             words = set(re.findall(r"[a-z0-9]{3,}", chunk_text.lower()))
@@ -497,6 +510,7 @@ class TypedStore:
                 self._vec_now = None if vectors is None else vectors[i]
                 self._pos_now = None if pos_vectors is None else pos_vectors[i]
                 self._ev_now = ev
+                self._tags_now = list(s.tags or [])
                 self._resolve(s, i, ev, add_index, rec)
         return self.log[start_log:]
 
@@ -558,7 +572,8 @@ class TypedStore:
                    time_expression=s.time_expr, recorded_at=rec, add_index=add_index,
                    evidence=[e.message_id for e in ev], stated=[ev[0].said_at.date().isoformat()],
                    subjects=list(s.subjects or []), upos=ev[0].upos,
-                   flagged=bool(s.updates) and norm_slot(s.updates, self.user_names) == slot)
+                   flagged=bool(s.updates) and norm_slot(s.updates, self.user_names) == slot,
+                   tags=list(s.tags or [])[:MAX_MEMORY_TAGS])
         end = self._end_span(s, utter)
         if end is not None and s.kind != "event":
             m.valid_to, m.valid_to_kind = end.label, "stated"
@@ -578,6 +593,9 @@ class TypedStore:
         d = ev[0].said_at.date().isoformat()
         if d not in m.stated:
             m.stated.append(d)
+        for t in getattr(self, "_tags_now", None) or []:      # P2: a restatement's tags join the memory's (cap 10)
+            if t not in m.tags and len(m.tags) < MAX_MEMORY_TAGS:
+                m.tags.append(t)
 
     def _same_key(self, key: str) -> list[Memory]:
         dead = self.retracted_ids()
