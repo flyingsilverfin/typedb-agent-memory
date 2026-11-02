@@ -159,6 +159,12 @@ def main() -> int:
     for src, name in (("probes/baseline/summary.md", "d0_forget_baseline.md"), ("probes/baseline/summary.json", "d0_forget_baseline.json")):
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    for src, name in (("forget/live_probes/report.json", "d1_forget_probes_report.json"),
+                      ("forget/live_probes/summary.md", "d1_forget_probes_summary.md"),
+                      ("forget/live_pm/summary.json", "d1_forget_personamem_summary.json"),
+                      ("forget/sim_cv_heldout.json", "d1_forget_heldout.json")):
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

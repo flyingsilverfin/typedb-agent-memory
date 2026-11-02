@@ -17,6 +17,8 @@ jittered backoff. The service assumes it is the only writer of its database (the
 """
 from __future__ import annotations
 
+import bisect
+import dataclasses
 import datetime as dt
 import hashlib
 import json
@@ -38,11 +40,14 @@ import numpy as np
 from tam import config
 from tam.schema import define_schema, has_schema
 from tam.service import queries as Q
-from tam.service.assemble import (AML_ANSWER_BUDGET, DEFAULT_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, Row,
+from tam.service.assemble import (AML_ANSWER_BUDGET, DEFAULT_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, OutItem, Row,
                                   SessionLayout, Span, TokenCounter, assemble_fit, assemble_messages, build_spans,
                                   item_message_ids, public_id, render_time, weighted_rrf)
 from tam.service.keywords import KeywordIndex
 from tam.typedb import ServerDied, TypeDB, TypeDBConnectionError, TypeDBError
+from tam.forget import scope as FS
+from tam.forget.detect import Request as ForgetRequest, classify as classify_request, is_clause
+from tam.forget.schema import define_extension
 
 log = logging.getLogger("tam.service")
 
@@ -88,6 +93,32 @@ def _env_float(name: str) -> Optional[float]:
     return float(v) if v else None
 
 
+def _env_float_or(name: str, default: float) -> float:
+    v = _env_float(name)
+    return default if v is None else v
+
+
+def _env_onoff(name: str, default: bool) -> bool:
+    v = os.environ.get(name, "").strip().lower()
+    if not v:
+        return default
+    if v in ("on", "1", "true", "yes"):
+        return True
+    if v in ("off", "0", "false", "no"):
+        return False
+    raise ValueError("%s must be on or off, not %r" % (name, v))
+
+
+def _env_rule():
+    """TAM_FORGET_RULE: a JSON object of TopicRule fields (tam/forget/scope.py), or a path to a file holding one."""
+    v = os.environ.get("TAM_FORGET_RULE", "").strip()
+    if not v:
+        return FS.DEFAULT_RULE
+    if not v.startswith("{"):
+        v = Path(v).read_text()
+    return FS.TopicRule.from_json(v)
+
+
 @dataclass
 class ServiceConfig:
     database: str = field(default_factory=lambda: os.environ.get("TAM_DB", "tam"))
@@ -121,6 +152,26 @@ class ServiceConfig:
     check_dry_run: bool = True          # also dry-run every template at startup (uncommitted)
     rebuild_on_mismatch: bool = True    # rebuild the sidecar at startup when its row count differs from TypeDB
     admin: bool = field(default_factory=lambda: os.environ.get("TAM_ADMIN", "") not in ("", "0", "false"))
+    # D1 deletion (docs/D1.md): detect forget / withhold / undo requests at Add time, record them in TypeDB, and make
+    # every Search path skip what they hide. Off = the Stage 2 service exactly (no extension, no detector).
+    forget: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET", True))
+    forget_notice: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET_NOTICE", True))
+    forget_rule: Any = field(default_factory=lambda: _env_rule())
+    notice_rank: int = field(default_factory=lambda: _env_int("TAM_NOTICE_RANK", FS.DEFAULT_NOTICE.rank))
+    notice_scope_cos: float = field(default_factory=lambda: _env_float_or("TAM_NOTICE_SCOPE_COS",
+                                                                          FS.DEFAULT_NOTICE.scope_cos))
+    notice_max: int = FS.DEFAULT_NOTICE.max_items   # notice items per Search at most
+    notice_show_rank: int = field(default_factory=lambda: _env_int("TAM_NOTICE_SHOW_RANK",
+                                                                   FS.DEFAULT_NOTICE.notice_rank))
+    notice_show_cos: float = field(default_factory=lambda: _env_float_or("TAM_NOTICE_SHOW_COS",
+                                                                         FS.DEFAULT_NOTICE.notice_cos))
+    # Users without an active retraction run the Stage 2 templates unchanged (no per-row visibility check)
+    forget_fast_path: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET_FAST_PATH", True))
+
+    @property
+    def notice_rule(self) -> "FS.NoticeRule":
+        return FS.NoticeRule(rank=self.notice_rank, scope_cos=self.notice_scope_cos, notice_rank=self.notice_show_rank,
+                             notice_cos=self.notice_show_cos, max_items=self.notice_max)
 
     @property
     def kw_weight(self) -> float:
@@ -147,6 +198,12 @@ class ServiceConfig:
                 "keyword_n": self.bm25_n, "rrf_k": self.rrf_k, "answer_budget": self.answer_budget,
                 "framing_tokens": self.framing_tokens,
                 "fit_ladder": list(FIT_LADDER) if self.assembly == "fit" else None}
+
+    def forget_config(self) -> dict[str, Any]:
+        if not self.forget:
+            return {"enabled": False}
+        return {"enabled": True, "notice": self.forget_notice, "rule": dataclasses.asdict(self.forget_rule),
+                "engagement": dataclasses.asdict(self.notice_rule), "fast_path": self.forget_fast_path}
 
     @property
     def sidecar_path(self) -> Path:
@@ -294,6 +351,7 @@ class SearchRequest:
     user_id: str
     top_k: int
     options: Optional[list[str]]
+    debug: bool = False     # "_debug": true asks an admin-enabled service for each item's message ids
 
 
 def parse_search(body: Any, max_top_k: int = 1000) -> SearchRequest:
@@ -312,7 +370,8 @@ def parse_search(body: Any, max_top_k: int = 1000) -> SearchRequest:
     if opts is not None:
         if not isinstance(opts, list) or not all(isinstance(o, str) for o in opts):
             raise BadRequest("options must be a list of strings or null")
-    return SearchRequest(query=query, user_id=uid, top_k=min(top_k, max_top_k), options=opts)
+    return SearchRequest(query=query, user_id=uid, top_k=min(top_k, max_top_k), options=opts,
+                         debug=body.get("_debug") is True)
 
 
 _enc = None
@@ -427,11 +486,14 @@ class MemoryService:
         if not has_schema(self.db, name):
             define_schema(self.db, name)
             created = True
+        if self.cfg.forget:   # schema/retraction.tql (idempotent: nothing happens when it is there)
+            define_extension(self.db, name)
         probe = self._embed(["embedder check"])  # fails fast on a wrong dimension or an unreachable model
         assert probe.shape == (1, Q.DIM)
-        check = Q.check_library(self.db, name, dry_run=self.cfg.check_dry_run)
+        temps = None if self.cfg.forget else [t for t in Q.LIBRARY.values() if t.name not in FS.FORGET_TEMPLATES]
+        check = Q.check_library(self.db, name, temps, dry_run=self.cfg.check_dry_run)
         info: dict[str, Any] = {"database": name, "created_schema": created, "templates": check,
-                                "search": self.cfg.search_config()}
+                                "search": self.cfg.search_config(), "forget": self.cfg.forget_config()}
         info["sidecar"] = self._reconcile_sidecar()
         info["seconds"] = round(time.time() - t0, 2)
         self.startup = info
@@ -533,12 +595,24 @@ class MemoryService:
         info.update(user=user_ref(req.user_id), request_id=req.request_id, messages=len(req.messages))
         rk = request_key(req.user_id, req.request_id)
         mids = [message_key(req.user_id, req.request_id, i) for i in range(len(req.messages))]
-        vecs = self._embed([m.content for m in req.messages])
+        fplan = self._detect(req) if self.cfg.forget else []
+        texts = [m.content for m in req.messages]
+        for fr in fplan:   # topic phrases: scored against messages (topic instruction) and kept as the scope phrase
+            if fr.request.scope == "topic" and fr.request.topic:
+                fr.tv_index, fr.sv_index = len(texts), len(texts) + 1
+                texts += [FS.topic_text(fr.request.topic, self.embedder), fr.request.topic]
+        vecs = self._embed(texts)
+        for fr in fplan:
+            if fr.tv_index is not None:
+                fr.tv, fr.sv = vecs[fr.tv_index], vecs[fr.sv_index]
+        vecs = vecs[:len(req.messages)]
+        if fplan:
+            info["forget_requests"] = len(fplan)
         t_lock = time.perf_counter()
         with self.user_locks.hold(req.user_id):
             info["lock_wait_ms"] = round((time.perf_counter() - t_lock) * 1000, 1)
             with self._slot(self.write_slots, "write"), self._typedb_errors():
-                outcome, attempts = self._add_with_retries(req, rk, mids, vecs)
+                outcome, attempts = self._add_with_retries(req, rk, mids, vecs, fplan, info)
             info["outcome"], info["attempts"] = outcome, attempts
             rows = [(mid, m.content) for mid, m in zip(mids, req.messages)]
             try:
@@ -553,16 +627,36 @@ class MemoryService:
                 self.metrics.inc("sidecar_errors")
                 raise ServiceError("keyword sidecar write failed (%s); retry the Add" % type(e).__name__) from e
         self.metrics.inc("add_" + outcome)
+        if outcome == "written":   # counted once per committed Add (attempts that conflicted are not)
+            for k in ("retractions", "revocations", "acknowledgements", "restores_without_target"):
+                n = (info.get("forget") or {}).get(k)
+                if n:
+                    self.metrics.inc("forget_" + k, n)
         return req.reply()
 
-    def _add_with_retries(self, req: AddRequest, rk: str, mids: list[str], vecs: np.ndarray) -> tuple[str, int]:
+    def _detect(self, req: AddRequest) -> list["_Planned"]:
+        """Forget / withhold / undo requests among the Add's user messages (tam/forget/detect.py)."""
+        out = []
+        for i, m in enumerate(req.messages):
+            if m.role != "user":
+                continue
+            det = classify_request(m.content, _naive(m.said_at))
+            if det.request is not None:
+                out.append(_Planned(i, det.request))
+                self.metrics.inc("forget_detected_" + det.request.action)
+            elif det.undecided:
+                self.metrics.inc("forget_undecided")
+        return out
+
+    def _add_with_retries(self, req: AddRequest, rk: str, mids: list[str], vecs: np.ndarray,
+                          fplan: Sequence["_Planned"] = (), info: Optional[dict] = None) -> tuple[str, int]:
         delay = 0.05
         deadline = time.monotonic() + self.cfg.add_retry_budget_s
         lost = 0
         for attempt in range(1, self.cfg.commit_attempts + 1):
             last = attempt == self.cfg.commit_attempts or time.monotonic() > deadline
             try:
-                return self._add_tx(req, rk, mids, vecs), attempt
+                return self._add_tx(req, rk, mids, vecs, fplan, info), attempt
             except PayloadConflict:
                 raise
             except TypeDBError as e:
@@ -602,7 +696,8 @@ class MemoryService:
             self._spaces.discard(user_id)
             self._sessions.pop(user_id, None)
 
-    def _add_tx(self, req: AddRequest, rk: str, mids: list[str], vecs: np.ndarray) -> str:
+    def _add_tx(self, req: AddRequest, rk: str, mids: list[str], vecs: np.ndarray,
+                fplan: Sequence["_Planned"] = (), info: Optional[dict] = None) -> str:
         L = Q.LIBRARY
         uid = req.user_id
         skey = session_key(uid, req.session_id)
@@ -649,6 +744,12 @@ class MemoryService:
                 _expect(Q.run(tx, L[name], rows, vectors={"e": vs}), len(rows), name)
             _expect(Q.run(tx, L["insert_add_request"], [{"u": uid, "rk": rk, "ph": req.payload_hash, "rec": now}]),
                     1, "insert_add_request")
+            if self.cfg.forget:
+                t0 = time.perf_counter()
+                fsum = self._forget_tx(tx, req, mids, next_seq, skey, fplan, now)
+                if info is not None and (fsum or fplan):
+                    fsum["forget_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+                    info["forget"] = fsum
             tx.commit()
         with self._cache_lock:
             if len(self._spaces) > 200_000:  # crude bound; entries are re-learnt from TypeDB
@@ -661,6 +762,49 @@ class MemoryService:
             while len(self._next_seq) > 100_000:
                 self._next_seq.popitem(last=False)
         return "written"
+
+    def _forget_tx(self, tx, req: AddRequest, mids: list[str], next_seq: int, skey: str,
+                   fplan: Sequence["_Planned"], now: str) -> dict:
+        """Inside the Add's write transaction, after its messages: one retraction (or revocation) per detected request,
+        resolved against the user's earlier messages (docs/D1.md), plus the acknowledgement rule (the assistant's
+        reply right after a request is retracted with it, also when it opens the next Add)."""
+        uid = req.user_id
+        out: dict[str, Any] = {}
+        resolver = FS.Resolver(self.cfg.forget_rule)
+        lead = 0
+        while lead < len(req.messages) and req.messages[lead].role == "assistant":
+            lead += 1
+        if lead and next_seq > 0:
+            rids = set(Q.run(tx, Q.LIBRARY["fg_prev_request"],
+                             [{"u": uid, "sk": skey, "pseq": next_seq - 1}]).column("rid"))
+            for rid in sorted(rids):
+                resolver.link(tx, uid, rid, mids[:lead], "fg_link_retracted")
+                out["acknowledgements"] = out.get("acknowledgements", 0) + lead
+        for fr in fplan:
+            r, i = fr.request, fr.index
+            m = req.messages[i]
+            if r.action == "restore":
+                rids = resolver.restore_targets(tx, uid, r, fr.tv)
+                for rid in rids:
+                    resolver.write_revocation(tx, uid, rid, mids[i], now)
+                    out["revocations"] = out.get("revocations", 0) + 1
+                if not rids:
+                    out["restores_without_target"] = out.get("restores_without_target", 0) + 1
+                continue
+            res = resolver.resolve(tx, uid, r, mids[i], next_seq + i, m.role, m.name, skey, fr.tv)
+            if r.scope == "topic" and is_clause(r.topic or ""):
+                res.hard.append(mids[i])   # "forget that my salary is ...": the request restates the fact
+            j = i + 1
+            while j < len(req.messages) and req.messages[j].role == "assistant":   # its acknowledgement
+                if mids[j] not in res.hard:
+                    res.hard.append(mids[j])
+                j += 1
+            res.soft = [x for x in res.soft if x not in set(res.hard)]
+            resolver.write_retraction(tx, uid, r, mids[i], res, now, se=fr.sv)
+            out["retractions"] = out.get("retractions", 0) + 1
+            out["hidden"] = out.get("hidden", 0) + len(res.hard)
+            out["borderline"] = out.get("borderline", 0) + len(res.soft)
+        return out
 
     # -------------------------------------------------------------------------------------------- Search
     def search(self, body: Any, info: Optional[dict] = None) -> dict:
@@ -677,35 +821,156 @@ class MemoryService:
         cfg = self.cfg
         weight = cfg.kw_weight
         n_vec = max(cfg.recall_n, min(req.top_k, Q.TOP_K_RECALL_CAP))
-        tmpl = Q.recall_template(n_vec)
         t0 = time.perf_counter()
         qv = self._embed([truncate_tokens(req.query, cfg.max_query_tokens) or " "], query=True)
         info["embed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        vis = _Vis()
+        active: list[FS.Active] = []
+        if cfg.forget:
+            t0 = time.perf_counter()
+            active = self._active(req.user_id)
+            vis.live = bool(active) or not cfg.forget_fast_path
+            if active:
+                hidden, evidence = self._hidden(req.user_id)
+                vis.hidden, vis.ev = hidden | evidence, bool(evidence)
+            info["forget_active_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         t0 = time.perf_counter()
-        with self._slot(self.read_slots, "read"), self._typedb_errors():
-            vec_rows = Q.run(self.db, tmpl, [{"u": req.user_id}], vectors={"q": [qv[0]]},
-                             database=cfg.database).rows
+        vec_rows = self._recall(req.user_id, qv[0], n_vec, vis)
         info["vector_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        if active:
+            t0 = time.perf_counter()
+            vec_rows = self._engage(req, qv[0], n_vec, vis, active, vec_rows, info)
+            info["forget_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         kw_hits: list = []
         if weight > 0:  # weight 0 is vectors only: the keyword list would add nothing to any score
             t0 = time.perf_counter()
-            kw_hits = self.keywords.search(req.user_id, req.query, cfg.bm25_n)
+            kw_hits = [(m, sc) for m, sc in self.keywords.search(req.user_id, req.query, cfg.bm25_n)
+                       if m not in vis.hidden]   # the sidecar knows nothing of retractions; the live fetch rechecks
             info["bm25_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         fused = weighted_rrf([[r["mid"] for r in vec_rows], [m for m, _ in kw_hits]], (1.0, weight), cfg.rrf_k)
         info["candidates"] = {"vector": len(vec_rows), "bm25": len(kw_hits), "fused": len(fused)}
-        if not fused:
-            return {"data": []}
-        if cfg.assembly == "msg":
-            return self._search_messages(req, fused, info)
-        return self._search_fit(req, fused, info)
+        if not fused and not vis.notices:
+            out: dict = {"data": []}
+        elif cfg.assembly == "msg":
+            out = self._search_messages(req, fused, info, vis)
+        else:
+            out = self._search_fit(req, fused, info, vis)
+        if cfg.forget and not vis.live and not getattr(req, "_rechecked", False):
+            # fast path (no active retraction when the Search began): if a retraction committed meanwhile, the reads
+            # above may predate it; run again on the live path, so a reply never ignores a committed retraction
+            if self._active(req.user_id):
+                self.metrics.inc("search_forget_recheck")
+                req._rechecked = True   # type: ignore[attr-defined]
+                return self._search(req, info)
+        if cfg.admin and req.debug and cfg.forget:
+            out["_forget"] = vis.debug
+        return out
 
-    def _search_messages(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict) -> dict:
+    # ------------------------------------------------------------------------------------------- Search: forget (D1)
+    def _recall(self, uid: str, qv: np.ndarray, n_vec: int, vis: "_Vis") -> list[dict]:
+        tmpl = FS.recall_live_template(n_vec, vis.suffix) if vis.live else Q.recall_template(n_vec)
+        row = vis.row(u=uid)
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            rows = Q.run(self.db, tmpl, [row], vectors={"q": [qv]}, database=self.cfg.database).rows
+        return self._post_filter(rows, vis)
+
+    def _post_filter(self, rows: list[dict], vis: "_Vis") -> list[dict]:
+        """The defensive post-filter: a row naming a hidden message never reaches an item (the live templates already
+        exclude them; a hit here is counted as a bug)."""
+        if not vis.hidden:
+            return rows
+        out = [r for r in rows if r["mid"] not in vis.hidden]
+        if len(out) != len(rows):
+            self.metrics.inc("forget_postfilter_dropped", len(rows) - len(out))
+            log.error("forget post-filter dropped %d rows that a live template returned", len(rows) - len(out))
+        return out
+
+    def _hidden(self, uid: str) -> tuple[set[str], set[str]]:
+        """(messages active retractions retract, messages that are evidence of retracted memories): the post-filter,
+        and whether the live templates must check memory evidence."""
+        db = self.cfg.database
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            hidden = set(Q.run(self.db, Q.LIBRARY["hidden_index"], [{"u": uid}], database=db).column("mid"))
+            evidence = set(Q.run(self.db, Q.LIBRARY["hidden_evidence_index"], [{"u": uid}], database=db).column("mid"))
+        return hidden, evidence
+
+    def _active(self, uid: str) -> list[FS.Active]:
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            rows = Q.run(self.db, Q.LIBRARY["fg_active"], [{"u": uid}], database=self.cfg.database).rows
+        out: dict[str, FS.Active] = {}
+        for r in rows:   # a kind-less (v0) retraction suppresses as a forget with an unknown scope
+            rid = r.get("rid") or "v0-" + r["rmid"]
+            out.setdefault(rid, FS.Active(rid, r.get("k") or "forget", r.get("sc") or "message", r.get("st"),
+                                          r.get("t"), r.get("nm"), int(r["rs"])))
+        return list(out.values())
+
+    def _engage(self, req: SearchRequest, qv: np.ndarray, n_vec: int, vis: "_Vis", active: list[FS.Active],
+                vec_rows: list[dict], info: dict) -> list[dict]:
+        """Which active retractions this Search is about (FS.engaged): their borderline messages are hidden too (a
+        second recall when any is engaged) and each gets a notice item. Fills vis.hidden for the post-filter."""
+        cfg, uid = self.cfg, req.user_id
+        rule = cfg.notice_rule
+        db = cfg.database
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            best = {r["rid"]: float(r["best"]) for r in Q.run(self.db, Q.LIBRARY["notice_best"], [{"u": uid}],
+                                                               vectors={"q": [qv]}, database=db).rows
+                    if r.get("best") is not None}
+            scope = {r["rid"]: float(r["s"]) for r in Q.run(self.db, Q.LIBRARY["notice_scope"], [{"u": uid}],
+                                                             vectors={"q": [qv]}, database=db).rows}
+        hidden = set(vis.hidden)
+        for a in active:
+            a.best, a.scope_cos = best.get(a.rid), scope.get(a.rid)
+        scores = [float(r["s"]) for r in vec_rows]
+        nr = min(rule.rank, n_vec)
+        kth = scores[nr - 1] if len(scores) >= nr else None
+        nr = min(rule.notice_rank, n_vec)   # "would have been a candidate": never deeper than this Search's recall
+        kth_notice = scores[nr - 1] if len(scores) >= nr else None
+        eng = FS.engaged(active, kth, rule)
+        shown = FS.noticed(active, {a.rid for a in eng}, kth_notice, rule)
+        vis.hidden = hidden
+        ids = [a.rid for a in eng][:FS.N_ENGAGED]
+        if ids:
+            with self._slot(self.read_slots, "read"), self._typedb_errors():
+                border = Q.run(self.db, Q.LIBRARY["borderline_index"], [{"u": uid}], database=db).rows
+            soft = {r["mid"] for r in border if r["rid"] in set(ids)}
+            vis.hidden = hidden | soft
+            if soft:
+                vis.eng = FS.eng_params(ids)
+                vec_rows = self._recall(uid, qv, n_vec, vis)
+            else:
+                vec_rows = self._post_filter(vec_rows, vis)
+            self.metrics.inc("search_forget_engaged")
+        else:
+            vec_rows = self._post_filter(vec_rows, vis)
+        if cfg.forget_notice and req.top_k > 1:
+            for a in shown[:min(rule.max_items, req.top_k - 1)]:
+                text = FS.notice_text(a.kind, a.scope, a.scope_text, a.said_at, a.name)
+                created = render_time(a.said_at)[1] if a.said_at else None
+                vis.notices.append(OutItem(FS.notice_id(a.rid), text, 0.0, created, ("ntc", a.rid, text)))
+            if vis.notices:
+                self.metrics.inc("search_notice_items", len(vis.notices))
+        info["forget"] = {"active": len(active), "engaged": len(eng), "notices": len(vis.notices),
+                          "hidden": len(vis.hidden)}
+        vis.debug = {"engaged": [a.rid for a in eng], "noticed": [a.rid for a in shown], "hidden": sorted(vis.hidden)}
+        return vec_rows
+
+    def _notice_items(self, vis: "_Vis", top_score: float) -> list[OutItem]:
+        for n in vis.notices:
+            n.score = top_score
+        return vis.notices
+
+    def _search_messages(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict,
+                         vis: Optional["_Vis"] = None) -> dict:
         """Stage 1: one item per message in fused order."""
+        vis = vis or _Vis()
         want = [m for m, _ in fused[:req.top_k + 16]]
         t0 = time.perf_counter()
-        with self._slot(self.read_slots, "read"), self._typedb_errors():
-            rows = Q.run(self.db, Q.LIBRARY["fetch_messages"], [{"u": req.user_id, "mid": m} for m in want],
-                         database=self.cfg.database).rows
+        rows = []
+        if want:
+            with self._slot(self.read_slots, "read"), self._typedb_errors():
+                rows = Q.run(self.db, vis.template("fetch_messages"), [vis.row(u=req.user_id, mid=m) for m in want],
+                             database=self.cfg.database).rows
+            rows = self._post_filter(rows, vis)
         info["fetch_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         owned = {r["mid"]: r for r in rows}
         foreign = [m for m in want if m not in owned]
@@ -713,13 +978,19 @@ class MemoryService:
             self.metrics.inc("search_filtered_ids", len(foreign))
             info["filtered"] = len(foreign)
         score = dict(fused)
+        notices = self._notice_items(vis, score[want[0]] if want else 0.0)
         items = assemble_messages(((Row(mid, owned[mid]["c"], owned[mid].get("t"), 0, ""), score[mid])
-                                   for mid in want if mid in owned), req.top_k)
-        info["items"] = len(items)
-        return {"data": [it.reply() for it in items]}
+                                   for mid in want if mid in owned), req.top_k - len(notices))
+        info["items"] = len(items) + len(notices)
+        data = [it.reply() for it in notices + items]
+        if self.cfg.admin and req.debug:
+            for d, it in zip(data, notices + items):
+                d["_members"] = [] if it.id.startswith("ntc_") else [it.key[0]]
+        return {"data": data}
 
     # ------------------------------------------------------------------------------------------- Search: fit windows
-    def _search_fit(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict) -> dict:
+    def _search_fit(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict,
+                    vis: Optional["_Vis"] = None) -> dict:
         """Stage 2: the budget-aware window assembler (tam/service/assemble.py), the offline arm A2 `fit`.
 
         TypeDB round trips: fused candidates with seq and session (fetch_messages_meta, isolation post-filter, more
@@ -727,18 +998,22 @@ class MemoryService:
         each of its messages, so positions are exact even for sessions written interleaved with others), then the
         content of the widest rung's window members that are not fused candidates already (fetch_messages)."""
         cfg, uid = self.cfg, req.user_id
+        vis = vis or _Vis()
         assert self.tok is not None, "fit assembly needs the token counter (MemoryService.start)"
+        notices = self._notice_items(vis, fused[0][1] if fused else 0.0)
+        top_k = req.top_k - len(notices)
+        budget = cfg.answer_budget - sum(self.tok(n) + cfg.framing_tokens for n in notices)
         timings = {"meta_ms": 0.0}
-        rows = _FusedRows(fused, lambda mids: self._fetch_meta(uid, mids, timings),
-                          first=max(req.top_k, FIT_LADDER[0]) + 16)
+        rows = _FusedRows(fused, lambda mids: self._fetch_meta(uid, mids, timings, vis),
+                          first=max(top_k, FIT_LADDER[0]) + 16)
         seeds = rows.head(FIT_LADDER[0])
         t0 = time.perf_counter()
-        layouts, index = self._session_index(uid, {r.session for r, _ in seeds})
+        layouts, index = self._session_index(uid, {r.session for r, _ in seeds}, vis)
         info["layout_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         seed_pos = [(r.session, layouts[r.session].pos(r.seq), s) for r, s in seeds]
-        widest = build_spans(seed_pos, layouts, req.top_k)
+        widest = build_spans(seed_pos, layouts, top_k)
         t0 = time.perf_counter()
-        members = self._fetch_members(uid, widest, layouts, index, rows)
+        members = self._fetch_members(uid, widest, layouts, index, rows, vis)
         info["windows_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
         def member(sess: str, seq: int) -> Row:
@@ -748,7 +1023,7 @@ class MemoryService:
             return r
 
         t0, meta0 = time.perf_counter(), timings["meta_ms"]
-        res: FitResult = assemble_fit(rows, seeds, layouts, member, req.top_k, cfg.answer_budget, self.tok,
+        res: FitResult = assemble_fit(rows, seeds, layouts, member, top_k, max(1, budget), self.tok,
                                       framing=cfg.framing_tokens)
         info["assemble_ms"] = round((time.perf_counter() - t0) * 1000 - (timings["meta_ms"] - meta0), 1)
         info["meta_ms"] = round(timings["meta_ms"], 1)
@@ -759,18 +1034,38 @@ class MemoryService:
         mine = rows.owned | {m.mid for m in members.values()}
         if any(mid not in mine for it in res.items for mid in item_message_ids(it.id)):
             raise ServiceError("a Search item of %s names a message outside the user's space" % user_ref(uid))
-        info.update(items=len(res.items), rung=res.seeds, tokens=res.tokens,
+        where = {r.mid: k for k, r in members.items()}
+        if vis.hidden and any(mid in vis.hidden for it in res.items
+                              for mid in self._item_members(it, layouts, index, where)):
+            raise ServiceError("a Search item of %s holds a hidden message" % user_ref(uid))
+        info.update(items=len(res.items) + len(notices), rung=res.seeds, tokens=res.tokens,
                     windows=sum(1 for it in res.items if it.n_messages > 1), meta_fetches=rows.fetches)
         self.metrics.inc("search_fit_rung_%d" % res.seeds)
         if not res.fits:
             self.metrics.inc("search_over_budget")
-        return {"data": [it.reply() for it in res.items]}
+        data = [it.reply() for it in notices + res.items]
+        if cfg.admin and req.debug:   # admin harness only: the internal message ids of every item
+            for d, it in zip(data, notices + res.items):
+                d["_members"] = [] if it.id.startswith("ntc_") else self._item_members(it, layouts, index, where)
+        return {"data": data}
 
-    def _fetch_meta(self, uid: str, mids: list[str], timings: dict) -> dict[str, Row]:
+    @staticmethod
+    def _item_members(it: OutItem, layouts: dict[str, SessionLayout], index: dict[tuple[str, int], str],
+                      where: dict[str, tuple[str, int]]) -> list[str]:
+        """The internal message ids an item holds (a window: every member between its first and last message)."""
+        if it.n_messages == 1:
+            return [it.key[0]]
+        (sa, qa), (sb, qb) = where[it.key[0]], where[it.key[1]]
+        lay = layouts[sa]
+        return [index[(sa, lay.seq(p))] for p in range(lay.pos(qa), lay.pos(qb) + 1)]
+
+    def _fetch_meta(self, uid: str, mids: list[str], timings: dict, vis: Optional["_Vis"] = None) -> dict[str, Row]:
         t0 = time.perf_counter()
+        vis = vis or _Vis()
         with self._slot(self.read_slots, "read"), self._typedb_errors():
-            res = Q.run(self.db, Q.LIBRARY["fetch_messages_meta"], [{"u": uid, "mid": m} for m in mids],
+            res = Q.run(self.db, vis.template("fetch_messages_meta"), [vis.row(u=uid, mid=m) for m in mids],
                         database=self.cfg.database).rows
+        res = self._post_filter(res, vis)
         prefix = _user_prefix(uid)
         out = {}
         for r in res:
@@ -780,14 +1075,17 @@ class MemoryService:
         timings["meta_ms"] += (time.perf_counter() - t0) * 1000
         return out
 
-    def _session_index(self, uid: str, sessions: set[str]) \
+    def _session_index(self, uid: str, sessions: set[str], vis: Optional["_Vis"] = None) \
             -> tuple[dict[str, SessionLayout], dict[tuple[str, int], str]]:
-        """Walk each given session once: its layout (seqs in order) and the message id at each (session, seq)."""
+        """Walk each given session once: its layout (seqs in order) and the message id at each (session, seq). With
+        retractions, hidden messages are not in the layout, so windows skip them."""
         if not sessions:
             return {}, {}
+        vis = vis or _Vis()
         with self._slot(self.read_slots, "read"), self._typedb_errors():
-            res = Q.run(self.db, Q.LIBRARY["session_index"], [{"u": uid, "sk": k} for k in sorted(sessions)],
+            res = Q.run(self.db, vis.template("session_index"), [vis.row(u=uid, sk=k) for k in sorted(sessions)],
                         database=self.cfg.database).rows
+        res = self._post_filter(res, vis)
         prefix = _user_prefix(uid)
         seqs: dict[str, list[int]] = {}
         index: dict[tuple[str, int], str] = {}
@@ -807,7 +1105,8 @@ class MemoryService:
         return layouts, index
 
     def _fetch_members(self, uid: str, spans: Sequence[Span], layouts: dict[str, SessionLayout],
-                       index: dict[tuple[str, int], str], rows: "_FusedRows") -> dict[tuple[str, int], Row]:
+                       index: dict[tuple[str, int], str], rows: "_FusedRows",
+                       vis: Optional["_Vis"] = None) -> dict[tuple[str, int], Row]:
         """Every message of the given spans, keyed (session key, seq): fused candidates already fetched are reused,
         the rest come from fetch_messages, which returns only messages the user's space owns."""
         out: dict[tuple[str, int], Row] = {}
@@ -822,9 +1121,11 @@ class MemoryService:
                 else:
                     need[index[key]] = key
         if need:
+            vis = vis or _Vis()
             with self._slot(self.read_slots, "read"), self._typedb_errors():
-                res = Q.run(self.db, Q.LIBRARY["fetch_messages"], [{"u": uid, "mid": m} for m in need],
+                res = Q.run(self.db, vis.template("fetch_messages"), [vis.row(u=uid, mid=m) for m in need],
                             database=self.cfg.database).rows
+            res = self._post_filter(res, vis)
             for r in res:
                 sk, sq = need[r["mid"]]
                 out[(sk, sq)] = Row(r["mid"], r["c"], r.get("t"), sq, sk)
@@ -874,7 +1175,8 @@ class MemoryService:
         if len(ids) > 100_000 or not all(isinstance(i, str) for i in ids):
             raise BadRequest("ids must be a list of at most 100000 strings")
         owners: dict[str, Optional[str]] = {i: None for i in ids}
-        uniq = sorted({m for i in ids if i for m in item_message_ids(i)})
+        notices = sorted({i[4:] for i in ids if i.startswith("ntc_")})
+        uniq = sorted({m for i in ids if i and not i.startswith("ntc_") for m in item_message_ids(i)})
         found: dict[str, str] = {}
         with self._slot(self.read_slots, "read"), self._typedb_errors():
             for k in range(0, len(uniq), 1000):
@@ -882,12 +1184,49 @@ class MemoryService:
                 for r in Q.run(self.db, Q.LIBRARY["message_owner"], [{"mid": m} for m in part],
                                database=self.cfg.database).rows:
                     found[r["mid"]] = r["u"]
+            if notices and self.cfg.forget:   # notice items (D1): the owner of the retraction's request message
+                for r in Q.run(self.db, Q.LIBRARY["retraction_owner"], [{"rid": x} for x in notices],
+                               database=self.cfg.database).rows:
+                    found["ntc_" + r["rid"]] = r["u"]
         for i in ids:  # a window id names its first and last message: it has an owner only when both share it
-            got = {found.get(m) for m in item_message_ids(i)} if i else {None}
+            got = ({found.get(i)} if i.startswith("ntc_") else {found.get(m) for m in item_message_ids(i)}) \
+                if i else {None}
             owners[i] = got.pop() if len(got) == 1 else None
         if info is not None:
             info["ids"] = len(ids)
         return {"owners": owners}
+
+    def retractions(self, body: Any, info: Optional[dict] = None) -> dict:
+        """The audit (D1): every retraction of one user (or of everyone), with its request message, kind, scope, how
+        many messages it hides and holds as borderline, and its revocation. One pre-registered query
+        (audit_retractions / audit_retractions_all) plus the borderline counts."""
+        if not isinstance(body, dict):
+            raise BadRequest("body must be a JSON object")
+        if not self.cfg.forget:
+            raise BadRequest("forget handling is off (TAM_FORGET=off)")
+        uid = body.get("user_id")
+        db = self.cfg.database
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            if uid is None:
+                rows = Q.run(self.db, Q.LIBRARY["audit_retractions_all"], database=db).rows
+                border: dict[str, int] = {r["rid"]: int(r["n"]) for r in Q.run(
+                    self.db, Q.LIBRARY["audit_borderline_all"], database=db).rows}
+            else:
+                uid = _check_text("user_id", uid)
+                rows = Q.run(self.db, Q.LIBRARY["audit_retractions"], [{"u": uid}], database=db).rows
+                border = {r["rid"]: int(r["n"]) for r in Q.run(self.db, Q.LIBRARY["audit_borderline"], [{"u": uid}],
+                                                                database=db).rows}
+        out = []
+        for r in sorted(rows, key=lambda r: (r.get("uk") or "", int(r.get("rs") or 0))):
+            out.append({"user_id": r.get("uk"), "retraction_id": r.get("rid"), "kind": r.get("k"),
+                        "scope_kind": r.get("sc"), "scope_text": r.get("st"), "scope_from": r.get("sf"),
+                        "scope_to": r.get("sto"), "rule": r.get("rule"), "request_message": "msg_" + r["rmid"],
+                        "request_seq": int(r["rs"]), "request_said_at": r.get("rat"), "recorded_at": r.get("rec"),
+                        "hides": int(r.get("hides") or 0), "borderline": border.get(r.get("rid"), 0),
+                        "revoked_by": ("msg_" + r["vmid"]) if r.get("vmid") else None})
+        if info is not None:
+            info["retractions"] = len(out)
+        return {"retractions": out}
 
     def metrics_snapshot(self) -> dict[str, Any]:
         return {"counters": self.metrics.snapshot(), "startup": self.startup}
@@ -910,6 +1249,47 @@ class MemoryService:
         out["seconds"] = round(time.time() - t0, 2)
         log.info("rebuilt keyword sidecar: %s", out)
         return out
+
+
+@dataclass
+class _Vis:
+    """What one Search may return (D1): live templates or not (and which variant: memory evidence checked, engaged
+    retractions' borderline tiers hidden through $e1..$e4), the hidden message ids for the post-filter, and the
+    notice items."""
+    live: bool = False
+    ev: bool = False                 # the user has messages hidden as evidence of retracted memories
+    eng: dict = field(default_factory=dict)
+    hidden: set = field(default_factory=set)
+    notices: list = field(default_factory=list)
+    debug: dict = field(default_factory=dict)
+
+    @property
+    def suffix(self) -> str:
+        return ("_ev" if self.ev else "") + ("_eng" if self.eng else "")
+
+    def template(self, base: str) -> "Q.Template":
+        return Q.LIBRARY[base + "_live" + self.suffix if self.live else base]
+
+    def row(self, **kw) -> dict:
+        return dict(self.eng, **kw) if self.live and self.eng else kw
+
+
+@dataclass
+class _Planned:
+    """A request detected in an Add, with its topic vectors once embedded."""
+    index: int
+    request: ForgetRequest
+    tv_index: Optional[int] = None
+    sv_index: Optional[int] = None
+    tv: Any = None      # the topic phrase with the topic instruction (scores candidates, matches an undo)
+    sv: Any = None      # the topic phrase as a document (the retraction's scope_embedding)
+
+
+def _naive(said_at: Optional[str]) -> Optional[dt.datetime]:
+    """TypeDB datetime text (UTC) -> naive datetime, for the detector's relative time expressions."""
+    if not said_at:
+        return None
+    return dt.datetime.strptime(said_at[:19], "%Y-%m-%dT%H:%M:%S")
 
 
 def _user_prefix(user_id: str) -> str:

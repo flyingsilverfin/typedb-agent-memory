@@ -1,0 +1,248 @@
+{
+ "meta": {
+  "db": "d1_pm",
+  "sets": [
+   "personamem_v2"
+  ],
+  "budgets": [
+   8192,
+   32768
+  ],
+  "env": {
+   "TAM_VAR_DIR": "/home/user/typedb-agent-memory/var/d1",
+   "TAM_TYPEDB_HTTP": "http://127.0.0.1:39729",
+   "TAM_TYPEDB_GRPC": "127.0.0.1:32729"
+  },
+  "startup": {
+   "8192_on": {
+    "database": "d1_pm",
+    "created_schema": true,
+    "templates": {
+     "analyzed": 91,
+     "dry_run": 99,
+     "seconds": 0.994
+    },
+    "search": {
+     "assembly": "fit",
+     "keyword_weight": 0.0,
+     "recall_n": 200,
+     "keyword_n": 200,
+     "rrf_k": 60,
+     "answer_budget": 8192,
+     "framing_tokens": 4,
+     "fit_ladder": [
+      100,
+      50,
+      20,
+      10,
+      5,
+      0
+     ]
+    },
+    "forget": {
+     "enabled": true,
+     "notice": true,
+     "rule": {
+      "tau": 0.65,
+      "k": 8,
+      "delta": 0.3,
+      "floor": 0.4,
+      "lam": 0.04,
+      "max_hits": 3,
+      "use_reply": true,
+      "soft_k": 20,
+      "soft_delta": 0.25,
+      "soft_floor": 0.3,
+      "dup_hard": 0.9,
+      "dup_soft": 2.0,
+      "dup_seeds": 5,
+      "nb_turns": 1,
+      "nb_delta": 0.3,
+      "z_min": -9.0,
+      "soft_z_min": -9.0
+     },
+     "engagement": {
+      "rank": 5,
+      "scope_cos": 0.65,
+      "notice_rank": 200,
+      "notice_cos": 0.5,
+      "max_items": 3
+     },
+     "fast_path": true
+    },
+    "sidecar": {
+     "typedb_messages": 0,
+     "sidecar_rows": 0
+    },
+    "seconds": 1.82
+   },
+   "32768_on": {
+    "database": "d1_pm",
+    "created_schema": false,
+    "templates": {
+     "analyzed": 92,
+     "dry_run": 100,
+     "seconds": 7.381
+    },
+    "search": {
+     "assembly": "fit",
+     "keyword_weight": 0.0,
+     "recall_n": 200,
+     "keyword_n": 200,
+     "rrf_k": 60,
+     "answer_budget": 32768,
+     "framing_tokens": 4,
+     "fit_ladder": [
+      100,
+      50,
+      20,
+      10,
+      5,
+      0
+     ]
+    },
+    "forget": {
+     "enabled": true,
+     "notice": true,
+     "rule": {
+      "tau": 0.65,
+      "k": 8,
+      "delta": 0.3,
+      "floor": 0.4,
+      "lam": 0.04,
+      "max_hits": 3,
+      "use_reply": true,
+      "soft_k": 20,
+      "soft_delta": 0.25,
+      "soft_floor": 0.3,
+      "dup_hard": 0.9,
+      "dup_soft": 2.0,
+      "dup_seeds": 5,
+      "nb_turns": 1,
+      "nb_delta": 0.3,
+      "z_min": -9.0,
+      "soft_z_min": -9.0
+     },
+     "engagement": {
+      "rank": 5,
+      "scope_cos": 0.65,
+      "notice_rank": 200,
+      "notice_cos": 0.5,
+      "max_items": 3
+     },
+     "fast_path": true
+    },
+    "sidecar": {
+     "typedb_messages": 46387,
+     "sidecar_rows": 46387
+    },
+    "seconds": 7.91
+   },
+   "8192_off": {
+    "database": "d1_pm",
+    "created_schema": false,
+    "templates": {
+     "analyzed": 27,
+     "dry_run": 30,
+     "seconds": 0.345
+    },
+    "search": {
+     "assembly": "fit",
+     "keyword_weight": 0.0,
+     "recall_n": 200,
+     "keyword_n": 200,
+     "rrf_k": 60,
+     "answer_budget": 8192,
+     "framing_tokens": 4,
+     "fit_ladder": [
+      100,
+      50,
+      20,
+      10,
+      5,
+      0
+     ]
+    },
+    "forget": {
+     "enabled": false
+    },
+    "sidecar": {
+     "typedb_messages": 46387,
+     "sidecar_rows": 46387
+    },
+    "seconds": 0.79
+   },
+   "32768_off": {
+    "database": "d1_pm",
+    "created_schema": false,
+    "templates": {
+     "analyzed": 27,
+     "dry_run": 30,
+     "seconds": 0.278
+    },
+    "search": {
+     "assembly": "fit",
+     "keyword_weight": 0.0,
+     "recall_n": 200,
+     "keyword_n": 200,
+     "rrf_k": 60,
+     "answer_budget": 32768,
+     "framing_tokens": 4,
+     "fit_ladder": [
+      100,
+      50,
+      20,
+      10,
+      5,
+      0
+     ]
+    },
+    "forget": {
+     "enabled": false
+    },
+    "sidecar": {
+     "typedb_messages": 46387,
+     "sidecar_rows": 46387
+    },
+    "seconds": 0.65
+   }
+  },
+  "replay": {
+   "adds": 2931,
+   "users": 199,
+   "seconds": 300.2
+  },
+  "metrics": {
+   "8192_on": {
+    "forget_detected_forget": 3586,
+    "slot_waits_write": 2884,
+    "add_written": 2931,
+    "forget_retractions": 3593,
+    "commit_conflicts": 4,
+    "search_notice_items": 3144,
+    "search_forget_engaged": 1046,
+    "search_gapped_sessions": 1048,
+    "search_fit_rung_0": 1047,
+    "search_over_budget": 1025,
+    "search_fit_rung_5": 1
+   },
+   "32768_on": {
+    "search_notice_items": 3144,
+    "search_forget_engaged": 1046,
+    "search_gapped_sessions": 1048,
+    "search_fit_rung_100": 1048
+   },
+   "8192_off": {
+    "search_fit_rung_0": 601,
+    "search_over_budget": 382,
+    "search_fit_rung_5": 246,
+    "search_fit_rung_10": 191,
+    "search_fit_rung_20": 10
+   },
+   "32768_off": {
+    "search_fit_rung_100": 1048
+   }
+  }
+ },
+ "summary": {}
+}

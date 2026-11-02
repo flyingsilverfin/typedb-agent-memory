@@ -1,7 +1,7 @@
 """Threaded HTTP transport for MemoryService (stdlib only). Thin: parse JSON, authenticate, dispatch, log.
 
 Endpoints (docs/SERVICE.md): POST /add, POST /search, GET /health (unauthenticated), and with admin enabled
-POST /admin/user_stats, POST /admin/owner, GET /admin/metrics.
+POST /admin/user_stats, POST /admin/owner, POST /admin/retractions (the D1 audit), GET /admin/metrics.
 Auth: when a token is configured (TAM_SERVICE_TOKEN), every endpoint except /health needs
 `Authorization: Bearer <token>`, `Authorization: Token <token>` or `X-Api-Key: <token>`.
 Every request is logged with its latency to var/service/requests.log as one JSON line, without message content.
@@ -148,6 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.admin:
             routes["/admin/user_stats"] = svc.user_stats
             routes["/admin/owner"] = svc.owner
+            routes["/admin/retractions"] = svc.retractions
         return path, routes.get(path)
 
     def _log(self, path: str, status: int, t0: float, info: dict, error: Optional[str] = None) -> None:

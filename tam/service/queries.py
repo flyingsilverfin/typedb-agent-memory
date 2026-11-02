@@ -58,6 +58,15 @@ def _t(name: str, kind: str, params: str, body: str, doc: str = "") -> Template:
     return t
 
 
+def define_template(name: str, kind: str, params: str, body: str, doc: str = "") -> Template:
+    """Register a template from another module (the D1 forget templates in tam/forget/scope.py)."""
+    return _t(name, kind, params, body, doc)
+
+
+# Extra dry-run steps registered by other modules: callables (check user id) -> plan entries, run after the base plan
+# in the same uncommitted transaction (so they may use the check user's space, session and messages m0..m3).
+DRY_RUN_EXTRA: list = []
+
 SPACE = "$sp isa memory_space, has user_key == $u;"
 
 # ------------------------------------------------------------------------------------------------ Add
@@ -234,6 +243,8 @@ def _dry_run_plan() -> list[tuple[str, list[dict], Optional[dict], Optional[int]
     ]
     for lim in RECALL_LIMITS:
         plan.append(("vector_recall_%d" % lim, [{"u": u}], {"q": [_sample_vector("q")]}, 4))
+    for extra in DRY_RUN_EXTRA:
+        plan.extend(extra(u, sk, rec))
     return plan
 
 
@@ -272,5 +283,5 @@ def check_library(client: TypeDB, database: str, templates: Optional[Iterable[Te
     return {"analyzed": len(temps), "dry_run": n_dry, "seconds": round(time.perf_counter() - t0, 3)}
 
 
-__all__ = ["LIBRARY", "Template", "TemplateError", "check_library", "recall_template", "run", "rows_json",
-           "vector_json"]
+__all__ = ["DRY_RUN_EXTRA", "LIBRARY", "Template", "TemplateError", "check_library", "define_template",
+           "recall_template", "run", "rows_json", "vector_json"]

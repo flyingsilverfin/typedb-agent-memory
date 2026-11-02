@@ -1,0 +1,140 @@
+# D1 schema extension: retraction kinds, scopes, revocation (undo), and the suppression functions (2026-11-02).
+# Defined after schema/memory.tql (which is not edited). Every statement is additive except one `redefine`, which lets a
+# retraction exist with no retracted player, so a request whose scope matched nothing is still recorded and audited.
+#
+# A retraction is one forget / withhold / sensitive request: `request` is the user's message that asked, `retracted`
+# the messages (and, later, memories) its scope resolved to when it was recorded, `borderline` the messages that are
+# plausibly in scope but too weakly to hide from every Search: Search hides them only when the query is about the
+# retraction (docs/D1.md, "engagement"). A revocation ("you can remember that again") points at the retraction it
+# undoes. Suppression = retractions of kind forget or withhold (or no kind: the v0 data) that are not revoked.
+# Sensitive retractions never suppress here (D2: return only when directly asked).
+
+define
+
+attribute retraction_id, value string;          # 32 hex: sha256(user_id, request message id), scoped and stable
+attribute retraction_kind, value string @values("forget", "withhold", "sensitive");
+attribute scope_kind, value string @values("topic", "time", "last", "all", "message", "subject");
+attribute scope_text, value string;             # topic phrase as the user wrote it, or the time expression
+attribute scope_from, value datetime;           # time scope: said_at window [scope_from, scope_to), UTC
+attribute scope_to, value datetime;
+attribute scope_rule, value string;             # how the scope was resolved (rule name and thresholds), for the audit
+attribute scope_embedding, value vector(1024, "float32") @index(hnsw:cosine);   # topic phrase, for notice relevance
+attribute revocation_id, value string;
+
+relation retraction,
+    relates borderline @card(0..),
+    owns retraction_id,
+    owns retraction_kind,
+    owns scope_kind,
+    owns scope_text,
+    owns scope_from,
+    owns scope_to,
+    owns scope_rule,
+    owns scope_embedding,
+    plays revocation:revoked;
+
+relation revocation,                            # "you can remember that again": undoes one retraction
+    relates request @card(1),
+    relates revoked @card(1),
+    owns revocation_id,
+    owns recorded_at;
+
+entity chat_source,
+    plays revocation:request,
+    plays retraction:borderline;
+
+# True when a retraction suppresses: forget, withhold or no kind (v0), and not revoked. The live Search templates call
+# it only for a message that has a retraction link (inside their per-row negation), so its cost is per retraction.
+fun retraction_active($rt: retraction) -> boolean:
+  match
+      $rt isa retraction;
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return check;
+
+# A retraction that suppresses: forget, withhold or no kind (v0), and not revoked.
+fun active_retractions($space: memory_space) -> { retraction }:
+  match
+      $rt isa retraction, links (request: $req);
+      $_ isa ownership, links (owner: $space, owned: $req);
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return { $rt };
+
+# True when a message is retracted directly by an active retraction. The live Search templates (tam/forget/scope.py)
+# inline the same negations instead of calling these functions: a per-row function call costs 2-3x on this build, and
+# `let $x in f($sp)` re-runs f once per candidate row (repro/I10).
+fun message_hidden($m: chat_source) -> boolean:
+  match
+      $rt isa retraction, links (retracted: $m);
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return check;
+
+# True when a message is the evidence of a memory that an active retraction retracts (memories arrive with E1/E2).
+fun evidence_hidden($m: chat_source) -> boolean:
+  match
+      $_ isa sourcing, links (sourced: $mem, evidence: $m);
+      $rt isa retraction, links (retracted: $mem);
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return check;
+
+# A message is visible unless an active retraction retracts it or a memory it is evidence for. Two negations, no
+# disjunction (repro/I4); the Search templates inline exactly this check.
+fun message_visible($m: chat_source) -> boolean:
+  match
+      $m isa chat_source;
+      not {
+          $rt isa retraction, links (retracted: $m);
+          not { $rt has retraction_kind "sensitive"; };
+          not { $_ isa revocation, links (revoked: $rt); };
+      };
+      not {
+          $_ isa sourcing, links (sourced: $mem, evidence: $m);
+          $rt2 isa retraction, links (retracted: $mem);
+          not { $rt2 has retraction_kind "sensitive"; };
+          not { $_ isa revocation, links (revoked: $rt2); };
+      };
+  return check;
+
+# Every message of a space that Search must not return: retracted directly, or evidence of a retracted memory.
+# (memory.tql's suppressed_messages ignores kinds and revocations; this one honours both. Two functions instead of a
+# disjunction with a branch-local variable: see repro/I4.)
+fun hidden_messages($space: memory_space) -> { chat_source }:
+  match
+      $rt isa retraction, links (request: $req, retracted: $msg);
+      $_ isa ownership, links (owner: $space, owned: $req);
+      $msg isa chat_source;
+      $_ isa ownership, links (owner: $space, owned: $msg);
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return { $msg };
+
+fun hidden_evidence($space: memory_space) -> { chat_source }:
+  match
+      $rt isa retraction, links (request: $req, retracted: $mem);
+      $_ isa ownership, links (owner: $space, owned: $req);
+      $mem isa memory;
+      $_ isa sourcing, links (sourced: $mem, evidence: $msg);
+      $_ isa ownership, links (owner: $space, owned: $msg);
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return { $msg };
+
+# current_memories with D1 semantics: a memory is current unless an *active* retraction retracts it (a revoked or
+# sensitive retraction leaves it current); otherwise as memory.tql's current_memories.
+fun current_memories_d1($space: memory_space, $now: datetime) -> { memory }:
+  match
+      $_ isa ownership, links (owner: $space, owned: $memory);
+      $memory isa memory, has status "activated";
+      not { $_ isa supersession, links (superseded: $memory); };
+      not { $memory has valid_to $end; $end < $now; };
+      not {
+          $rt isa retraction, links (retracted: $memory);
+          not { $rt has retraction_kind "sensitive"; };
+          not { $_ isa revocation, links (revoked: $rt); };
+      };
+  return { $memory };
+
+redefine relation retraction relates retracted @card(0..);

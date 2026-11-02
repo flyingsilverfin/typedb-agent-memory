@@ -6,6 +6,10 @@ the summary and docs/ for methods. Git history records when each file changed.
 
 - `next/d0_forget_baseline.json`
 - `next/d0_forget_baseline.md`
+- `next/d1_forget_heldout.json`
+- `next/d1_forget_personamem_summary.json`
+- `next/d1_forget_probes_report.json`
+- `next/d1_forget_probes_summary.md`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`
