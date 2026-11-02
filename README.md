@@ -27,7 +27,7 @@ The plan, the schema diagrams, the competitor architectures and the stage gates 
 
 ## Results so far
 
-Updated 2026-10-31. Metric files are in [results/](results/README.md), refreshed by `scripts/collect_results.py`;
+Updated 2026-11-02. Metric files are in [results/](results/README.md), refreshed by `scripts/collect_results.py`;
 methods are in docs/. All model results use local stand-ins (Qwen3-Embedding-0.6B, Qwen3-30B-A3B reader and
 extractor, Qwen3-14B judge), not AML's gpt-4o-mini.
 
