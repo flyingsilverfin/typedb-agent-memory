@@ -1,0 +1,34 @@
+# N1 extension for the WSD variant (H/wsd): each memory's lemma tag that WordNet knows is replaced by the synset its
+# gloss puts closest to the memory text (chosen with a bound vector lookup, tam/lex/db.py WSD), and the memory links
+# to that synset. Weights: per-user IDF over these canonical tags (sense_use for synsets, tag_use for the tags
+# WordNet does not know). Memory text embeddings for the text-cosine half of H.
+
+define
+
+attribute mem_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+
+relation mem_synset,
+    relates item @card(1),
+    relates synset @card(1);
+
+relation sense_use,
+    relates space @card(1),
+    relates synset @card(1),
+    owns tag_df @card(0..1),
+    owns tag_idf @card(0..1);
+
+entity memory, owns mem_embedding @card(0..1), plays mem_synset:item;
+entity synset, plays mem_synset:synset, plays sense_use:synset;
+entity user_space, plays sense_use:space;
+
+# a memory's mass under the WSD variant: its synsets' IDF plus the IDF of its tags WordNet does not know. The
+# canonical tag $k (a synset or a tag concept) is bound in BOTH branches: variables local to one branch are not
+# part of the disjunction's answers, so two terms with the same IDF value would otherwise collapse into one row.
+fun wsd_mass($m: memory) -> double:
+  match
+      (space: $s, item: $m) isa holding;
+      { (item: $m, synset: $k) isa mem_synset; (space: $s, synset: $k) isa sense_use, has tag_idf $w; }
+      or
+      { $m has tag $t; $k isa tag_concept, has tag $t; not { (concept: $k, word: $x) isa tag_lemma; };
+        (space: $s, concept: $k) isa tag_use, has tag_idf $w; };
+  return sum($w);

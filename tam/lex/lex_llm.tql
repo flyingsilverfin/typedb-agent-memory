@@ -1,0 +1,17 @@
+# N1 extension: local-LLM lexical knowledge as data next to WordNet. Acronym / expansion pairs (WordNet's own table
+# and the local model's) as an `abbreviation` relation between words (a word WordNet lacks, "2fa", is added as a word
+# without senses); a short definition per tag concept with an HNSW-indexed embedding ("tag: definition").
+
+define
+
+attribute abbr_source, value string @values("wordnet", "llm");
+attribute tag_definition, value string;
+attribute definition_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+
+relation abbreviation,
+    relates short @card(1),
+    relates long @card(1),
+    owns abbr_source @card(1);
+
+entity word, plays abbreviation:short, plays abbreviation:long;
+entity tag_concept, owns tag_definition @card(0..1), owns definition_embedding @card(0..1);

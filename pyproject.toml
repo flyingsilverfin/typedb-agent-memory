@@ -5,6 +5,7 @@ description = "Agent memory on TypeDB: a verbatim message backbone plus a typed 
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.28.1",
+    "nltk>=3.10.4",
     "numpy>=2.0",
     "tiktoken>=0.8",
 ]

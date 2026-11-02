@@ -4,6 +4,10 @@ Metrics-only outputs collected from local runs by `scripts/collect_results.py`. 
 model answers and anything quoting dataset text stay out of the repository. See the main README for
 the summary and docs/ for methods. Git history records when each file changed.
 
+- `night/n1_lex_report.md`
+- `night/n1_lex_report_b1.md`
+- `night/n1_lex_report_beam.md`
+- `night/n1_lex_report_llm.md`
 - `night/n3_graph_crossfit_beam_100k_b1.md`
 - `night/n3_graph_crossfit_beam_100k_p2.md`
 - `night/n3_graph_crossfit_beam_1m_none.md`

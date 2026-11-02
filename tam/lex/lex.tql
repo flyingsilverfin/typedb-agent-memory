@@ -1,0 +1,162 @@
+# N1: a lexicon (Open English WordNet 2025+, CC BY 4.0) as DATA next to memories with lemma tags, in its own
+# database. Synsets carry the gloss and, for synsets reachable from the stores' tags, an HNSW-indexed embedding of
+# "head lemma: gloss". Targets the pinned vector snapshot (typedb/typedb#8014): no function takes a vector parameter
+# and no query vector is bound from a stored attribute (server/README.md crash patterns 1 and 2).
+
+define
+
+# ---------- lexicon ----------
+attribute synset_id, value string;                 # "oewn-15204935-n"
+attribute gloss, value string;                     # "the point in time at which something must be completed"
+attribute pos, value string;                       # n v a s r
+attribute lemma_form, value string;                # "deadline", "due date" (lower case, spaces)
+attribute sense_key, value string;                 # OEWN sense id "oewn-deadline__1.28.00.."
+attribute sense_rank, value integer;               # 1 = the lemma's first (most frequent) sense
+attribute rel_kind, value string;                  # instance | part | member | substance | similar | also | derivation | pertainym | participle
+attribute gloss_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+
+entity synset,
+    owns synset_id @key,
+    owns gloss @card(0..1),
+    owns pos @card(1),
+    owns gloss_embedding @card(0..1),
+    plays sense:synset,
+    plays hypernymy:hyponym,
+    plays hypernymy:hypernym,
+    plays meronymy:part,
+    plays meronymy:whole,
+    plays similarity:member,
+    plays tag_sense:synset;
+
+entity word,
+    owns lemma_form @key,
+    plays sense:word,
+    plays tag_lemma:word;
+
+relation sense,
+    relates word @card(1),
+    relates synset @card(1),
+    owns sense_key @key,
+    owns sense_rank @card(1),
+    plays derivation:member;
+
+# hypernym / instance hypernym (rel_kind "instance")
+relation hypernymy,
+    relates hyponym @card(1),
+    relates hypernym @card(1),
+    owns rel_kind @card(0..1);
+
+# part / member / substance meronymy, stored once as (part, whole)
+relation meronymy,
+    relates part @card(1),
+    relates whole @card(1),
+    owns rel_kind @card(1);
+
+# adjective "similar" and "also", symmetric, stored once
+relation similarity,
+    relates member @card(2),
+    owns rel_kind @card(1);
+
+# sense-level derivation / pertainym / participle, symmetric, stored once
+relation derivation,
+    relates member @card(2),
+    owns rel_kind @card(1);
+
+# ---------- memories with lemma tags (T1's frame) ----------
+attribute user_key, value string;
+attribute mem_id, value string;
+attribute mem_text, value string;
+attribute tag, value string;                       # the lemma-normalised tag, one shared instance per string
+attribute tag_df, value integer;
+attribute tag_idf, value double;
+attribute mem_count, value integer;
+
+entity user_space,
+    owns user_key @key,
+    owns mem_count @card(0..1),
+    plays holding:space,
+    plays tag_use:space,
+    plays tag_sense:space;
+
+entity memory,
+    owns mem_id @key,
+    owns mem_text @card(0..1),
+    owns tag @card(0..),
+    plays holding:item;
+
+entity tag_concept,
+    owns tag @key,
+    plays tag_use:concept,
+    plays tag_lemma:concept,
+    plays tag_sense:concept;
+
+relation holding,
+    relates space @card(1),
+    relates item @card(1);
+
+relation tag_use,
+    relates space @card(1),
+    relates concept @card(1),
+    owns tag_df @card(0..1),
+    owns tag_idf @card(0..1);
+
+# the tag's WordNet lemma (tam.lex.normalize "lemma": the tag string itself when WordNet has it)
+relation tag_lemma,
+    relates concept @card(1),
+    relates word @card(1);
+
+# the user's sense of the tag (one sense per discourse: argmax over the lemma's first three senses of the summed
+# cosine between gloss and the texts of the user's memories carrying the tag)
+relation tag_sense,
+    relates space @card(1),
+    relates concept @card(1),
+    relates synset @card(1);
+
+# ---------- functions (no vector parameters) ----------
+# every ancestor, transitively
+fun hypernyms($s: synset) -> { synset }:
+  match
+      { $_ isa hypernymy, links (hyponym: $s, hypernym: $a); }
+      or
+      { let $m in hypernyms($s); $_ isa hypernymy, links (hyponym: $m, hypernym: $a); };
+  return { $a };
+
+# ancestors within k steps, with every path length up to k (callers take the minimum)
+fun hypernyms_within($s: synset, $k: integer) -> { synset, integer }:
+  match
+      { $_ isa hypernymy, links (hyponym: $s, hypernym: $a); let $d = 1; }
+      or
+      { let $m, $dm in hypernyms_within($s, $k); $dm < $k;
+        $_ isa hypernymy, links (hyponym: $m, hypernym: $a); let $d = $dm + 1; };
+  return { $a, $d };
+
+# one step over any synset relation, either direction
+fun lex_step($s: synset) -> { synset }:
+  match
+      { $_ isa hypernymy, links (hyponym: $s, hypernym: $t); }
+      or
+      { $_ isa hypernymy, links (hypernym: $s, hyponym: $t); }
+      or
+      { $_ isa meronymy, links (part: $s, whole: $t); }
+      or
+      { $_ isa meronymy, links (whole: $s, part: $t); }
+      or
+      { $_ isa similarity, links (member: $s, member: $t); };
+  return { $t };
+
+# the k-hop lexical neighbourhood of a synset
+fun lex_neighbourhood($s: synset, $k: integer) -> { synset }:
+  match
+      { $k >= 1; let $t in lex_step($s); }
+      or
+      { $k >= 2; let $k1 = $k - 1; let $m in lex_neighbourhood($s, $k1); let $t in lex_step($m); };
+  return { $t };
+
+# a memory's weight mass: the sum of its tags' per-user IDF
+fun tag_mass($m: memory) -> double:
+  match
+      (space: $s, item: $m) isa holding;
+      $m has tag $t;
+      $c isa tag_concept, has tag $t;
+      (space: $s, concept: $c) isa tag_use, has tag_idf $w;
+  return sum($w);

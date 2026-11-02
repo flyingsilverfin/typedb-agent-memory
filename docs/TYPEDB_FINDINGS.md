@@ -74,6 +74,12 @@ write rate and the index size.
 - Joining many rows through one shared attribute instance is slower than an explicit relation: storing tag edges
   as relations cut a shared-rare-tag traversal from 124 to 79 ms (one hop) and from 191 to 99 ms (two hops).
 
+- A variable bound in only one branch of a disjunction is not part of that disjunction's answers, so rows that
+  differ only in it collapse and grouped sums undercount (24.58 instead of 40.04 in one case) until the key
+  variable is bound in every branch. Related to the recursive-function deduplication noted for 3.14.1.
+- Loading all of Open English WordNet (120,564 synsets, 212,659 senses and their links) as data took 156 s;
+  recursive hypernym-closure functions ran in 0.9 to 3.7 ms median and matched Python on 200 of 200 synsets.
+
 ## What worked
 
 The Stage 1 soak (stopped at 7 of 12 hours) wrote 1,094,541 messages for 1,826 users at AML's concurrency with
