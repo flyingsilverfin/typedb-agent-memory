@@ -1,0 +1,2016 @@
+{
+ "annotators": [
+  "a",
+  "b"
+ ],
+ "a": {
+  "control": {
+   "n": 10,
+   "correct": 4,
+   "partly": 3,
+   "wrong": 3,
+   "trivial": 3,
+   "wrong_share": 0.3,
+   "wrong_ci95": [
+    0.108,
+    0.603
+   ],
+   "correct_share": 0.4,
+   "correct_ci95": [
+    0.168,
+    0.687
+   ],
+   "error_tags": {
+    "key-too-generic": 2,
+    "request-as-fact": 2,
+    "wrong-time": 1,
+    "mis-cited-evidence": 1,
+    "wrong-kind": 1,
+    "pasted-as-fact": 1
+   }
+  },
+  "new": {
+   "n": 60,
+   "correct": 30,
+   "partly": 24,
+   "wrong": 6,
+   "trivial": 2,
+   "wrong_share": 0.1,
+   "wrong_ci95": [
+    0.047,
+    0.201
+   ],
+   "correct_share": 0.5,
+   "correct_ci95": [
+    0.377,
+    0.623
+   ],
+   "error_tags": {
+    "key-too-generic": 13,
+    "other": 4,
+    "wrong-kind": 4,
+    "wrong-value": 3,
+    "wrong-time": 3,
+    "mis-cited-evidence": 3,
+    "compound-value": 3,
+    "pasted-as-fact": 2,
+    "key-names-value": 2,
+    "request-as-fact": 1
+   }
+  },
+  "controls_agree": 10
+ },
+ "b": {
+  "control": {
+   "n": 10,
+   "correct": 3,
+   "partly": 4,
+   "wrong": 3,
+   "trivial": 3,
+   "wrong_share": 0.3,
+   "wrong_ci95": [
+    0.108,
+    0.603
+   ],
+   "correct_share": 0.3,
+   "correct_ci95": [
+    0.108,
+    0.603
+   ],
+   "error_tags": {
+    "key-too-generic": 3,
+    "wrong-time": 2,
+    "request-as-fact": 2,
+    "mis-cited-evidence": 1,
+    "wrong-kind": 1,
+    "pasted-as-fact": 1,
+    "wrong-value": 1
+   }
+  },
+  "new": {
+   "n": 60,
+   "correct": 25,
+   "partly": 29,
+   "wrong": 6,
+   "trivial": 3,
+   "wrong_share": 0.1,
+   "wrong_ci95": [
+    0.047,
+    0.201
+   ],
+   "correct_share": 0.417,
+   "correct_ci95": [
+    0.301,
+    0.543
+   ],
+   "error_tags": {
+    "key-too-generic": 12,
+    "other": 9,
+    "wrong-kind": 4,
+    "wrong-time": 4,
+    "wrong-value": 3,
+    "compound-value": 3,
+    "key-names-value": 2,
+    "pasted-as-fact": 2,
+    "mis-cited-evidence": 2,
+    "request-as-fact": 1
+   }
+  },
+  "controls_agree": 9
+ },
+ "agreement": {
+  "label": 62,
+  "n": 70,
+  "per_version": {
+   "control": [
+    9,
+    10
+   ],
+   "new": [
+    53,
+    60
+   ]
+  }
+ },
+ "stricter": {
+  "control": {
+   "n": 10,
+   "correct": 3,
+   "partly": 4,
+   "wrong": 3,
+   "trivial": 3,
+   "wrong_share": 0.3,
+   "wrong_ci95": [
+    0.108,
+    0.603
+   ],
+   "correct_share": 0.3,
+   "correct_ci95": [
+    0.108,
+    0.603
+   ],
+   "error_tags": {
+    "key-too-generic": 3,
+    "wrong-time": 2,
+    "request-as-fact": 2,
+    "mis-cited-evidence": 1,
+    "wrong-kind": 1,
+    "pasted-as-fact": 1,
+    "wrong-value": 1
+   }
+  },
+  "new": {
+   "n": 60,
+   "correct": 24,
+   "partly": 30,
+   "wrong": 6,
+   "trivial": 3,
+   "wrong_share": 0.1,
+   "wrong_ci95": [
+    0.047,
+    0.201
+   ],
+   "correct_share": 0.4,
+   "correct_ci95": [
+    0.286,
+    0.526
+   ],
+   "error_tags": {
+    "key-too-generic": 13,
+    "other": 11,
+    "wrong-kind": 5,
+    "wrong-time": 4,
+    "mis-cited-evidence": 4,
+    "key-names-value": 3,
+    "wrong-value": 3,
+    "compound-value": 3,
+    "pasted-as-fact": 2,
+    "request-as-fact": 1
+   }
+  },
+  "controls_agree": 9
+ },
+ "gate_wrong_le_10pct": true,
+ "items": {
+  "M01": {
+   "version": "new",
+   "user": "longmemeval_s:q427",
+   "mid": "mem0195",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M02": {
+   "version": "new",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0207",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M03": {
+   "version": "new",
+   "user": "beam_100k:conv-7",
+   "mid": "mem0192",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     true
+    ],
+    "b": [
+     "correct",
+     [],
+     true
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    true
+   ]
+  },
+  "M04": {
+   "version": "new",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0205",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M05": {
+   "version": "new",
+   "user": "beam_100k:conv-7",
+   "mid": "mem0170",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M06": {
+   "version": "new",
+   "user": "longmemeval_s:q393",
+   "mid": "mem0027",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M07": {
+   "version": "new",
+   "user": "longmemeval_s:q411",
+   "mid": "mem0149",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-names-value"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-names-value",
+     "other"
+    ],
+    false
+   ]
+  },
+  "M08": {
+   "version": "new",
+   "user": "longmemeval_s:q411",
+   "mid": "mem0217",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M09": {
+   "version": "new",
+   "user": "beam_100k:conv-9",
+   "mid": "mem0151",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "other"
+    ],
+    false
+   ]
+  },
+  "M10": {
+   "version": "new",
+   "user": "beam_100k:conv-9",
+   "mid": "mem0053",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M11": {
+   "version": "new",
+   "user": "longmemeval_s:q404",
+   "mid": "mem0061",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M12": {
+   "version": "control",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0148",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-time"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-time",
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic",
+     "wrong-time"
+    ],
+    false
+   ]
+  },
+  "M13": {
+   "version": "new",
+   "user": "beam_100k:conv-14",
+   "mid": "mem0063",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-kind",
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-kind",
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic",
+     "wrong-kind"
+    ],
+    false
+   ]
+  },
+  "M14": {
+   "version": "new",
+   "user": "beam_100k:conv-16",
+   "mid": "mem0124",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M15": {
+   "version": "new",
+   "user": "beam_100k:conv-16",
+   "mid": "mem0109",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M16": {
+   "version": "control",
+   "user": "longmemeval_s:q202",
+   "mid": "mem0003",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     true
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     true
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    true
+   ]
+  },
+  "M17": {
+   "version": "new",
+   "user": "longmemeval_s:q430",
+   "mid": "mem0210",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "pasted-as-fact"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "pasted-as-fact"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "pasted-as-fact"
+    ],
+    false
+   ]
+  },
+  "M18": {
+   "version": "control",
+   "user": "longmemeval_s:q202",
+   "mid": "mem0120",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M19": {
+   "version": "control",
+   "user": "beam_100k:conv-20",
+   "mid": "mem0172",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "mis-cited-evidence"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "mis-cited-evidence"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "mis-cited-evidence"
+    ],
+    false
+   ]
+  },
+  "M20": {
+   "version": "new",
+   "user": "longmemeval_s:q440",
+   "mid": "mem0220",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "request-as-fact",
+      "wrong-value"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "request-as-fact",
+      "wrong-value"
+     ],
+     true
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "request-as-fact",
+     "wrong-value"
+    ],
+    true
+   ]
+  },
+  "M21": {
+   "version": "new",
+   "user": "longmemeval_s:q427",
+   "mid": "mem0004",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "other"
+    ],
+    false
+   ]
+  },
+  "M22": {
+   "version": "new",
+   "user": "beam_100k:conv-2",
+   "mid": "mem0028",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "wrong-value",
+      "key-names-value"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "wrong-value"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "key-names-value",
+     "wrong-value"
+    ],
+    false
+   ]
+  },
+  "M23": {
+   "version": "new",
+   "user": "longmemeval_s:q411",
+   "mid": "mem0255",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M24": {
+   "version": "new",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0146",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M25": {
+   "version": "new",
+   "user": "beam_100k:conv-9",
+   "mid": "mem0099",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M26": {
+   "version": "new",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0097",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-kind"
+     ],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-kind"
+    ],
+    false
+   ]
+  },
+  "M27": {
+   "version": "new",
+   "user": "longmemeval_s:q411",
+   "mid": "mem0238",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M28": {
+   "version": "new",
+   "user": "longmemeval_s:q430",
+   "mid": "mem0023",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-time"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-time"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-time"
+    ],
+    false
+   ]
+  },
+  "M29": {
+   "version": "new",
+   "user": "beam_100k:conv-9",
+   "mid": "mem0187",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M30": {
+   "version": "new",
+   "user": "longmemeval_s:q440",
+   "mid": "mem0099",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M31": {
+   "version": "new",
+   "user": "longmemeval_s:q430",
+   "mid": "mem0224",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "other"
+    ],
+    false
+   ]
+  },
+  "M32": {
+   "version": "new",
+   "user": "beam_100k:conv-2",
+   "mid": "mem0158",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "other"
+    ],
+    false
+   ]
+  },
+  "M33": {
+   "version": "new",
+   "user": "beam_100k:conv-13",
+   "mid": "mem0203",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "other"
+    ],
+    false
+   ]
+  },
+  "M34": {
+   "version": "new",
+   "user": "longmemeval_s:q427",
+   "mid": "mem0055",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M35": {
+   "version": "new",
+   "user": "beam_100k:conv-16",
+   "mid": "mem0075",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M36": {
+   "version": "control",
+   "user": "beam_100k:conv-20",
+   "mid": "mem0018",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-time"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-time"
+    ],
+    false
+   ]
+  },
+  "M37": {
+   "version": "new",
+   "user": "longmemeval_s:q411",
+   "mid": "mem0169",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "wrong-value",
+      "mis-cited-evidence"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "wrong-value"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "mis-cited-evidence",
+     "wrong-value"
+    ],
+    false
+   ]
+  },
+  "M38": {
+   "version": "new",
+   "user": "beam_100k:conv-2",
+   "mid": "mem0032",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M39": {
+   "version": "new",
+   "user": "longmemeval_s:q404",
+   "mid": "mem0136",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M40": {
+   "version": "control",
+   "user": "beam_100k:conv-20",
+   "mid": "mem0087",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M41": {
+   "version": "control",
+   "user": "beam_100k:conv-19",
+   "mid": "mem0177",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "request-as-fact",
+      "wrong-kind"
+     ],
+     true
+    ],
+    "b": [
+     "wrong",
+     [
+      "request-as-fact",
+      "wrong-kind"
+     ],
+     true
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "request-as-fact",
+     "wrong-kind"
+    ],
+    true
+   ]
+  },
+  "M42": {
+   "version": "new",
+   "user": "longmemeval_s:q427",
+   "mid": "mem0214",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-kind"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-kind"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-kind"
+    ],
+    false
+   ]
+  },
+  "M43": {
+   "version": "control",
+   "user": "longmemeval_s:q093",
+   "mid": "mem0099",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     true
+    ],
+    "b": [
+     "correct",
+     [],
+     true
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    true
+   ]
+  },
+  "M44": {
+   "version": "control",
+   "user": "longmemeval_s:q414",
+   "mid": "mem0051",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "pasted-as-fact"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "pasted-as-fact",
+      "wrong-value"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "pasted-as-fact",
+     "wrong-value"
+    ],
+    false
+   ]
+  },
+  "M45": {
+   "version": "new",
+   "user": "longmemeval_s:q430",
+   "mid": "mem0003",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "compound-value"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "compound-value"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "compound-value"
+    ],
+    false
+   ]
+  },
+  "M46": {
+   "version": "new",
+   "user": "longmemeval_s:q404",
+   "mid": "mem0164",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M47": {
+   "version": "new",
+   "user": "longmemeval_s:q430",
+   "mid": "mem0128",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "mis-cited-evidence"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "mis-cited-evidence"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "mis-cited-evidence"
+    ],
+    false
+   ]
+  },
+  "M48": {
+   "version": "new",
+   "user": "longmemeval_s:q404",
+   "mid": "mem0210",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M49": {
+   "version": "new",
+   "user": "beam_100k:conv-16",
+   "mid": "mem0223",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-kind"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-kind"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-kind"
+    ],
+    false
+   ]
+  },
+  "M50": {
+   "version": "new",
+   "user": "longmemeval_s:q393",
+   "mid": "mem0112",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M51": {
+   "version": "new",
+   "user": "beam_100k:conv-7",
+   "mid": "mem0142",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M52": {
+   "version": "new",
+   "user": "longmemeval_s:q440",
+   "mid": "mem0169",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic",
+      "wrong-time"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-time",
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic",
+     "wrong-time"
+    ],
+    false
+   ]
+  },
+  "M53": {
+   "version": "new",
+   "user": "beam_100k:conv-14",
+   "mid": "mem0126",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic",
+      "other"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic",
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic",
+     "other"
+    ],
+    false
+   ]
+  },
+  "M54": {
+   "version": "new",
+   "user": "longmemeval_s:q427",
+   "mid": "mem0103",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M55": {
+   "version": "control",
+   "user": "longmemeval_s:q375",
+   "mid": "mem0157",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "request-as-fact",
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "request-as-fact",
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic",
+     "request-as-fact"
+    ],
+    false
+   ]
+  },
+  "M56": {
+   "version": "new",
+   "user": "longmemeval_s:q404",
+   "mid": "mem0137",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "wrong-time"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-time"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-time"
+    ],
+    false
+   ]
+  },
+  "M57": {
+   "version": "new",
+   "user": "beam_100k:conv-2",
+   "mid": "mem0156",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "other"
+    ],
+    false
+   ]
+  },
+  "M58": {
+   "version": "new",
+   "user": "beam_100k:conv-14",
+   "mid": "mem0066",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic",
+     "other"
+    ],
+    false
+   ]
+  },
+  "M59": {
+   "version": "new",
+   "user": "longmemeval_s:q393",
+   "mid": "mem0158",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M60": {
+   "version": "new",
+   "user": "longmemeval_s:q393",
+   "mid": "mem0176",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M61": {
+   "version": "new",
+   "user": "longmemeval_s:q440",
+   "mid": "mem0127",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M62": {
+   "version": "new",
+   "user": "beam_100k:conv-7",
+   "mid": "mem0095",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "wrong-kind"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "wrong-kind"
+    ],
+    false
+   ]
+  },
+  "M63": {
+   "version": "new",
+   "user": "beam_100k:conv-14",
+   "mid": "mem0028",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-too-generic"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-too-generic"
+    ],
+    false
+   ]
+  },
+  "M64": {
+   "version": "new",
+   "user": "beam_100k:conv-16",
+   "mid": "mem0224",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M65": {
+   "version": "new",
+   "user": "longmemeval_s:q440",
+   "mid": "mem0075",
+   "labels": {
+    "a": [
+     "wrong",
+     [
+      "pasted-as-fact"
+     ],
+     false
+    ],
+    "b": [
+     "wrong",
+     [
+      "pasted-as-fact"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "wrong",
+    [
+     "pasted-as-fact"
+    ],
+    false
+   ]
+  },
+  "M66": {
+   "version": "new",
+   "user": "beam_100k:conv-2",
+   "mid": "mem0037",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "compound-value",
+      "mis-cited-evidence"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "compound-value",
+      "other"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "compound-value",
+     "mis-cited-evidence",
+     "other"
+    ],
+    false
+   ]
+  },
+  "M67": {
+   "version": "new",
+   "user": "longmemeval_s:q393",
+   "mid": "mem0106",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "key-names-value"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "key-names-value",
+      "wrong-time"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "key-names-value",
+     "wrong-time"
+    ],
+    false
+   ]
+  },
+  "M68": {
+   "version": "new",
+   "user": "beam_100k:conv-9",
+   "mid": "mem0029",
+   "labels": {
+    "a": [
+     "partly",
+     [
+      "compound-value",
+      "other"
+     ],
+     false
+    ],
+    "b": [
+     "partly",
+     [
+      "compound-value",
+      "mis-cited-evidence"
+     ],
+     false
+    ]
+   },
+   "stricter": [
+    "partly",
+    [
+     "compound-value",
+     "mis-cited-evidence",
+     "other"
+    ],
+    false
+   ]
+  },
+  "M69": {
+   "version": "new",
+   "user": "beam_100k:conv-7",
+   "mid": "mem0067",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     false
+    ],
+    "b": [
+     "correct",
+     [],
+     false
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    false
+   ]
+  },
+  "M70": {
+   "version": "new",
+   "user": "beam_100k:conv-14",
+   "mid": "mem0101",
+   "labels": {
+    "a": [
+     "correct",
+     [],
+     true
+    ],
+    "b": [
+     "correct",
+     [],
+     true
+    ]
+   },
+   "stricter": [
+    "correct",
+    [],
+    true
+   ]
+  }
+ }
+}

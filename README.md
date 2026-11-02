@@ -112,6 +112,26 @@ PersonaMem-v2's 1,048 real forget requests, leakage fell from 99.9% to 0.8%
 leakage 5.5% at 8k (bar 0) and named-topic coverage 87.9% (bar 90%), mostly vague requests whose topic is hard to
 resolve; linking messages through a per-user subject registry (E1) is the next step. See [docs/D1.md](docs/D1.md).
 
+**Extraction (E1, 2 November): narrowing the model's job.** Code labels each user message's speech act before the
+model sees it, code chooses the evidence from the user's own clauses, and a per-user subject registry in TypeDB
+gives the model a menu of known subjects. On all 20 BEAM 100K users (80 labelled update pairs) against the earlier
+local extractor and gpt-4o-mini:
+
+| | earlier local | gpt-4o-mini | E1 | bar |
+|---|---:|---:|---:|---:|
+| wrong memories (blind, stricter of two annotators) | 14–17% | 6–17% | 10.0% | ≤ 10% |
+| pair recall@1 / MRR, best grouping | 0.490 / 0.600 | 0.417 / 0.543 | 0.500 / 0.620 | ≥ 0.55 / 0.65 |
+| different things kept apart (labels not from gpt-4o-mini) | – | 0.868 | 0.920 | up |
+| same thing grouped, recall (same labels) | – | 0.299 | 0.242 | no lower |
+| numbers dropped from names | 70% | 86% | 44% | well below 70% |
+| prompt tokens per Add | 5,312 | 5,928 | 4,570 | – |
+
+Wrong memories met the bar exactly, numbers in names and request-as-fact errors fell, and no insert failed schema
+validation. Pair recall did not reach the next phase's bar, and grouping recall fell: the new slots are finer than
+what annotators call "the same thing", while subjects are too coarse (the user subject holds a median 56% of a BEAM
+user's memories). The next step is a middle level of identity between subject and slot. See
+[docs/E1.md](docs/E1.md) and [the full table](results/next/e1_full_run_table.md).
+
 ## Layout
 
 ```

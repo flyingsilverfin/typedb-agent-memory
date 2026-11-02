@@ -165,6 +165,18 @@ def main() -> int:
                       ("forget/sim_cv_heldout.json", "d1_forget_heldout.json")):
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    e1 = [("e1/scores/table_b1_20b_p2_20b_v5_final_20b_p2_20b6l_v5_final_26.md", "e1_full_run_table.md"),
+          ("e1/scores/v5_final_20b.json", "e1_score_v5_20beam.json"),
+          ("e1/scores/v5_final_26.json", "e1_score_v5_26users.json"),
+          ("e1/scores/b1_20b.json", "e1_score_b1_20beam.json"),
+          ("e1/scores/p2_20b.json", "e1_score_p2_20beam.json"),
+          ("e1/blind/v5_protocol/scores.json", "e1_blind_protocol.json"),
+          ("e1/blind/v5b_3u/scores.json", "e1_blind_3users.json")]
+    e1 += [(f"e1/scores/{Path(f).name}", "e1_ablation_" + Path(f).name[len("abl_"):])
+           for f in sorted(glob.glob(str(RUNS / "e1" / "scores" / "abl_*.json")))]
+    for src, name in e1:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

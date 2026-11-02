@@ -1,0 +1,124 @@
+# E1: the per-user subject registry and typed statements. Extends schema/memory.tql: define memory.tql first, then
+# this file (schema/memory.tql is not changed). Written 2026-11-02 for the E1 extractor (tam/typed/extract_v5.py);
+# every query against it is a pre-registered template in tam/typed/registry.py and tam/typed/memstore.py.
+#
+# * A subject is a person, project, component, place, organisation, thing or event series the user talks about,
+#   owned by the user's memory_space (memory.tql's ownership), with one display `name` (memory.tql), its normalised
+#   aliases (numbers kept: "sprint 1" and "sprint 2" are two subjects), a class from a fixed set, and an embedding
+#   of its name for per-user lookup. Look-ups bind the space first and score only that user's vectors (per-user
+#   bound cosine, exact); never an unbound HNSW search across users.
+# * part_of nests subjects (a component of a project, a sprint of a project); a subject has at most one whole.
+#   subject_parts / subject_wholes are the recursive closures (D1: "forget everything about the budget tracker").
+# * A typed memory is a memory.tql memory (user_memory = fact, preference_memory, event_memory, or the new
+#   intent_memory) with one `about` relation to its subject that carries the slot's attribute and the value, its
+#   cardinality, polarity and tense. The slot key (memory.tql's fact_key) is "<subject_id>|<attribute>".
+#   The schema rejects what the extractor may not write: an unknown kind, class, cardinality, polarity, tense or
+#   time precision (memory.tql's time_granularity);
+#   an `about` without exactly one attribute and one value; a memory about two subjects; a subject with two wholes.
+
+define
+
+# ---------- subject registry ----------
+attribute subject_id, value string;                 # "<user dir>:s0001", unique across users
+attribute subject_alias, value string;              # normalised names: lower case, numbers as digits
+attribute subject_class, value string @values("person", "project", "component", "place", "organisation", "thing",
+                                              "event_series");
+attribute name_embedding, value vector(1024, "float32") @index(hnsw:cosine);
+attribute last_used, value integer;                 # stream position of the latest statement about the subject
+
+entity subject,
+    owns subject_id @key,
+    owns subject_alias @card(1..),
+    owns subject_class @card(1),
+    owns name_embedding @card(1),
+    owns last_used @card(0..1),
+    plays part_of:part @card(0..1),
+    plays part_of:whole,
+    plays about:topic;
+
+relation part_of,
+    relates part @card(1),
+    relates whole @card(1);
+
+# ---------- typed statements ----------
+attribute memory_id, value string;                  # "<user dir>:mem0001", unique across users
+attribute slot_attribute, value string;             # normalised attribute phrase: "deadline", "home city"
+attribute fact_value, value string;                 # the value as the user gave it ("250 ms", "2024-04-05")
+attribute value_card, value string @values("one", "many");
+attribute claim_polarity, value string @values("positive", "negative");
+attribute claim_tense, value string @values("current", "past", "ever");
+attribute claim_kind, value string @values("fact", "preference", "event", "intent");
+attribute speech_act, value string @values("assertion", "mixed", "question", "request", "pasted");
+attribute evidence_score, value double @range(-1.0..1.0);
+attribute relation_rule, value string;              # tam/norm classifier rule id behind a link ("D-quantity", "P1")
+
+entity intent_memory sub memory;                    # a plan, goal or standing instruction the user stated
+
+entity memory,
+    owns memory_id @unique,
+    plays about:statement @card(0..1);
+
+relation about,
+    relates statement @card(1),
+    relates topic @card(1),
+    owns slot_attribute @card(1),
+    owns fact_value @card(1),
+    owns value_card @card(1),
+    owns claim_polarity @card(1),
+    owns claim_tense @card(1),
+    owns claim_kind @card(1);
+
+entity chat_source,
+    owns speech_act @card(0..1);
+
+relation sourcing,
+    owns evidence_score @card(0..1);
+
+relation supersession,
+    owns relation_rule @card(0..1);
+
+relation conflict,
+    owns relation_rule @card(0..1);
+
+relation extension,
+    owns relation_rule @card(0..1);
+
+# ---------- functions ----------
+# Every part of a subject, transitively (its components, their components, ...).
+fun subject_parts($s: subject) -> { subject }:
+  match
+      { $_ isa part_of, links (whole: $s, part: $p); }
+      or
+      {
+          let $mid in subject_parts($s);
+          $_ isa part_of, links (whole: $mid, part: $p);
+      };
+  return { $p };
+
+# Every whole a subject belongs to, transitively.
+fun subject_wholes($s: subject) -> { subject }:
+  match
+      { $_ isa part_of, links (part: $s, whole: $w); }
+      or
+      {
+          let $mid in subject_wholes($s);
+          $_ isa part_of, links (part: $mid, whole: $w);
+      };
+  return { $w };
+
+# The memories about any part of a subject, transitively.
+fun part_memories($s: subject) -> { memory }:
+  match
+      let $p in subject_parts($s);
+      $_ isa about, links (topic: $p, statement: $m);
+  return { $m };
+
+# The memories about a subject or any of its parts (the scope of "everything about X"). No `is` inside the
+# disjunction (repro/I3), and no branch-local variable joined inside a branch (repro/I4: the parts are joined in
+# part_memories, outside any disjunction); only one branch binds by a function call (repro/I5).
+fun subject_memories($s: subject) -> { memory }:
+  match
+      { $_ isa about, links (topic: $s, statement: $m); }
+      or
+      { let $m in part_memories($s); };
+  return { $m };

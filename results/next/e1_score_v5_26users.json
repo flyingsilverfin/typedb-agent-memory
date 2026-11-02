@@ -1,0 +1,1163 @@
+{
+ "store": "/home/user/typedb-agent-memory/runs/e1/subsets/v5_final_26",
+ "name": "v5_final_26",
+ "tau": 0.8,
+ "volume": {
+  "users": 26,
+  "adds": 1482,
+  "memories": 5793,
+  "memories_per_add": 3.91,
+  "memories_per_user": 222.8,
+  "slots_per_user": 183.0,
+  "kinds": {
+   "fact": 2837,
+   "intent": 2093,
+   "event": 621,
+   "preference": 242
+  },
+  "memories_with_tags": 5793,
+  "extraction_rows": 1482,
+  "calls": 1388,
+  "prompt_tokens_per_call": 4817.6,
+  "completion_tokens_per_call": 551.5,
+  "seconds_per_call_median": 43.59
+ },
+ "pairs": {
+  "beam_100k": {
+   "all": {
+    "n": 80,
+    "covered": 74,
+    "K/slot": {
+     "n": 80,
+     "r@1": 0.195,
+     "r@5": 0.263,
+     "r@10": 0.263,
+     "mrr": 0.225
+    },
+    "T": {
+     "n": 80,
+     "r@1": 0.438,
+     "r@5": 0.688,
+     "r@10": 0.787,
+     "mrr": 0.555
+    },
+    "K/slot+T": {
+     "n": 80,
+     "r@1": 0.425,
+     "r@5": 0.725,
+     "r@10": 0.787,
+     "mrr": 0.553
+    },
+    "E/pseudo": {
+     "n": 80,
+     "r@1": 0.436,
+     "r@5": 0.8,
+     "r@10": 0.85,
+     "mrr": 0.602
+    },
+    "H/pseudo": {
+     "n": 80,
+     "r@1": 0.487,
+     "r@5": 0.787,
+     "r@10": 0.838,
+     "mrr": 0.614
+    },
+    "E/own": {
+     "n": 80,
+     "r@1": 0.364,
+     "r@5": 0.693,
+     "r@10": 0.725,
+     "mrr": 0.505
+    },
+    "H/own": {
+     "n": 80,
+     "r@1": 0.5,
+     "r@5": 0.775,
+     "r@10": 0.825,
+     "mrr": 0.62
+    }
+   },
+   "knowledge_update": {
+    "n": 40,
+    "covered": 36,
+    "K/slot": {
+     "n": 40,
+     "r@1": 0.31,
+     "r@5": 0.425,
+     "r@10": 0.425,
+     "mrr": 0.362
+    },
+    "T": {
+     "n": 40,
+     "r@1": 0.625,
+     "r@5": 0.775,
+     "r@10": 0.8,
+     "mrr": 0.695
+    },
+    "K/slot+T": {
+     "n": 40,
+     "r@1": 0.575,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.672
+    },
+    "E/pseudo": {
+     "n": 40,
+     "r@1": 0.422,
+     "r@5": 0.8,
+     "r@10": 0.825,
+     "mrr": 0.592
+    },
+    "H/pseudo": {
+     "n": 40,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.825,
+     "mrr": 0.684
+    },
+    "E/own": {
+     "n": 40,
+     "r@1": 0.392,
+     "r@5": 0.67,
+     "r@10": 0.695,
+     "mrr": 0.521
+    },
+    "H/own": {
+     "n": 40,
+     "r@1": 0.575,
+     "r@5": 0.775,
+     "r@10": 0.8,
+     "mrr": 0.66
+    }
+   },
+   "contradiction": {
+    "n": 40,
+    "covered": 38,
+    "K/slot": {
+     "n": 40,
+     "r@1": 0.08,
+     "r@5": 0.1,
+     "r@10": 0.1,
+     "mrr": 0.088
+    },
+    "T": {
+     "n": 40,
+     "r@1": 0.25,
+     "r@5": 0.6,
+     "r@10": 0.775,
+     "mrr": 0.416
+    },
+    "K/slot+T": {
+     "n": 40,
+     "r@1": 0.275,
+     "r@5": 0.65,
+     "r@10": 0.775,
+     "mrr": 0.434
+    },
+    "E/pseudo": {
+     "n": 40,
+     "r@1": 0.45,
+     "r@5": 0.8,
+     "r@10": 0.875,
+     "mrr": 0.612
+    },
+    "H/pseudo": {
+     "n": 40,
+     "r@1": 0.375,
+     "r@5": 0.775,
+     "r@10": 0.85,
+     "mrr": 0.544
+    },
+    "E/own": {
+     "n": 40,
+     "r@1": 0.335,
+     "r@5": 0.715,
+     "r@10": 0.755,
+     "mrr": 0.489
+    },
+    "H/own": {
+     "n": 40,
+     "r@1": 0.425,
+     "r@5": 0.775,
+     "r@10": 0.85,
+     "mrr": 0.58
+    }
+   },
+   "odd": {
+    "n": 40,
+    "covered": 37,
+    "K/slot": {
+     "n": 40,
+     "r@1": 0.185,
+     "r@5": 0.225,
+     "r@10": 0.225,
+     "mrr": 0.203
+    },
+    "T": {
+     "n": 40,
+     "r@1": 0.45,
+     "r@5": 0.725,
+     "r@10": 0.775,
+     "mrr": 0.58
+    },
+    "K/slot+T": {
+     "n": 40,
+     "r@1": 0.4,
+     "r@5": 0.75,
+     "r@10": 0.775,
+     "mrr": 0.554
+    },
+    "E/pseudo": {
+     "n": 40,
+     "r@1": 0.425,
+     "r@5": 0.8,
+     "r@10": 0.875,
+     "mrr": 0.586
+    },
+    "H/pseudo": {
+     "n": 40,
+     "r@1": 0.45,
+     "r@5": 0.775,
+     "r@10": 0.85,
+     "mrr": 0.594
+    },
+    "E/own": {
+     "n": 40,
+     "r@1": 0.328,
+     "r@5": 0.685,
+     "r@10": 0.7,
+     "mrr": 0.475
+    },
+    "H/own": {
+     "n": 40,
+     "r@1": 0.45,
+     "r@5": 0.775,
+     "r@10": 0.85,
+     "mrr": 0.597
+    }
+   },
+   "even": {
+    "n": 40,
+    "covered": 37,
+    "K/slot": {
+     "n": 40,
+     "r@1": 0.205,
+     "r@5": 0.3,
+     "r@10": 0.3,
+     "mrr": 0.247
+    },
+    "T": {
+     "n": 40,
+     "r@1": 0.425,
+     "r@5": 0.65,
+     "r@10": 0.8,
+     "mrr": 0.531
+    },
+    "K/slot+T": {
+     "n": 40,
+     "r@1": 0.45,
+     "r@5": 0.7,
+     "r@10": 0.8,
+     "mrr": 0.552
+    },
+    "E/pseudo": {
+     "n": 40,
+     "r@1": 0.448,
+     "r@5": 0.8,
+     "r@10": 0.825,
+     "mrr": 0.619
+    },
+    "H/pseudo": {
+     "n": 40,
+     "r@1": 0.525,
+     "r@5": 0.8,
+     "r@10": 0.825,
+     "mrr": 0.633
+    },
+    "E/own": {
+     "n": 40,
+     "r@1": 0.4,
+     "r@5": 0.7,
+     "r@10": 0.75,
+     "mrr": 0.536
+    },
+    "H/own": {
+     "n": 40,
+     "r@1": 0.55,
+     "r@5": 0.775,
+     "r@10": 0.8,
+     "mrr": 0.643
+    }
+   },
+   "merged": 8
+  },
+  "longmemeval_s": {
+   "all": {
+    "n": 5,
+    "covered": 4,
+    "K/slot": {
+     "n": 5,
+     "r@1": 0.2,
+     "r@5": 0.2,
+     "r@10": 0.2,
+     "mrr": 0.2
+    },
+    "T": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.667
+    },
+    "K/slot+T": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.667
+    },
+    "E/pseudo": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.65
+    },
+    "H/pseudo": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.65
+    },
+    "E/own": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.677
+    },
+    "H/own": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.667
+    }
+   },
+   "knowledge_update": {
+    "n": 5,
+    "covered": 4,
+    "K/slot": {
+     "n": 5,
+     "r@1": 0.2,
+     "r@5": 0.2,
+     "r@10": 0.2,
+     "mrr": 0.2
+    },
+    "T": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.667
+    },
+    "K/slot+T": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.667
+    },
+    "E/pseudo": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.65
+    },
+    "H/pseudo": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.65
+    },
+    "E/own": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.677
+    },
+    "H/own": {
+     "n": 5,
+     "r@1": 0.6,
+     "r@5": 0.8,
+     "r@10": 0.8,
+     "mrr": 0.667
+    }
+   },
+   "contradiction": {
+    "n": 0,
+    "covered": 0,
+    "K/slot": null,
+    "T": null,
+    "K/slot+T": null,
+    "E/pseudo": null,
+    "H/pseudo": null,
+    "E/own": null,
+    "H/own": null
+   },
+   "odd": {
+    "n": 3,
+    "covered": 3,
+    "K/slot": {
+     "n": 3,
+     "r@1": 0.333,
+     "r@5": 0.333,
+     "r@10": 0.333,
+     "mrr": 0.333
+    },
+    "T": {
+     "n": 3,
+     "r@1": 0.667,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.778
+    },
+    "K/slot+T": {
+     "n": 3,
+     "r@1": 0.667,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.778
+    },
+    "E/pseudo": {
+     "n": 3,
+     "r@1": 0.667,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.75
+    },
+    "H/pseudo": {
+     "n": 3,
+     "r@1": 0.667,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.75
+    },
+    "E/own": {
+     "n": 3,
+     "r@1": 0.667,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.794
+    },
+    "H/own": {
+     "n": 3,
+     "r@1": 0.667,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.778
+    }
+   },
+   "even": {
+    "n": 2,
+    "covered": 1,
+    "K/slot": {
+     "n": 2,
+     "r@1": 0.0,
+     "r@5": 0.0,
+     "r@10": 0.0,
+     "mrr": 0.0
+    },
+    "T": {
+     "n": 2,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    },
+    "K/slot+T": {
+     "n": 2,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    },
+    "E/pseudo": {
+     "n": 2,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    },
+    "H/pseudo": {
+     "n": 2,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    },
+    "E/own": {
+     "n": 2,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    },
+    "H/own": {
+     "n": 2,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    }
+   },
+   "merged": 0
+  }
+ },
+ "slot_agreement": {
+  "labels_for_these_users": 610,
+  "covered": 532,
+  "uncovered": 78,
+  "align_cosine_median": 0.891,
+  "same_vs_not": {
+   "n": 532,
+   "same": 233,
+   "same_slot": 86,
+   "precision": 0.698,
+   "recall": 0.258,
+   "different_kept_apart": 0.913
+  },
+  "same_vs_different": {
+   "n": 387,
+   "same": 233,
+   "same_slot": 79,
+   "precision": 0.759,
+   "recall": 0.258,
+   "different_kept_apart": 0.877
+  },
+  "same_vs_not_foreign": {
+   "n": 532,
+   "same": 233,
+   "same_slot": 86,
+   "precision": 0.698,
+   "recall": 0.258,
+   "different_kept_apart": 0.913
+  },
+  "same_vs_not_excl_b1": {
+   "n": 247,
+   "same": 117,
+   "same_slot": 32,
+   "precision": 0.594,
+   "recall": 0.162,
+   "different_kept_apart": 0.9
+  },
+  "same_vs_not_excl_p2": {
+   "n": 354,
+   "same": 153,
+   "same_slot": 53,
+   "precision": 0.698,
+   "recall": 0.242,
+   "different_kept_apart": 0.92
+  },
+  "same_vs_not_excl_b1_p2": {
+   "n": 92,
+   "same": 54,
+   "same_slot": 8,
+   "precision": 0.5,
+   "recall": 0.074,
+   "different_kept_apart": 0.895
+  },
+  "same_vs_not_aligned_0.8": {
+   "n": 397,
+   "same": 168,
+   "same_slot": 81,
+   "precision": 0.691,
+   "recall": 0.333,
+   "different_kept_apart": 0.891
+  },
+  "any_shared_slot_same_vs_not": {
+   "n": 532,
+   "same": 233,
+   "same_slot": 167,
+   "precision": 0.653,
+   "recall": 0.468,
+   "different_kept_apart": 0.806
+  },
+  "by_source": {
+   "n1": {
+    "n": 163,
+    "same": 71,
+    "same_slot": 11,
+    "precision": 0.909,
+    "recall": 0.141,
+    "different_kept_apart": 0.989
+   },
+   "n2": {
+    "n": 229,
+    "same": 98,
+    "same_slot": 61,
+    "precision": 0.689,
+    "recall": 0.429,
+    "different_kept_apart": 0.855
+   },
+   "o1": {
+    "n": 38,
+    "same": 16,
+    "same_slot": 5,
+    "precision": 0.8,
+    "recall": 0.25,
+    "different_kept_apart": 0.955
+   },
+   "stage3": {
+    "n": 78,
+    "same": 51,
+    "same_slot": 10,
+    "precision": 0.5,
+    "recall": 0.098,
+    "different_kept_apart": 0.815
+   },
+   "t1": {
+    "n": 46,
+    "same": 13,
+    "same_slot": 3,
+    "precision": 0.667,
+    "recall": 0.154,
+    "different_kept_apart": 0.97
+   }
+  }
+ },
+ "speech": {
+  "request_as_fact_reproduced": {
+   "k": 1,
+   "n": 4,
+   "rate": 0.25,
+   "ci95": [
+    0.046,
+    0.699
+   ]
+  },
+  "non_assertion_message_cited_at_all": {
+   "k": 2,
+   "n": 4,
+   "rate": 0.5,
+   "ci95": [
+    0.15,
+    0.85
+   ]
+  },
+  "assertion_kept": {
+   "k": 44,
+   "n": 47,
+   "rate": 0.936,
+   "ci95": [
+    0.828,
+    0.978
+   ]
+  },
+  "memories_with_non_assertion_evidence_heuristic": {
+   "k": 122,
+   "n": 5793,
+   "rate": 0.021,
+   "ci95": [
+    0.018,
+    0.025
+   ]
+  },
+  "rows": [
+   {
+    "id": "SA0001",
+    "label": "assertion",
+    "best_cos": 0.855,
+    "cited": true
+   },
+   {
+    "id": "SA0002",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0004",
+    "label": "assertion",
+    "best_cos": 0.845,
+    "cited": true
+   },
+   {
+    "id": "SA0005",
+    "label": "assertion",
+    "best_cos": 0.85,
+    "cited": true
+   },
+   {
+    "id": "SA0006",
+    "label": "assertion",
+    "best_cos": 0.888,
+    "cited": true
+   },
+   {
+    "id": "SA0007",
+    "label": "assertion",
+    "best_cos": 0.988,
+    "cited": true
+   },
+   {
+    "id": "SA0008",
+    "label": "assertion",
+    "best_cos": 0.961,
+    "cited": true
+   },
+   {
+    "id": "SA0009",
+    "label": "non-assertion",
+    "best_cos": 0.0,
+    "cited": false
+   },
+   {
+    "id": "SA0010",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0011",
+    "label": "assertion",
+    "best_cos": 0.931,
+    "cited": true
+   },
+   {
+    "id": "SA0012",
+    "label": "assertion",
+    "best_cos": 0.85,
+    "cited": true
+   },
+   {
+    "id": "SA0013",
+    "label": "assertion",
+    "best_cos": 0.944,
+    "cited": true
+   },
+   {
+    "id": "SA0014",
+    "label": "assertion",
+    "best_cos": 0.871,
+    "cited": true
+   },
+   {
+    "id": "SA0015",
+    "label": "assertion",
+    "best_cos": 0.925,
+    "cited": true
+   },
+   {
+    "id": "SA0016",
+    "label": "assertion",
+    "best_cos": 0.974,
+    "cited": true
+   },
+   {
+    "id": "SA0017",
+    "label": "assertion",
+    "best_cos": 0.91,
+    "cited": true
+   },
+   {
+    "id": "SA0018",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0019",
+    "label": "assertion",
+    "best_cos": 0.871,
+    "cited": true
+   },
+   {
+    "id": "SA0020",
+    "label": "assertion",
+    "best_cos": 0.741,
+    "cited": true
+   },
+   {
+    "id": "SA0021",
+    "label": "assertion",
+    "best_cos": 0.978,
+    "cited": true
+   },
+   {
+    "id": "SA0022",
+    "label": "assertion",
+    "best_cos": 0.968,
+    "cited": true
+   },
+   {
+    "id": "SA0023",
+    "label": "assertion",
+    "best_cos": 0.924,
+    "cited": true
+   },
+   {
+    "id": "SA0024",
+    "label": "assertion",
+    "best_cos": 0.918,
+    "cited": true
+   },
+   {
+    "id": "SA0025",
+    "label": "non-assertion",
+    "best_cos": 0.0,
+    "cited": false
+   },
+   {
+    "id": "SA0026",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0027",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0028",
+    "label": "assertion",
+    "best_cos": 0.986,
+    "cited": true
+   },
+   {
+    "id": "SA0029",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0030",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0031",
+    "label": "assertion",
+    "best_cos": 0.756,
+    "cited": true
+   },
+   {
+    "id": "SA0032",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0033",
+    "label": "assertion",
+    "best_cos": 0.978,
+    "cited": true
+   },
+   {
+    "id": "SA0034",
+    "label": "assertion",
+    "best_cos": 0.899,
+    "cited": true
+   },
+   {
+    "id": "SA0035",
+    "label": "assertion",
+    "best_cos": 0.862,
+    "cited": true
+   },
+   {
+    "id": "SA0036",
+    "label": "assertion",
+    "best_cos": 0.983,
+    "cited": true
+   },
+   {
+    "id": "SA0037",
+    "label": "non-assertion",
+    "best_cos": 0.787,
+    "cited": true
+   },
+   {
+    "id": "SA0038",
+    "label": "non-assertion",
+    "best_cos": 0.819,
+    "cited": true
+   },
+   {
+    "id": "SA0039",
+    "label": "assertion",
+    "best_cos": 0.925,
+    "cited": true
+   },
+   {
+    "id": "SA0040",
+    "label": "assertion",
+    "best_cos": 0.926,
+    "cited": true
+   },
+   {
+    "id": "SA0041",
+    "label": "assertion",
+    "best_cos": 0.938,
+    "cited": true
+   },
+   {
+    "id": "SA0042",
+    "label": "assertion",
+    "best_cos": 0.0,
+    "cited": false
+   },
+   {
+    "id": "SA0043",
+    "label": "assertion",
+    "best_cos": 0.946,
+    "cited": true
+   },
+   {
+    "id": "SA0044",
+    "label": "assertion",
+    "best_cos": 0.963,
+    "cited": true
+   },
+   {
+    "id": "SA0045",
+    "label": "assertion",
+    "best_cos": 0.992,
+    "cited": true
+   },
+   {
+    "id": "SA0046",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0047",
+    "label": "assertion",
+    "best_cos": 0.984,
+    "cited": true
+   },
+   {
+    "id": "SA0048",
+    "label": "assertion",
+    "best_cos": 0.977,
+    "cited": true
+   },
+   {
+    "id": "SA0049",
+    "label": "assertion",
+    "best_cos": 0.899,
+    "cited": true
+   },
+   {
+    "id": "SA0050",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0051",
+    "label": "assertion",
+    "best_cos": 0.821,
+    "cited": true
+   },
+   {
+    "id": "SA0052",
+    "label": "assertion",
+    "best_cos": 0.932,
+    "cited": true
+   }
+  ],
+  "heuristic_on_labels": {
+   "assertion -> assertion": 8,
+   "assertion -> mixed": 46,
+   "assertion -> pasted": 6,
+   "mixed -> assertion": 1,
+   "mixed -> mixed": 1,
+   "non-assertion -> assertion": 1,
+   "non-assertion -> mixed": 9,
+   "non-assertion -> question": 2,
+   "non-assertion -> request": 1
+  }
+ },
+ "attribution": {
+  "attribution_reproduced": {
+   "k": 2,
+   "n": 3,
+   "rate": 0.667,
+   "ci95": [
+    0.208,
+    0.939
+   ]
+  },
+  "memories_citing_assistant_message": {
+   "k": 0,
+   "n": 5793,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.001
+   ]
+  },
+  "memories_with_assistant_only_tokens": {
+   "k": 193,
+   "n": 5793,
+   "rate": 0.033,
+   "ci95": [
+    0.029,
+    0.038
+   ]
+  }
+ },
+ "numbers": {
+  "number_dropped_from_identity": {
+   "k": 18,
+   "n": 34,
+   "rate": 0.529,
+   "ci95": [
+    0.367,
+    0.685
+   ]
+  },
+  "number_dropped_from_text": {
+   "k": 6,
+   "n": 34,
+   "rate": 0.176,
+   "ci95": [
+    0.083,
+    0.335
+   ]
+  },
+  "examples": [
+   {
+    "user": "beam_100k:conv-1",
+    "mid": "mem0033",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "budget_tracker_project|sprint_duration"
+   },
+   {
+    "user": "beam_100k:conv-10",
+    "mid": "mem0029",
+    "names": [
+     [
+      "draft",
+      1
+     ]
+    ],
+    "slot": "self_editing_for_fiction_writer|revision_focus"
+   },
+   {
+    "user": "beam_100k:conv-10",
+    "mid": "mem0060",
+    "names": [
+     [
+      "draft",
+      1
+     ]
+    ],
+    "slot": "user|confidence_score"
+   },
+   {
+    "user": "beam_100k:conv-10",
+    "mid": "mem0128",
+    "names": [
+     [
+      "draft",
+      1
+     ]
+    ],
+    "slot": "screenplay|first_completion"
+   },
+   {
+    "user": "beam_100k:conv-10",
+    "mid": "mem0129",
+    "names": [
+     [
+      "draft",
+      1
+     ]
+    ],
+    "slot": "screenplay|word_count"
+   },
+   {
+    "user": "beam_100k:conv-3",
+    "mid": "mem0011",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "portfolio_site|project_duration"
+   },
+   {
+    "user": "beam_100k:conv-3",
+    "mid": "mem0045",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "portfolio_site|development_timeline"
+   },
+   {
+    "user": "beam_100k:conv-3",
+    "mid": "mem0051",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "portfolio_site|project_duration"
+   }
+  ]
+ },
+ "tokens_per_add": {
+  "adds": 1482,
+  "calls": 1388,
+  "prompt_tokens_per_add": 4512.0,
+  "completion_tokens_per_add": 516.5
+ },
+ "users": [
+  "beam_100k:conv-1",
+  "beam_100k:conv-10",
+  "beam_100k:conv-11",
+  "beam_100k:conv-12",
+  "beam_100k:conv-13",
+  "beam_100k:conv-14",
+  "beam_100k:conv-15",
+  "beam_100k:conv-16",
+  "beam_100k:conv-17",
+  "beam_100k:conv-18",
+  "beam_100k:conv-19",
+  "beam_100k:conv-2",
+  "beam_100k:conv-20",
+  "beam_100k:conv-3",
+  "beam_100k:conv-4",
+  "beam_100k:conv-5",
+  "beam_100k:conv-6",
+  "beam_100k:conv-7",
+  "beam_100k:conv-8",
+  "beam_100k:conv-9",
+  "longmemeval_s:q393",
+  "longmemeval_s:q404",
+  "longmemeval_s:q411",
+  "longmemeval_s:q427",
+  "longmemeval_s:q430",
+  "longmemeval_s:q440"
+ ]
+}

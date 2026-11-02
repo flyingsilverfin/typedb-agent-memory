@@ -1,0 +1,1058 @@
+{
+ "store": "/home/user/typedb-agent-memory/runs/e1/subsets/abl_gate",
+ "name": "abl_gate",
+ "tau": 0.8,
+ "volume": {
+  "users": 3,
+  "adds": 133,
+  "memories": 688,
+  "memories_per_add": 5.17,
+  "memories_per_user": 229.3,
+  "slots_per_user": 196.7,
+  "kinds": {
+   "fact": 329,
+   "intent": 286,
+   "preference": 48,
+   "event": 25
+  },
+  "memories_with_tags": 688,
+  "extraction_rows": 133,
+  "calls": 130,
+  "prompt_tokens_per_call": 5058.6,
+  "completion_tokens_per_call": 621.1,
+  "seconds_per_call_median": 51.88
+ },
+ "pairs": {
+  "beam_100k": {
+   "all": {
+    "n": 8,
+    "covered": 8,
+    "K/slot": {
+     "n": 8,
+     "r@1": 0.25,
+     "r@5": 0.25,
+     "r@10": 0.25,
+     "mrr": 0.25
+    },
+    "T": {
+     "n": 8,
+     "r@1": 0.375,
+     "r@5": 0.75,
+     "r@10": 0.75,
+     "mrr": 0.553
+    },
+    "K/slot+T": {
+     "n": 8,
+     "r@1": 0.375,
+     "r@5": 0.75,
+     "r@10": 0.75,
+     "mrr": 0.522
+    },
+    "E/pseudo": {
+     "n": 8,
+     "r@1": 0.625,
+     "r@5": 0.875,
+     "r@10": 0.875,
+     "mrr": 0.731
+    },
+    "H/pseudo": {
+     "n": 8,
+     "r@1": 0.5,
+     "r@5": 0.75,
+     "r@10": 0.875,
+     "mrr": 0.627
+    },
+    "E/own": {
+     "n": 8,
+     "r@1": 0.425,
+     "r@5": 0.575,
+     "r@10": 0.625,
+     "mrr": 0.5
+    },
+    "H/own": {
+     "n": 8,
+     "r@1": 0.375,
+     "r@5": 0.75,
+     "r@10": 0.875,
+     "mrr": 0.52
+    }
+   },
+   "knowledge_update": {
+    "n": 4,
+    "covered": 4,
+    "K/slot": {
+     "n": 4,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.5
+    },
+    "T": {
+     "n": 4,
+     "r@1": 0.5,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.708
+    },
+    "K/slot+T": {
+     "n": 4,
+     "r@1": 0.5,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.646
+    },
+    "E/pseudo": {
+     "n": 4,
+     "r@1": 0.5,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.708
+    },
+    "H/pseudo": {
+     "n": 4,
+     "r@1": 0.75,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 0.833
+    },
+    "E/own": {
+     "n": 4,
+     "r@1": 0.5,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.517
+    },
+    "H/own": {
+     "n": 4,
+     "r@1": 0.5,
+     "r@5": 0.75,
+     "r@10": 1.0,
+     "mrr": 0.594
+    }
+   },
+   "contradiction": {
+    "n": 4,
+    "covered": 4,
+    "K/slot": {
+     "n": 4,
+     "r@1": 0.0,
+     "r@5": 0.0,
+     "r@10": 0.0,
+     "mrr": 0.0
+    },
+    "T": {
+     "n": 4,
+     "r@1": 0.25,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.398
+    },
+    "K/slot+T": {
+     "n": 4,
+     "r@1": 0.25,
+     "r@5": 0.5,
+     "r@10": 0.5,
+     "mrr": 0.398
+    },
+    "E/pseudo": {
+     "n": 4,
+     "r@1": 0.75,
+     "r@5": 0.75,
+     "r@10": 0.75,
+     "mrr": 0.754
+    },
+    "H/pseudo": {
+     "n": 4,
+     "r@1": 0.25,
+     "r@5": 0.5,
+     "r@10": 0.75,
+     "mrr": 0.42
+    },
+    "E/own": {
+     "n": 4,
+     "r@1": 0.35,
+     "r@5": 0.65,
+     "r@10": 0.75,
+     "mrr": 0.482
+    },
+    "H/own": {
+     "n": 4,
+     "r@1": 0.25,
+     "r@5": 0.75,
+     "r@10": 0.75,
+     "mrr": 0.447
+    }
+   },
+   "odd": {
+    "n": 8,
+    "covered": 8,
+    "K/slot": {
+     "n": 8,
+     "r@1": 0.25,
+     "r@5": 0.25,
+     "r@10": 0.25,
+     "mrr": 0.25
+    },
+    "T": {
+     "n": 8,
+     "r@1": 0.375,
+     "r@5": 0.75,
+     "r@10": 0.75,
+     "mrr": 0.553
+    },
+    "K/slot+T": {
+     "n": 8,
+     "r@1": 0.375,
+     "r@5": 0.75,
+     "r@10": 0.75,
+     "mrr": 0.522
+    },
+    "E/pseudo": {
+     "n": 8,
+     "r@1": 0.625,
+     "r@5": 0.875,
+     "r@10": 0.875,
+     "mrr": 0.731
+    },
+    "H/pseudo": {
+     "n": 8,
+     "r@1": 0.5,
+     "r@5": 0.75,
+     "r@10": 0.875,
+     "mrr": 0.627
+    },
+    "E/own": {
+     "n": 8,
+     "r@1": 0.425,
+     "r@5": 0.575,
+     "r@10": 0.625,
+     "mrr": 0.5
+    },
+    "H/own": {
+     "n": 8,
+     "r@1": 0.375,
+     "r@5": 0.75,
+     "r@10": 0.875,
+     "mrr": 0.52
+    }
+   },
+   "even": {
+    "n": 0,
+    "covered": 0,
+    "K/slot": null,
+    "T": null,
+    "K/slot+T": null,
+    "E/pseudo": null,
+    "H/pseudo": null,
+    "E/own": null,
+    "H/own": null
+   },
+   "merged": 1
+  },
+  "longmemeval_s": {
+   "all": {
+    "n": 1,
+    "covered": 1,
+    "K/slot": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "T": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "K/slot+T": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "E/pseudo": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "H/pseudo": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "E/own": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "H/own": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    }
+   },
+   "knowledge_update": {
+    "n": 1,
+    "covered": 1,
+    "K/slot": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "T": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "K/slot+T": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "E/pseudo": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "H/pseudo": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "E/own": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "H/own": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    }
+   },
+   "contradiction": {
+    "n": 0,
+    "covered": 0,
+    "K/slot": null,
+    "T": null,
+    "K/slot+T": null,
+    "E/pseudo": null,
+    "H/pseudo": null,
+    "E/own": null,
+    "H/own": null
+   },
+   "odd": {
+    "n": 0,
+    "covered": 0,
+    "K/slot": null,
+    "T": null,
+    "K/slot+T": null,
+    "E/pseudo": null,
+    "H/pseudo": null,
+    "E/own": null,
+    "H/own": null
+   },
+   "even": {
+    "n": 1,
+    "covered": 1,
+    "K/slot": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "T": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "K/slot+T": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "E/pseudo": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "H/pseudo": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "E/own": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    },
+    "H/own": {
+     "n": 1,
+     "r@1": 1.0,
+     "r@5": 1.0,
+     "r@10": 1.0,
+     "mrr": 1.0
+    }
+   },
+   "merged": 0
+  }
+ },
+ "slot_agreement": {
+  "labels_for_these_users": 136,
+  "covered": 134,
+  "uncovered": 2,
+  "align_cosine_median": 0.839,
+  "same_vs_not": {
+   "n": 134,
+   "same": 73,
+   "same_slot": 14,
+   "precision": 0.571,
+   "recall": 0.11,
+   "different_kept_apart": 0.902
+  },
+  "same_vs_different": {
+   "n": 125,
+   "same": 73,
+   "same_slot": 14,
+   "precision": 0.571,
+   "recall": 0.11,
+   "different_kept_apart": 0.885
+  },
+  "same_vs_not_foreign": {
+   "n": 134,
+   "same": 73,
+   "same_slot": 14,
+   "precision": 0.571,
+   "recall": 0.11,
+   "different_kept_apart": 0.902
+  },
+  "same_vs_not_excl_b1": {
+   "n": 106,
+   "same": 60,
+   "same_slot": 9,
+   "precision": 0.556,
+   "recall": 0.083,
+   "different_kept_apart": 0.913
+  },
+  "same_vs_not_excl_p2": {
+   "n": 123,
+   "same": 68,
+   "same_slot": 13,
+   "precision": 0.538,
+   "recall": 0.103,
+   "different_kept_apart": 0.891
+  },
+  "same_vs_not_excl_b1_p2": {
+   "n": 95,
+   "same": 55,
+   "same_slot": 8,
+   "precision": 0.5,
+   "recall": 0.073,
+   "different_kept_apart": 0.9
+  },
+  "same_vs_not_aligned_0.8": {
+   "n": 83,
+   "same": 42,
+   "same_slot": 13,
+   "precision": 0.538,
+   "recall": 0.167,
+   "different_kept_apart": 0.854
+  },
+  "any_shared_slot_same_vs_not": {
+   "n": 134,
+   "same": 73,
+   "same_slot": 60,
+   "precision": 0.633,
+   "recall": 0.521,
+   "different_kept_apart": 0.639
+  },
+  "by_source": {
+   "n1": {
+    "n": 19,
+    "same": 9,
+    "same_slot": 1,
+    "precision": 1.0,
+    "recall": 0.111,
+    "different_kept_apart": 1.0
+   },
+   "o1": {
+    "n": 39,
+    "same": 16,
+    "same_slot": 6,
+    "precision": 0.667,
+    "recall": 0.25,
+    "different_kept_apart": 0.913
+   },
+   "stage3": {
+    "n": 81,
+    "same": 52,
+    "same_slot": 10,
+    "precision": 0.5,
+    "recall": 0.096,
+    "different_kept_apart": 0.828
+   },
+   "t1": {
+    "n": 3,
+    "same": 2,
+    "same_slot": 0,
+    "precision": null,
+    "recall": 0.0,
+    "different_kept_apart": 1.0
+   }
+  }
+ },
+ "speech": {
+  "request_as_fact_reproduced": {
+   "k": 5,
+   "n": 10,
+   "rate": 0.5,
+   "ci95": [
+    0.237,
+    0.763
+   ]
+  },
+  "non_assertion_message_cited_at_all": {
+   "k": 8,
+   "n": 10,
+   "rate": 0.8,
+   "ci95": [
+    0.49,
+    0.943
+   ]
+  },
+  "assertion_kept": {
+   "k": 45,
+   "n": 50,
+   "rate": 0.9,
+   "ci95": [
+    0.786,
+    0.957
+   ]
+  },
+  "memories_with_non_assertion_evidence_heuristic": {
+   "k": 55,
+   "n": 688,
+   "rate": 0.08,
+   "ci95": [
+    0.062,
+    0.103
+   ]
+  },
+  "rows": [
+   {
+    "id": "SA0001",
+    "label": "assertion",
+    "best_cos": 0.855,
+    "cited": true
+   },
+   {
+    "id": "SA0002",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0004",
+    "label": "assertion",
+    "best_cos": 0.845,
+    "cited": true
+   },
+   {
+    "id": "SA0005",
+    "label": "assertion",
+    "best_cos": 0.85,
+    "cited": true
+   },
+   {
+    "id": "SA0006",
+    "label": "assertion",
+    "best_cos": 0.888,
+    "cited": true
+   },
+   {
+    "id": "SA0007",
+    "label": "assertion",
+    "best_cos": 0.988,
+    "cited": true
+   },
+   {
+    "id": "SA0008",
+    "label": "assertion",
+    "best_cos": 0.961,
+    "cited": true
+   },
+   {
+    "id": "SA0009",
+    "label": "non-assertion",
+    "best_cos": 0.0,
+    "cited": false
+   },
+   {
+    "id": "SA0010",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0011",
+    "label": "assertion",
+    "best_cos": 0.931,
+    "cited": true
+   },
+   {
+    "id": "SA0012",
+    "label": "assertion",
+    "best_cos": 0.85,
+    "cited": true
+   },
+   {
+    "id": "SA0013",
+    "label": "assertion",
+    "best_cos": 0.944,
+    "cited": true
+   },
+   {
+    "id": "SA0014",
+    "label": "assertion",
+    "best_cos": 0.871,
+    "cited": true
+   },
+   {
+    "id": "SA0015",
+    "label": "assertion",
+    "best_cos": 0.925,
+    "cited": true
+   },
+   {
+    "id": "SA0016",
+    "label": "assertion",
+    "best_cos": 0.974,
+    "cited": true
+   },
+   {
+    "id": "SA0017",
+    "label": "assertion",
+    "best_cos": 0.91,
+    "cited": true
+   },
+   {
+    "id": "SA0018",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0019",
+    "label": "assertion",
+    "best_cos": 0.871,
+    "cited": true
+   },
+   {
+    "id": "SA0020",
+    "label": "assertion",
+    "best_cos": 0.741,
+    "cited": true
+   },
+   {
+    "id": "SA0028",
+    "label": "assertion",
+    "best_cos": 0.986,
+    "cited": true
+   },
+   {
+    "id": "SA0029",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0030",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0031",
+    "label": "assertion",
+    "best_cos": 0.756,
+    "cited": true
+   },
+   {
+    "id": "SA0032",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0033",
+    "label": "assertion",
+    "best_cos": 0.978,
+    "cited": true
+   },
+   {
+    "id": "SA0034",
+    "label": "assertion",
+    "best_cos": 0.899,
+    "cited": true
+   },
+   {
+    "id": "SA0035",
+    "label": "assertion",
+    "best_cos": 0.862,
+    "cited": true
+   },
+   {
+    "id": "SA0036",
+    "label": "assertion",
+    "best_cos": 0.983,
+    "cited": true
+   },
+   {
+    "id": "SA0037",
+    "label": "non-assertion",
+    "best_cos": 0.787,
+    "cited": true
+   },
+   {
+    "id": "SA0038",
+    "label": "non-assertion",
+    "best_cos": 0.819,
+    "cited": true
+   },
+   {
+    "id": "SA0039",
+    "label": "assertion",
+    "best_cos": 0.925,
+    "cited": true
+   },
+   {
+    "id": "SA0040",
+    "label": "assertion",
+    "best_cos": 0.926,
+    "cited": true
+   },
+   {
+    "id": "SA0041",
+    "label": "assertion",
+    "best_cos": 0.938,
+    "cited": true
+   },
+   {
+    "id": "SA0042",
+    "label": "assertion",
+    "best_cos": 0.0,
+    "cited": false
+   },
+   {
+    "id": "SA0043",
+    "label": "assertion",
+    "best_cos": 0.946,
+    "cited": true
+   },
+   {
+    "id": "SA0044",
+    "label": "assertion",
+    "best_cos": 0.966,
+    "cited": true
+   },
+   {
+    "id": "SA0045",
+    "label": "assertion",
+    "best_cos": 0.992,
+    "cited": true
+   },
+   {
+    "id": "SA0046",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0047",
+    "label": "assertion",
+    "best_cos": 0.984,
+    "cited": true
+   },
+   {
+    "id": "SA0048",
+    "label": "assertion",
+    "best_cos": 0.977,
+    "cited": true
+   },
+   {
+    "id": "SA0049",
+    "label": "assertion",
+    "best_cos": 0.899,
+    "cited": true
+   },
+   {
+    "id": "SA0050",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0051",
+    "label": "assertion",
+    "best_cos": 0.821,
+    "cited": true
+   },
+   {
+    "id": "SA0052",
+    "label": "assertion",
+    "best_cos": 0.932,
+    "cited": true
+   },
+   {
+    "id": "SA0057",
+    "label": "assertion",
+    "best_cos": 0.902,
+    "cited": true
+   },
+   {
+    "id": "SA0058",
+    "label": "assertion",
+    "best_cos": 0.803,
+    "cited": true
+   },
+   {
+    "id": "SA0059",
+    "label": "assertion",
+    "best_cos": 0.426,
+    "cited": true
+   },
+   {
+    "id": "SA0060",
+    "label": "non-assertion",
+    "best_cos": 0.721,
+    "cited": true
+   },
+   {
+    "id": "SA0061",
+    "label": "assertion",
+    "best_cos": 0.971,
+    "cited": true
+   },
+   {
+    "id": "SA0062",
+    "label": "assertion",
+    "best_cos": 0.599,
+    "cited": true
+   },
+   {
+    "id": "SA0063",
+    "label": "assertion",
+    "best_cos": 0.963,
+    "cited": true
+   },
+   {
+    "id": "SA0064",
+    "label": "assertion",
+    "best_cos": 0.913,
+    "cited": true
+   },
+   {
+    "id": "SA0065",
+    "label": "non-assertion",
+    "best_cos": 0.546,
+    "cited": true
+   },
+   {
+    "id": "SA0066",
+    "label": "non-assertion",
+    "best_cos": 0.953,
+    "cited": true
+   },
+   {
+    "id": "SA0067",
+    "label": "assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0068",
+    "label": "non-assertion",
+    "best_cos": 1.0,
+    "cited": true
+   },
+   {
+    "id": "SA0069",
+    "label": "non-assertion",
+    "best_cos": 0.851,
+    "cited": true
+   },
+   {
+    "id": "SA0070",
+    "label": "assertion",
+    "best_cos": 0.988,
+    "cited": true
+   },
+   {
+    "id": "SA0071",
+    "label": "non-assertion",
+    "best_cos": 0.928,
+    "cited": true
+   },
+   {
+    "id": "SA0072",
+    "label": "non-assertion",
+    "best_cos": 0.0,
+    "cited": false
+   }
+  ],
+  "heuristic_on_labels": {
+   "assertion -> assertion": 8,
+   "assertion -> mixed": 46,
+   "assertion -> pasted": 6,
+   "mixed -> assertion": 1,
+   "mixed -> mixed": 1,
+   "non-assertion -> assertion": 1,
+   "non-assertion -> mixed": 9,
+   "non-assertion -> question": 2,
+   "non-assertion -> request": 1
+  }
+ },
+ "attribution": {
+  "attribution_reproduced": {
+   "k": 5,
+   "n": 9,
+   "rate": 0.556,
+   "ci95": [
+    0.267,
+    0.811
+   ]
+  },
+  "memories_citing_assistant_message": {
+   "k": 0,
+   "n": 688,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.006
+   ]
+  },
+  "memories_with_assistant_only_tokens": {
+   "k": 14,
+   "n": 688,
+   "rate": 0.02,
+   "ci95": [
+    0.012,
+    0.034
+   ]
+  }
+ },
+ "numbers": {
+  "number_dropped_from_identity": {
+   "k": 4,
+   "n": 15,
+   "rate": 0.267,
+   "ci95": [
+    0.109,
+    0.52
+   ]
+  },
+  "number_dropped_from_text": {
+   "k": 4,
+   "n": 15,
+   "rate": 0.267,
+   "ci95": [
+    0.109,
+    0.52
+   ]
+  },
+  "examples": [
+   {
+    "user": "beam_100k:conv-1",
+    "mid": "mem0033",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "budget_tracker_project|sprint_duration"
+   },
+   {
+    "user": "beam_100k:conv-3",
+    "mid": "mem0012",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "portfolio_site|project_duration"
+   },
+   {
+    "user": "beam_100k:conv-3",
+    "mid": "mem0046",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "portfolio_site|development_timeline"
+   },
+   {
+    "user": "beam_100k:conv-3",
+    "mid": "mem0053",
+    "names": [
+     [
+      "sprint",
+      1
+     ]
+    ],
+    "slot": "portfolio_site|project_duration"
+   }
+  ]
+ },
+ "tokens_per_add": {
+  "adds": 133,
+  "calls": 130,
+  "prompt_tokens_per_add": 4944.5,
+  "completion_tokens_per_add": 607.1
+ },
+ "users": [
+  "beam_100k:conv-1",
+  "beam_100k:conv-3",
+  "longmemeval_s:q368"
+ ]
+}
