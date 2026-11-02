@@ -90,6 +90,20 @@ no better than free keys on a one-conversation BEAM pilot: general vocabularies 
 11 of 40 chosen properties fit. See [docs/STAGE3.md](docs/STAGE3.md) and
 [docs/STAGE3_ONTOLOGY.md](docs/STAGE3_ONTOLOGY.md).
 
+**Overnight, 1–2 November: can knowledge stored in TypeDB fix the deficiencies?** Three experiments, local
+models only, each implemented as TypeQL with parity against Python and measured on held-out users:
+
+| Experiment | Deficiency | Result |
+|---|---|---|
+| [N1 lexical knowledge](docs/NIGHT_LEX.md): all of Open English WordNet as data, stemming, lemmatisation, sense choice, dictionary and LLM definitions, acronyms | which memories are about the same thing | no gain over tag overlap + text cosine (held-out −0.010 MRR); of 86 misses only 4 need a synonym, 48 already share words, 30 are different things as extracted |
+| [N2 typed values](docs/NIGHT_NORM.md): quantities with units, versions, dates with precision, item sets, polarity | change vs restatement vs contradiction | fixed restatement: "update" precision 43–51% vs 16–18%, recall ~66%; the rest are different things sharing a slot |
+| [N3 graph traversal](docs/NIGHT_GRAPH.md): memories, tags, subjects and evidence links | evidence that vectors miss | +3.4 recall at 8k, but a no-graph "user turns first" prior gives +8.2 and covers 35 of its 36 recoveries; graph on top adds ~0 |
+
+TypeDB carried every structure with exact parity and millisecond-scale queries (WordNet loads in 156 s; one-hop
+traversals 10–230 ms; typed-value classification ~0.1 s per pair in batch). The structures themselves did not
+beat simpler baselines on these benchmarks: the bottlenecks are extraction quality, ranking among memories that
+already share words, and how the reader uses its context.
+
 ## Layout
 
 ```
