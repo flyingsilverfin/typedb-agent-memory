@@ -39,7 +39,7 @@ if not HTTP_ADDR or ":" not in GRPC_ADDR:
 PROFILE_RUST_LOG = "info,database=trace,query=trace"  # per-query execution profiles in server.out
 
 FLAGS = [
-    "--experimental-vector-search-enabled=true",
+    *([] if os.environ.get("TAM_TYPEDB_DIST") else ["--experimental-vector-search-enabled=true"]),  # alpha-only flag
     "--development-mode.enabled=true",
     "--diagnostics.reporting.metrics=false",
     "--diagnostics.reporting.errors=false",
@@ -135,6 +135,15 @@ def _port_listening(addr: str) -> bool:
 # ------------------------------------------------------------------------------------------------ binary
 def binary_path() -> Path:
     """The renamed server binary, fetching and copying it on first use."""
+    override = os.environ.get("TAM_TYPEDB_DIST")  # another distribution, e.g. a TypeDB release, for comparisons
+    if override:
+        src = Path(override) / "server" / "typedb_server_bin"
+        if not src.exists():
+            raise SystemExit("TAM_TYPEDB_DIST has no server/typedb_server_bin: %s" % override)
+        dst = src.with_name(BIN_NAME)
+        if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+            shutil.copy2(src, dst)
+        return dst
     pin = load_pin()
     plat = detect_platform()
     root = install_dir(pin, plat)
