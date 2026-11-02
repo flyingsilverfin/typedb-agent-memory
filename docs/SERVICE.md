@@ -188,7 +188,7 @@ soak runs. Both share the ranking:
    whole, and every item's messages must have come from a template that bound the user's space.
 8. For seeds N = 100, 50, 20, 10, 5, 0 (`FIT_LADDER`), widest first: the spans of the top N seeds, one item per span,
    then single messages in fused order (skipping messages a span holds) until `top_k` items. The first N whose whole
-   list fits `TAM_ANSWER_BUDGET` (117,760, AML's reader budget) is returned: o200k_base tokens of each item's
+   list fits `TAM_ANSWER_BUDGET` (default 32,768; AML's reader accepts 117,760, see the table below) is returned: o200k_base tokens of each item's
    content, special-token text counted as plain text, plus 4 framing tokens per item. N = 0 is the single-message
    list, returned even when it does not fit (the reader keeps a prefix).
 
@@ -211,7 +211,7 @@ rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/
 | `TAM_KEYWORD_WEIGHT` / `--keyword-weight` | 0 under `fit`, 1 under `msg` | BM25's weight in the fusion; 0 skips the sidecar |
 | `TAM_RECALL_N` / `--recall-n` | 200 | vector candidates (at most 2,000) |
 | `TAM_KEYWORD_N` / `--keyword-n` | 200 | BM25 candidates |
-| `TAM_ANSWER_BUDGET` / `--answer-budget` | 117,760 | `fit`: the reader's token budget the whole list must fit |
+| `TAM_ANSWER_BUDGET` / `--answer-budget` | 32,768 | `fit`: the token budget the whole list must fit. AML's reader accepts 117,760, but with the real reader (gpt-4o-mini) a list that fills ~100k tokens scores 5.7 points lower on BEAM 100K than a 32k list (docs/P1.md) |
 
 `TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
 effective Search configuration under `startup.search`.

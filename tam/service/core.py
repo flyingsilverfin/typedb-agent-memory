@@ -38,7 +38,7 @@ import numpy as np
 from tam import config
 from tam.schema import define_schema, has_schema
 from tam.service import queries as Q
-from tam.service.assemble import (AML_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, Row,
+from tam.service.assemble import (AML_ANSWER_BUDGET, DEFAULT_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, Row,
                                   SessionLayout, Span, TokenCounter, assemble_fit, assemble_messages, build_spans,
                                   item_message_ids, public_id, render_time, weighted_rrf)
 from tam.service.keywords import KeywordIndex
@@ -111,7 +111,7 @@ class ServiceConfig:
     keyword_weight: Optional[float] = field(default_factory=lambda: _env_float("TAM_KEYWORD_WEIGHT"))
     recall_n: int = field(default_factory=lambda: _env_int("TAM_RECALL_N", 200))    # vector candidates per Search
     bm25_n: int = field(default_factory=lambda: _env_int("TAM_KEYWORD_N", 200))     # keyword candidates per Search
-    answer_budget: int = field(default_factory=lambda: _env_int("TAM_ANSWER_BUDGET", AML_ANSWER_BUDGET))
+    answer_budget: int = field(default_factory=lambda: _env_int("TAM_ANSWER_BUDGET", DEFAULT_ANSWER_BUDGET))
     framing_tokens: int = FRAMING_TOKENS  # per-item allowance in the budget check (as Tier 0)
     rrf_k: int = 60
     max_top_k: int = 1000

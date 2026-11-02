@@ -27,6 +27,8 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `stage2/granularity_answers_locomo_refined_compare_vs_A2fitw0.json`
 - `stage2/granularity_compare_beam_100k.md`
 - `stage2/granularity_compare_locomo_refined.md`
+- `stage2/p1_real_reader_analysis.json`
+- `stage2/p1_real_reader_tables.md`
 - `stage2/retrieval_beam_100k.json`
 - `stage2/retrieval_beam_100k.md`
 - `stage2/retrieval_beam_1m.json`

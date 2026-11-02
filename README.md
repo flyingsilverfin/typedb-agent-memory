@@ -57,7 +57,11 @@ results/stage2/retrieval_*.md):
 | BEAM 1M (609 q) | 51.6 | 59.2 | 66.7 | 76.4 |
 | LongMemEval-S (479 q) | 96.3 | 99.0 | 99.5 | 99.6 |
 
-TypeDB serves the same rankings (5,175 of 5,205 Searches identical, the rest tie-order only). Answer accuracy
+TypeDB serves the same rankings (5,175 of 5,205 Searches identical, the rest tie-order only). With AML's real
+reader (gpt-4o-mini, [P1](docs/P1.md)), our arm ties InvMem at 8k and 32k on BEAM 100K (+1.8 and +1.1 points) and
+on LoCoMo, wins where our context holds more evidence (+6.5 [+1.6, +12.8] on those questions), but loses at the
+full 117,760 budget (−4.6 [−8.7, −0.7]): gpt-4o-mini answers worse at ~100k tokens even when the extra context
+brings the evidence. The service now fills 32,768 tokens by default. Answer accuracy
 at 8,192 tokens with the local reader is a tie: LoCoMo-Refined 53.0 vs 54.0 (200 q), BEAM 100K 40.1 vs 38.1
 (100 q). Splitting long messages into InvMem-style 320-token chunks did not change that (BEAM 100K 41.8,
 +1.7 [−2.4, +6.2] vs InvMem), so item granularity does not explain the tie. InvMem's exact recipe, with real

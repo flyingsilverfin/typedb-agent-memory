@@ -130,6 +130,11 @@ def main() -> int:
         note(tier1_compare(latest(f"tier1/stage2_{ds}_A1/{ds}_A1_8192.jsonl"),
                            latest(f"tier1/stage2_{ds}_A2fitw0/{ds}_A2fitw0_8192.jsonl"), p), p)
 
+    # P1: the real reader (gpt-4o-mini) on Stage 2's arms at three budgets
+    for src, name in (("tier1/p1_tables.md", "p1_real_reader_tables.md"), ("tier1/p1_analysis.json", "p1_real_reader_analysis.json")):
+        p = OUT / "stage2" / name
+        note(copy(RUNS / src, p), p)
+
     # Stage 3: summaries live in docs/STAGE3.md and docs/STAGE3_ONTOLOGY.md; add metric files here as they
     # appear (never review notes: they quote dataset text).
     p = OUT / "stage3" / "b1_timelines_beam_100k.json"

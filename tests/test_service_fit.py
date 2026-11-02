@@ -123,7 +123,7 @@ def test_startup_checks_the_window_templates(fit):
     for name in ("fetch_messages_meta", "session_index"):
         assert name in Q.LIBRARY
     assert info["search"] == {"assembly": "fit", "keyword_weight": 0.0, "recall_n": 200, "keyword_n": 200,
-                              "rrf_k": 60, "answer_budget": 117_760, "framing_tokens": 4,
+                              "rrf_k": 60, "answer_budget": 32_768, "framing_tokens": 4,
                               "fit_ladder": [100, 50, 20, 10, 5, 0]}
 
 

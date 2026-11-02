@@ -30,7 +30,8 @@ from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 FIT_LADDER = (100, 50, 20, 10, 5, 0)   # seed counts tried, widest first (as tam/arms/backbone.py)
 WINDOW_RADIUS = 1                      # +-1 same-session neighbours per seed
 FRAMING_TOKENS = 4                     # per-item allowance, as tam/tier0v2.py
-AML_ANSWER_BUDGET = 117_760            # AML's answer-context input budget
+AML_ANSWER_BUDGET = 117_760            # AML's answer-context input budget (the reader's hard limit)
+DEFAULT_ANSWER_BUDGET = 32_768         # what Search fills: gpt-4o-mini answers worse at ~100k tokens (docs/P1.md)
 ASSEMBLIES = ("msg", "fit")
 
 
