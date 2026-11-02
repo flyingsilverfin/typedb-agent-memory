@@ -104,6 +104,14 @@ traversals 10–230 ms; typed-value classification ~0.1 s per pair in batch). Th
 beat simpler baselines on these benchmarks: the bottlenecks are extraction quality, ranking among memories that
 already share words, and how the reader uses its context.
 
+**Deletion (D1, 2 November): forget, withhold and undo, enforced in TypeDB.** A deterministic detector
+catches every forget request in our test sets and fires on none of 234,466 ordinary messages; each request becomes
+one retraction in the Add's transaction, and every Search path checks visibility inside its TypeDB query. On
+PersonaMem-v2's 1,048 real forget requests, leakage fell from 99.9% to 0.8%
+([summary](results/next/d1_forget_personamem_summary.json)). On 197 synthetic probes it missed two pre-set bars:
+leakage 5.5% at 8k (bar 0) and named-topic coverage 87.9% (bar 90%), mostly vague requests whose topic is hard to
+resolve; linking messages through a per-user subject registry (E1) is the next step. See [docs/D1.md](docs/D1.md).
+
 ## Layout
 
 ```
