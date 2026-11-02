@@ -1,0 +1,148 @@
+{
+ "local": {
+  "UU": {
+   "population": 90,
+   "sampled": 80,
+   "human_update": 34,
+   "share": 0.425,
+   "se_fpc": 0.019
+  },
+  "UN": {
+   "population": 55,
+   "sampled": 45,
+   "human_update": 7,
+   "share": 0.156,
+   "se_fpc": 0.023
+  },
+  "NN": {
+   "population": 182,
+   "sampled": 85,
+   "human_update": 5,
+   "share": 0.059,
+   "se_fpc": 0.019
+  },
+  "current_rule_precision": [
+   0.176,
+   0.152,
+   0.2
+  ],
+  "v1_precision": [
+   0.323,
+   0.294,
+   0.351
+  ],
+  "v2_precision": [
+   0.425,
+   0.389,
+   0.461
+  ],
+  "v1_recall": 0.814,
+  "v2_recall": 0.665,
+  "true_updates": 58,
+  "composition": {
+   "update": {
+    "current": 58,
+    "v1": 47,
+    "v2": 38
+   },
+   "different": {
+    "current": 117,
+    "v1": 68,
+    "v2": 35
+   },
+   "unclear": {
+    "current": 11,
+    "v1": 9,
+    "v2": 7
+   },
+   "restatement": {
+    "current": 60,
+    "v1": 7,
+    "v2": 7
+   },
+   "addition": {
+    "current": 77,
+    "v1": 13,
+    "v2": 2
+   },
+   "contradiction": {
+    "current": 3,
+    "v1": 1,
+    "v2": 1
+   }
+  }
+ },
+ "p2": {
+  "UU": {
+   "population": 135,
+   "sampled": 77,
+   "human_update": 39,
+   "share": 0.506,
+   "se_fpc": 0.037
+  },
+  "UN": {
+   "population": 77,
+   "sampled": 48,
+   "human_update": 6,
+   "share": 0.125,
+   "se_fpc": 0.029
+  },
+  "NN": {
+   "population": 442,
+   "sampled": 85,
+   "human_update": 5,
+   "share": 0.059,
+   "se_fpc": 0.023
+  },
+  "current_rule_precision": [
+   0.159,
+   0.124,
+   0.194
+  ],
+  "v1_precision": [
+   0.368,
+   0.317,
+   0.419
+  ],
+  "v2_precision": [
+   0.506,
+   0.433,
+   0.58
+  ],
+  "v1_recall": 0.75,
+  "v2_recall": 0.657,
+  "true_updates": 104,
+  "composition": {
+   "unclear": {
+    "current": 14,
+    "v1": 3,
+    "v2": 2
+   },
+   "addition": {
+    "current": 243,
+    "v1": 30,
+    "v2": 9
+   },
+   "different": {
+    "current": 121,
+    "v1": 74,
+    "v2": 46
+   },
+   "update": {
+    "current": 104,
+    "v1": 78,
+    "v2": 68
+   },
+   "restatement": {
+    "current": 157,
+    "v1": 21,
+    "v2": 7
+   },
+   "contradiction": {
+    "current": 16,
+    "v1": 5,
+    "v2": 4
+   }
+  }
+ }
+}

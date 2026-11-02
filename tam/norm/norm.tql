@@ -1,0 +1,124 @@
+# N2: memories with normalised, typed value facets, and the relation classification of candidate pairs as
+# pre-registered TypeQL queries (tam/norm/db.py). Its own database; schema/memory.tql is not touched.
+#
+# A memory owns its polarity, canonical value, cues and token sets; its value (and sentence) is a set of typed
+# atoms: quantities as double intervals in a base unit with a dimension and a comparator, versions as a key plus
+# its prefix closure ("3.11.2" owns v_prefix "3", "3.11", "3.11.2", so "is a prefix of" is an attribute join),
+# dates as minute intervals with a precision and a role, clocks, statuses and booleans.
+# A candidate (earlier, later) collects the classification: pairable and aligned atom pairs, the outcome of each
+# aligned pair (EQ, EQV, FINER, COARSER, DIFF, BOUND), features, a result per comparison stage, and the label.
+
+define
+
+# ---- memory
+attribute mem_id, value string;
+attribute polarity, value string;            # pos | neg | never
+attribute canon, value string;               # canonical value
+attribute value_low, value string;           # the value as written, lower case (named as the old value by B?)
+attribute mem_kind, value string;            # fact | preference | event
+attribute card, value string;                # one | many
+attribute said_min, value double;            # the day it was said, in minutes
+attribute event_hi, value double;            # end of an explicit start date, in minutes
+attribute change_cue, value boolean;
+attribute addition_cue, value boolean;
+attribute has_boolstat, value boolean;       # some atom is a yes/no or a status
+attribute date_cue, value boolean;           # (v2) the sentence says a date moved
+attribute strong_cue, value boolean;         # (v2) the sentence says a value was replaced
+attribute res, value string;                 # residual content tokens of the value
+attribute item, value string;                # the value's items (canonical)
+attribute n_items, value integer;
+attribute itok, value string;                # tokens of the items
+attribute pred, value string;                # what a negation negates
+attribute vtok, value string;                # squashed value words
+attribute vtok_pfx, value string;            # every prefix of a squashed value word longer than 2
+attribute old_prefix, value string;          # every prefix of the sentence right after "from / instead of / ..."
+attribute seq, value string;                 # numbered sequence mention "sprint#1"
+attribute seq_noun, value string;            # its noun "sprint#"
+
+entity memory,
+    owns mem_id @key,
+    owns polarity, owns canon, owns value_low, owns mem_kind, owns card,
+    owns said_min, owns event_hi, owns change_cue, owns addition_cue, owns has_boolstat, owns date_cue, owns strong_cue,
+    owns res @card(0..), owns item @card(0..), owns n_items, owns itok @card(0..), owns pred @card(0..),
+    owns vtok @card(0..), owns vtok_pfx @card(0..), owns old_prefix @card(0..),
+    owns seq @card(0..), owns seq_noun @card(0..),
+    plays holds:owner,
+    plays candidate:earlier, plays candidate:later;
+
+# ---- atoms
+attribute atom_id, value string;
+attribute a_kind, value string;              # quantity | version | date | clock | status | bool
+attribute a_role, value string;              # value | from | to
+attribute a_src, value string;               # value | text
+attribute a_ord, value integer;              # position among the value's main atoms, or the sentence's atoms
+attribute a_lo, value double;
+attribute a_hi, value double;
+attribute a_num, value double;
+attribute a_step, value double;
+attribute a_dim, value string;
+attribute a_dimclass, value string;          # bare | count | count/ | the dimension
+attribute a_cmp, value string;               # = | ~ | < | >
+attribute a_name, value string;              # version: squashed name, "-" when unknown
+attribute a_base, value string;              # version: name without a generic suffix, "-" when unknown
+attribute a_name_pfx, value string;          # version: prefixes (length >= 3) of the name
+attribute v_key, value string;
+attribute v_prefix, value string;
+attribute a_prec, value string;
+attribute a_qual, value string;              # date: start | end | -
+attribute a_tod, value double;               # minute-precision date: minute of the day
+attribute a_label, value string;             # status / bool label
+attribute a_mod, value string;               # (v2) quantity: target | measured | -
+
+entity atom,
+    owns atom_id @key,
+    owns a_kind, owns a_role, owns a_src, owns a_ord,
+    owns a_lo, owns a_hi, owns a_num, owns a_step, owns a_dim, owns a_dimclass, owns a_cmp,
+    owns a_name, owns a_base, owns a_name_pfx @card(0..), owns v_key, owns v_prefix @card(0..),
+    owns a_prec, owns a_qual, owns a_tod, owns a_label, owns a_mod,
+    plays holds:atom,
+    plays pairable:left, plays pairable:right,
+    plays aligned:left, plays aligned:right,
+    plays samev:left, plays samev:right;
+
+relation holds,
+    relates owner @card(1),
+    relates atom @card(1);
+
+# ---- classification
+attribute cand_id, value string;
+attribute feat, value string;
+attribute stage, value string;               # V (value-value) | TA (A's sentence - B's value) | TB (A's value - B's sentence)
+attribute strict, value boolean;
+attribute align_seq, value integer;
+attribute outcome, value string;
+attribute rel_label, value string;
+attribute rel_rule, value string;
+attribute str_label, value string;           # the string comparison's result (shared by every stage)
+attribute str_rule, value string;
+attribute v_label, value string;
+attribute v_rule, value string;
+attribute ta_label, value string;
+attribute ta_rule, value string;
+attribute tb_label, value string;
+attribute tb_rule, value string;
+
+relation candidate,
+    relates earlier @card(1),
+    relates later @card(1),
+    owns cand_id @key,
+    owns feat @card(0..),
+    owns rel_label, owns rel_rule, owns str_label, owns str_rule,
+    owns v_label, owns v_rule, owns ta_label, owns ta_rule, owns tb_label, owns tb_rule,
+    plays pairable:cand, plays aligned:cand, plays samev:cand;
+
+relation pairable,
+    relates cand @card(1), relates left @card(1), relates right @card(1),
+    owns stage, owns strict;
+
+relation aligned,
+    relates cand @card(1), relates left @card(1), relates right @card(1),
+    owns stage, owns align_seq, owns outcome;
+
+# two atoms hold the same value (relate._same_value), for a side's "from" atoms against the other side's atoms
+relation samev,
+    relates cand @card(1), relates left @card(1), relates right @card(1);

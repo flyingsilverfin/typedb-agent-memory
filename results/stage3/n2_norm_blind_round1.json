@@ -1,0 +1,501 @@
+{
+ "n_labelled": 240,
+ "agreement": {
+  "shared": 40,
+  "same_label": 33,
+  "same_update_decision": 36
+ },
+ "human_labels": [
+  [
+   "addition",
+   75
+  ],
+  [
+   "different",
+   62
+  ],
+  [
+   "update",
+   48
+  ],
+  [
+   "restatement",
+   46
+  ],
+  [
+   "unclear",
+   7
+  ],
+  [
+   "contradiction",
+   2
+  ]
+ ],
+ "strata": {
+  "local/N": {
+   "n": 60,
+   "human_update": 5,
+   "share_update": 0.083,
+   "ci": [
+    0.036,
+    0.181
+   ],
+   "human_labels": [
+    [
+     "addition",
+     23
+    ],
+    [
+     "restatement",
+     20
+    ],
+    [
+     "different",
+     12
+    ],
+    [
+     "update",
+     5
+    ]
+   ]
+  },
+  "local/U": {
+   "n": 60,
+   "human_update": 19,
+   "share_update": 0.317,
+   "ci": [
+    0.213,
+    0.442
+   ],
+   "human_labels": [
+    [
+     "different",
+     27
+    ],
+    [
+     "update",
+     19
+    ],
+    [
+     "addition",
+     8
+    ],
+    [
+     "unclear",
+     4
+    ],
+    [
+     "restatement",
+     2
+    ]
+   ]
+  },
+  "p2/N": {
+   "n": 60,
+   "human_update": 3,
+   "share_update": 0.05,
+   "ci": [
+    0.017,
+    0.137
+   ],
+   "human_labels": [
+    [
+     "addition",
+     31
+    ],
+    [
+     "restatement",
+     17
+    ],
+    [
+     "different",
+     7
+    ],
+    [
+     "update",
+     3
+    ],
+    [
+     "unclear",
+     1
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ]
+  },
+  "p2/U": {
+   "n": 60,
+   "human_update": 21,
+   "share_update": 0.35,
+   "ci": [
+    0.242,
+    0.476
+   ],
+   "human_labels": [
+    [
+     "update",
+     21
+    ],
+    [
+     "different",
+     16
+    ],
+    [
+     "addition",
+     13
+    ],
+    [
+     "restatement",
+     7
+    ],
+    [
+     "unclear",
+     2
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ]
+  }
+ },
+ "estimates": {
+  "local": {
+   "population_U": 145,
+   "population_N": 182,
+   "classifier_precision": 0.317,
+   "classifier_false_supersession": 0.683,
+   "classifier_recall": 0.752,
+   "baseline_precision": 0.187,
+   "baseline_false_supersession": 0.813,
+   "supersessions_classifier": 145,
+   "supersessions_baseline": 327
+  },
+  "p2": {
+   "population_U": 212,
+   "population_N": 442,
+   "classifier_precision": 0.35,
+   "classifier_false_supersession": 0.65,
+   "classifier_recall": 0.771,
+   "baseline_precision": 0.147,
+   "baseline_false_supersession": 0.853,
+   "supersessions_classifier": 212,
+   "supersessions_baseline": 654
+  }
+ },
+ "U_precision_odd": {
+  "n": 60,
+  "human_update": 19
+ },
+ "U_precision_even": {
+  "n": 60,
+  "human_update": 21
+ },
+ "by_rule_U": [
+  [
+   [
+    "D-quantity",
+    "update"
+   ],
+   30
+  ],
+  [
+   [
+    "D-quantity",
+    "different"
+   ],
+   26
+  ],
+  [
+   [
+    "D-date",
+    "different"
+   ],
+   10
+  ],
+  [
+   [
+    "D-date",
+    "update"
+   ],
+   7
+  ],
+  [
+   [
+    "D-date",
+    "addition"
+   ],
+   7
+  ],
+  [
+   [
+    "D-quantity",
+    "unclear"
+   ],
+   4
+  ],
+  [
+   [
+    "S-cue",
+    "addition"
+   ],
+   4
+  ],
+  [
+   [
+    "D-quantity",
+    "restatement"
+   ],
+   4
+  ],
+  [
+   [
+    "S-cue",
+    "restatement"
+   ],
+   3
+  ],
+  [
+   [
+    "D-quantity",
+    "addition"
+   ],
+   3
+  ],
+  [
+   [
+    "S-cue",
+    "different"
+   ],
+   3
+  ],
+  [
+   [
+    "D-date",
+    "unclear"
+   ],
+   2
+  ],
+  [
+   [
+    "S-cue-overlap",
+    "addition"
+   ],
+   2
+  ],
+  [
+   [
+    "D-date-text",
+    "addition"
+   ],
+   2
+  ],
+  [
+   [
+    "D-quantity-text",
+    "update"
+   ],
+   2
+  ],
+  [
+   [
+    "D-clock",
+    "different"
+   ],
+   2
+  ],
+  [
+   [
+    "D-clock",
+    "addition"
+   ],
+   2
+  ],
+  [
+   [
+    "S-cue-overlap",
+    "restatement"
+   ],
+   1
+  ],
+  [
+   [
+    "D-clock-text",
+    "addition"
+   ],
+   1
+  ],
+  [
+   [
+    "D-date",
+    "restatement"
+   ],
+   1
+  ],
+  [
+   [
+    "D-quantity",
+    "contradiction"
+   ],
+   1
+  ],
+  [
+   [
+    "D-clock",
+    "update"
+   ],
+   1
+  ],
+  [
+   [
+    "D-version",
+    "different"
+   ],
+   1
+  ],
+  [
+   [
+    "P2",
+    "different"
+   ],
+   1
+  ]
+ ],
+ "by_label_N": [
+  [
+   [
+    "unknown",
+    "addition"
+   ],
+   38
+  ],
+  [
+   [
+    "unknown",
+    "restatement"
+   ],
+   24
+  ],
+  [
+   [
+    "unknown",
+    "different"
+   ],
+   11
+  ],
+  [
+   [
+    "addition",
+    "addition"
+   ],
+   10
+  ],
+  [
+   [
+    "refinement",
+    "restatement"
+   ],
+   6
+  ],
+  [
+   [
+    "addition",
+    "restatement"
+   ],
+   6
+  ],
+  [
+   [
+    "unrelated",
+    "different"
+   ],
+   5
+  ],
+  [
+   [
+    "refinement",
+    "addition"
+   ],
+   5
+  ],
+  [
+   [
+    "unknown",
+    "update"
+   ],
+   3
+  ],
+  [
+   [
+    "addition",
+    "different"
+   ],
+   2
+  ],
+  [
+   [
+    "equivalent",
+    "update"
+   ],
+   2
+  ],
+  [
+   [
+    "refinement",
+    "update"
+   ],
+   1
+  ],
+  [
+   [
+    "addition",
+    "update"
+   ],
+   1
+  ],
+  [
+   [
+    "generalisation",
+    "restatement"
+   ],
+   1
+  ],
+  [
+   [
+    "refinement",
+    "different"
+   ],
+   1
+  ],
+  [
+   [
+    "unrelated",
+    "addition"
+   ],
+   1
+  ],
+  [
+   [
+    "unknown",
+    "unclear"
+   ],
+   1
+  ],
+  [
+   [
+    "unrelated",
+    "contradiction"
+   ],
+   1
+  ],
+  [
+   [
+    "unrelated",
+    "update"
+   ],
+   1
+  ]
+ ]
+}

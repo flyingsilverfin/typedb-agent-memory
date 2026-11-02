@@ -138,6 +138,11 @@ def main() -> int:
     note(copy(RUNS / "tags" / "report.md", p), p)
     p = OUT / "stage3" / "t1_tags_typedb.json"
     note(copy(RUNS / "tags" / "typedb.json", p), p)
+    for src, name in (("norm/blind_pooled.json", "n2_norm_blind_pooled.json"),
+                      ("norm/blind/score.json", "n2_norm_blind_round1.json"),
+                      ("norm/blind2/score.json", "n2_norm_blind_round2.json")):
+        p = OUT / "stage3" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

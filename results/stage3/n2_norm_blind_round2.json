@@ -1,0 +1,492 @@
+{
+ "n_labelled": 180,
+ "agreement": {
+  "shared": 20,
+  "same_label": 15,
+  "same_update_decision": 20
+ },
+ "strata": {
+  "local/UU": {
+   "n": 40,
+   "population": 90,
+   "human_update": 16,
+   "ci": [
+    0.263,
+    0.554
+   ],
+   "labels": [
+    [
+     "different",
+     16
+    ],
+    [
+     "update",
+     16
+    ],
+    [
+     "restatement",
+     4
+    ],
+    [
+     "unclear",
+     3
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ]
+  },
+  "local/UN": {
+   "n": 25,
+   "population": 55,
+   "human_update": 6,
+   "ci": [
+    0.115,
+    0.434
+   ],
+   "labels": [
+    [
+     "different",
+     15
+    ],
+    [
+     "update",
+     6
+    ],
+    [
+     "addition",
+     3
+    ],
+    [
+     "unclear",
+     1
+    ]
+   ]
+  },
+  "local/NN": {
+   "n": 25,
+   "population": 182,
+   "human_update": 0,
+   "ci": [
+    0.0,
+    0.133
+   ],
+   "labels": [
+    [
+     "different",
+     11
+    ],
+    [
+     "addition",
+     7
+    ],
+    [
+     "restatement",
+     5
+    ],
+    [
+     "contradiction",
+     1
+    ],
+    [
+     "unclear",
+     1
+    ]
+   ]
+  },
+  "p2/UU": {
+   "n": 40,
+   "population": 135,
+   "human_update": 20,
+   "ci": [
+    0.352,
+    0.648
+   ],
+   "labels": [
+    [
+     "update",
+     20
+    ],
+    [
+     "different",
+     15
+    ],
+    [
+     "addition",
+     3
+    ],
+    [
+     "contradiction",
+     1
+    ],
+    [
+     "restatement",
+     1
+    ]
+   ]
+  },
+  "p2/UN": {
+   "n": 25,
+   "population": 77,
+   "human_update": 4,
+   "ci": [
+    0.064,
+    0.347
+   ],
+   "labels": [
+    [
+     "different",
+     13
+    ],
+    [
+     "restatement",
+     5
+    ],
+    [
+     "update",
+     4
+    ],
+    [
+     "addition",
+     2
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ]
+  },
+  "p2/NN": {
+   "n": 25,
+   "population": 442,
+   "human_update": 2,
+   "ci": [
+    0.022,
+    0.25
+   ],
+   "labels": [
+    [
+     "addition",
+     10
+    ],
+    [
+     "restatement",
+     9
+    ],
+    [
+     "update",
+     2
+    ],
+    [
+     "different",
+     2
+    ],
+    [
+     "unclear",
+     1
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ]
+  }
+ },
+ "estimates": {
+  "local": {
+   "current_rule": {
+    "supersessions": 327,
+    "precision": 0.15
+   },
+   "v1": {
+    "supersessions": 145,
+    "precision": 0.339,
+    "recall": 1.0
+   },
+   "v2": {
+    "supersessions": 90,
+    "precision": 0.4,
+    "recall": 0.732
+   },
+   "composition": {
+    "unclear": {
+     "v1": 9,
+     "v2": 7,
+     "current_rule": 16
+    },
+    "different": {
+     "v1": 69,
+     "v2": 36,
+     "current_rule": 149
+    },
+    "restatement": {
+     "v1": 9,
+     "v2": 9,
+     "current_rule": 45
+    },
+    "update": {
+     "v1": 49,
+     "v2": 36,
+     "current_rule": 49
+    },
+    "contradiction": {
+     "v1": 2,
+     "v2": 2,
+     "current_rule": 10
+    },
+    "addition": {
+     "v1": 7,
+     "v2": 0,
+     "current_rule": 58
+    }
+   }
+  },
+  "p2": {
+   "current_rule": {
+    "supersessions": 654,
+    "precision": 0.176
+   },
+   "v1": {
+    "supersessions": 212,
+    "precision": 0.377,
+    "recall": 0.693
+   },
+   "v2": {
+    "supersessions": 135,
+    "precision": 0.5,
+    "recall": 0.586
+   },
+   "composition": {
+    "different": {
+     "v1": 91,
+     "v2": 51,
+     "current_rule": 126
+    },
+    "update": {
+     "v1": 80,
+     "v2": 68,
+     "current_rule": 115
+    },
+    "addition": {
+     "v1": 16,
+     "v2": 10,
+     "current_rule": 193
+    },
+    "contradiction": {
+     "v1": 6,
+     "v2": 3,
+     "current_rule": 24
+    },
+    "restatement": {
+     "v1": 19,
+     "v2": 3,
+     "current_rule": 178
+    },
+    "unclear": {
+     "v1": 0,
+     "v2": 0,
+     "current_rule": 18
+    }
+   }
+  }
+ },
+ "by_rule": [
+  [
+   [
+    "D-quantity",
+    "update"
+   ],
+   32
+  ],
+  [
+   [
+    "D-quantity",
+    "different"
+   ],
+   26
+  ],
+  [
+   [
+    "D-date->D-occurrence",
+    "different"
+   ],
+   22
+  ],
+  [
+   [
+    "D-date->D-occurrence",
+    "update"
+   ],
+   7
+  ],
+  [
+   [
+    "D-quantity",
+    "restatement"
+   ],
+   4
+  ],
+  [
+   [
+    "D-date",
+    "update"
+   ],
+   4
+  ],
+  [
+   [
+    "D-quantity",
+    "unclear"
+   ],
+   3
+  ],
+  [
+   [
+    "S-cue->S6",
+    "addition"
+   ],
+   3
+  ],
+  [
+   [
+    "S-cue->S6",
+    "restatement"
+   ],
+   3
+  ],
+  [
+   [
+    "D-quantity->D-mod",
+    "different"
+   ],
+   3
+  ],
+  [
+   [
+    "S-cue->S6",
+    "different"
+   ],
+   2
+  ],
+  [
+   [
+    "D-quantity",
+    "addition"
+   ],
+   2
+  ],
+  [
+   [
+    "D-quantity-text",
+    "different"
+   ],
+   2
+  ],
+  [
+   [
+    "D-quantity",
+    "contradiction"
+   ],
+   2
+  ],
+  [
+   [
+    "D-date->D-occurrence",
+    "addition"
+   ],
+   2
+  ],
+  [
+   [
+    "D-date->D-occurrence",
+    "contradiction"
+   ],
+   1
+  ],
+  [
+   [
+    "S-cue-overlap->S4",
+    "update"
+   ],
+   1
+  ],
+  [
+   [
+    "D-date->D-occurrence",
+    "unclear"
+   ],
+   1
+  ],
+  [
+   [
+    "D-date",
+    "different"
+   ],
+   1
+  ],
+  [
+   [
+    "D-date->D-occurrence",
+    "restatement"
+   ],
+   1
+  ],
+  [
+   [
+    "P2",
+    "different"
+   ],
+   1
+  ],
+  [
+   [
+    "S-cue-overlap->S4",
+    "restatement"
+   ],
+   1
+  ],
+  [
+   [
+    "P3",
+    "restatement"
+   ],
+   1
+  ],
+  [
+   [
+    "D-date-text->D-occurrence-text",
+    "update"
+   ],
+   1
+  ],
+  [
+   [
+    "D-version",
+    "different"
+   ],
+   1
+  ],
+  [
+   [
+    "D-clock->D-occurrence",
+    "update"
+   ],
+   1
+  ],
+  [
+   [
+    "D-clock->D-occurrence",
+    "different"
+   ],
+   1
+  ],
+  [
+   [
+    "S-cue",
+    "addition"
+   ],
+   1
+  ]
+ ]
+}

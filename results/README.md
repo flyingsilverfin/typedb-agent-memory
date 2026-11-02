@@ -36,6 +36,9 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `stage2/retrieval_longmemeval_s.json`
 - `stage2/retrieval_longmemeval_s.md`
 - `stage3/b1_timelines_beam_100k.json`
+- `stage3/n2_norm_blind_pooled.json`
+- `stage3/n2_norm_blind_round1.json`
+- `stage3/n2_norm_blind_round2.json`
 - `stage3/o1_pilot_metrics.md`
 - `stage3/t1_tags_report.md`
 - `stage3/t1_tags_typedb.json`
