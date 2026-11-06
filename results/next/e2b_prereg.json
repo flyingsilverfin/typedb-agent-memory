@@ -1,0 +1,7 @@
+{
+ "frozen_at_utc": "2026-11-06T19:56:51Z",
+ "section": "## 1. Pre-registration (docs/E2B.md, 1.0 to 1.7)",
+ "how": "text from the line '## 1. Pre-registration' up to the line before '## 2.' (or the end of the file), with exactly one trailing newline; utf-8; sha256",
+ "sha256": "4f483c88d38bbf9348b89ec3eb849062f9397364d05ef783bae3a147cedc0edf",
+ "chars": 12681
+}

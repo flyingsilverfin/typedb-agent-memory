@@ -1,0 +1,289 @@
+{
+ "n_items": 12,
+ "population": {
+  "links_total": 110,
+  "labelled_in_e2": 108,
+  "unlabelled": {
+   "supersession": 2
+  },
+  "unlabelled_total": 2,
+  "sampled": 2
+ },
+ "agreement": {
+  "same_label": 12,
+  "kappa": 1.0
+ },
+ "controls_matched": {
+  "A": 5,
+  "B": 5
+ },
+ "controls_n": 10,
+ "fresh_all": {
+  "n": 2,
+  "right_stricter": 0,
+  "precision_stricter": 0.0,
+  "wilson95": [
+   0.0,
+   0.658
+  ],
+  "precision_A": 0.0,
+  "precision_B": 0.0,
+  "same_decision": 2,
+  "kappa_label": 1.0,
+  "labels_stricter": [
+   [
+    "addition",
+    1
+   ],
+   [
+    "restatement",
+    1
+   ]
+  ]
+ },
+ "fresh_headline": {
+  "n": 2,
+  "right_stricter": 0,
+  "precision_stricter": 0.0,
+  "wilson95": [
+   0.0,
+   0.658
+  ],
+  "precision_A": 0.0,
+  "precision_B": 0.0,
+  "same_decision": 2,
+  "kappa_label": 1.0,
+  "labels_stricter": [
+   [
+    "addition",
+    1
+   ],
+   [
+    "restatement",
+    1
+   ]
+  ]
+ },
+ "fresh_final_headline": {
+  "n": 2,
+  "right_stricter": 0,
+  "precision_stricter": 0.0,
+  "wilson95": [
+   0.0,
+   0.658
+  ],
+  "precision_A": 0.0,
+  "precision_B": 0.0,
+  "same_decision": 2,
+  "kappa_label": 1.0,
+  "labels_stricter": [
+   [
+    "addition",
+    1
+   ],
+   [
+    "restatement",
+    1
+   ]
+  ]
+ },
+ "fresh_cf_headline": {
+  "n": 1,
+  "right_stricter": 0,
+  "precision_stricter": 0.0,
+  "wilson95": [
+   0.0,
+   0.793
+  ],
+  "precision_A": 0.0,
+  "precision_B": 0.0,
+  "same_decision": 1,
+  "kappa_label": 1.0,
+  "labels_stricter": [
+   [
+    "restatement",
+    1
+   ]
+  ]
+ },
+ "fresh_supersession": {
+  "n": 2,
+  "right_stricter": 0,
+  "precision_stricter": 0.0,
+  "wilson95": [
+   0.0,
+   0.658
+  ],
+  "precision_A": 0.0,
+  "precision_B": 0.0,
+  "same_decision": 2,
+  "kappa_label": 1.0,
+  "labels_stricter": [
+   [
+    "addition",
+    1
+   ],
+   [
+    "restatement",
+    1
+   ]
+  ]
+ },
+ "fresh_succession": {
+  "n": 0
+ },
+ "fresh_conflict": {
+  "n": 0
+ },
+ "fresh_by_rule": {
+  "D-clock": {
+   "n": 1,
+   "right_stricter": 0,
+   "precision_stricter": 0.0,
+   "wilson95": [
+    0.0,
+    0.793
+   ],
+   "precision_A": 0.0,
+   "precision_B": 0.0,
+   "same_decision": 1,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "addition",
+     1
+    ]
+   ]
+  },
+  "D-quantity": {
+   "n": 1,
+   "right_stricter": 0,
+   "precision_stricter": 0.0,
+   "wilson95": [
+    0.0,
+    0.793
+   ],
+   "precision_A": 0.0,
+   "precision_B": 0.0,
+   "same_decision": 1,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "restatement",
+     1
+    ]
+   ]
+  }
+ },
+ "items": {
+  "E001": {
+   "stratum": "fresh_link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-8",
+   "a": "mem0082",
+   "b": "mem0084",
+   "rule": "D-clock",
+   "dataset": "beam_100k",
+   "sources": [
+    "final"
+   ],
+   "A": "addition",
+   "B": "addition"
+  },
+  "E002": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind2:Q011",
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E003": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind:P026",
+   "A": "update",
+   "B": "update"
+  },
+  "E004": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "different",
+   "source": "blind2:Q002",
+   "A": "unclear",
+   "B": "unclear"
+  },
+  "E005": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind:P021",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E006": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "restatement",
+   "source": "blind2:Q003",
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E007": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "addition",
+   "source": "blind:P019",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E008": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "addition",
+   "source": "blind:P029",
+   "A": "different",
+   "B": "different"
+  },
+  "E009": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind:P035",
+   "A": "update",
+   "B": "update"
+  },
+  "E010": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "restatement",
+   "source": "blind:P027",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E011": {
+   "stratum": "fresh_link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0048",
+   "b": "mem0061",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "sources": [
+    "cf_thing_even",
+    "final"
+   ],
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E012": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "different",
+   "source": "blind:P015",
+   "A": "different",
+   "B": "different"
+  }
+ }
+}

@@ -200,6 +200,7 @@ class Mem:
     residual: set = field(default_factory=set)       # tam/typed/thing.py: what the sentence says besides the slot
     vec: object = None                                # the claim's embedding (slot adoption)
     current: bool = True                              # not superseded
+    comparable: bool = True                           # E2b: a candidate for typed comparison (see tam/typed/links.py)
 
     def facet_input(self) -> dict:
         return {"mid": self.mid, "value": self.value, "text": self.text, "key": self.fact_key,
@@ -220,6 +221,8 @@ class Outcome:
 
 
 class MemStore:
+    LINK_Q = {"supersession": T_SUPERSEDE, "conflict": T_CONFLICT}     # E2b adds "succession" (tam/typed/links.py)
+
     def __init__(self, db: TypeDB, database: str, classify_on: bool = True, version: str = NORM_VERSION,
                  thing_guard: bool = True, adopt: Optional[float] = ADOPT):
         self.db = db
@@ -234,6 +237,7 @@ class MemStore:
         self.rejects: list = []
         self.decisions: list = []
         self.seen_msgs: set = set()
+        self.msg_text: dict[str, str] = {}               # message id -> content, for link policies (E2b); E1 ignores it
 
     def _write(self, queries: list, what: str, user_key: str) -> Optional[TypeDBError]:
         for attempt in range(10):
@@ -260,6 +264,8 @@ class MemStore:
     # -------------------------------------------------------------------------------------------- messages
     def insert_messages(self, user_key: str, rows: list[dict]) -> None:
         """rows: {id, role, content, seq, at (datetime), act (gate act or None)}; idempotent per message id."""
+        for r in rows:
+            self.msg_text.setdefault(r["id"], r.get("content") or "")
         new = [r for r in rows if r["id"] not in self.seen_msgs]
         if not new:
             return
@@ -304,7 +310,7 @@ class MemStore:
             # Slot adoption: the model named the same fact with another attribute ("runtime version" / "technology
             # stack" for Python 3.11): a current memory of the same subject whose claim is this close gives its slot.
             same = [m for m in self.mems.get(user_key, {}).values() if m.sid == sid and m.current and
-                    m.vec is not None and m.fact_key != fact_key and kinds_compatible(m.kind, st.kind)
+                    m.comparable and m.vec is not None and m.fact_key != fact_key and kinds_compatible(m.kind, st.kind)
                     and ("=" in m.fact_key.split("|", 1)[-1]) == bool(element)]
             if same:
                 v = np.asarray(vec, dtype=np.float64)
@@ -343,19 +349,7 @@ class MemStore:
                 out = self._merge(user_key, c, new, lab, rule, evidence, vec)
                 out.attribute, out.adopted = attribute, adopted
                 return out
-            linkable = []
-            for c, lab, rule in labelled:
-                if lab in ("update", "contradiction") and not kinds_compatible(c.kind, new.kind):
-                    continue                       # a plan does not supersede a fact, nor a fact a plan
-                if lab in ("update", "contradiction") and self.thing_guard and not TH.same_thing(c.residual,
-                                                                                                 new.residual):
-                    self.guarded.append({"user": user_key, "old": c.mid, "new_claim": new.text, "label": lab,
-                                         "rule": rule,
-                                         "jaccard": round(TH.jaccard(c.residual, new.residual), 3)})
-                    continue                       # different things in one slot: no link (tam/typed/thing.py)
-                linkable.append((c, lab, rule))
-            links = [("supersession", c.mid, rule) for c, lab, rule in linkable if lab == "update"][:1]
-            links += [("conflict", c.mid, rule) for c, lab, rule in linkable if lab == "contradiction"][:1]
+            links = self.choose_links(user_key, new, labelled)
         kind_template = T_MEMORY.get(st.kind, T_MEMORY["fact"])        # an unknown kind reaches the schema's @values
         rec = iso(recorded_at)
         qs = [(kind_template, [{"u": sv(user_key), "mid": sv(mid), "c": sv(st.claim), "e": vector_given(vec),
@@ -374,7 +368,7 @@ class MemStore:
             qs.append((T_TO, [{"mid": sv(mid), "vt": tv(parse_date(st.end)[1].isoformat() + "T23:59:59")}]))
         qs.append((T_SOURCE, [{"mid": sv(mid), "msg": sv(e), "sc": dv(max(-1.0, min(1.0, s)))} for e, s in evidence]))
         for kind, other, rule in links:
-            q = T_SUPERSEDE if kind == "supersession" else T_CONFLICT
+            q = self.LINK_Q[kind]
             qs.append((q, [{"old": sv(other), "new": sv(mid), "rule": sv(rule), "rec": tv(rec)}]))
         err = self._write(qs, f"memory {st.kind}", user_key)
         if err is not None:
@@ -386,6 +380,30 @@ class MemStore:
             if kind == "supersession" and other in self.mems[user_key]:
                 self.mems[user_key][other].current = False
         return Outcome("inserted", mid, links, attribute=attribute, adopted=adopted)
+
+    def linkable(self, user_key: str, new: Mem, labelled: list) -> list:
+        """The update / contradiction candidates (c, label, rule) that may be linked: compatible kinds, and the
+        same-thing guard (tam/typed/thing.py) passes; blocked ones are logged in `guarded`. Newest first."""
+        linkable = []
+        for c, lab, rule in labelled:
+            if lab in ("update", "contradiction") and not kinds_compatible(c.kind, new.kind):
+                continue                       # a plan does not supersede a fact, nor a fact a plan
+            if lab in ("update", "contradiction") and self.thing_guard and not TH.same_thing(c.residual,
+                                                                                             new.residual):
+                self.guarded.append({"user": user_key, "old": c.mid, "new_claim": new.text, "label": lab,
+                                     "rule": rule,
+                                     "jaccard": round(TH.jaccard(c.residual, new.residual), 3)})
+                continue                       # different things in one slot: no link (tam/typed/thing.py)
+            linkable.append((c, lab, rule))
+        return linkable
+
+    def choose_links(self, user_key: str, new: Mem, labelled: list) -> list:
+        """E1's link rules: the newest update candidate supersedes, the newest contradiction candidate conflicts.
+        Returns [(kind, other mid, rule)]. E2b's policies (tam/typed/links.py) override this."""
+        linkable = self.linkable(user_key, new, labelled)
+        links = [("supersession", c.mid, rule) for c, lab, rule in linkable if lab == "update"][:1]
+        links += [("conflict", c.mid, rule) for c, lab, rule in linkable if lab == "contradiction"][:1]
+        return links
 
     def _merge(self, user_key: str, c: Mem, new: Mem, label: str, rule: str, evidence, vec) -> Outcome:
         self.counter[user_key] -= 1                      # the new id was not used

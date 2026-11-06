@@ -1,0 +1,1132 @@
+{
+ "rule": "docs/E2B.md 1.4",
+ "check": {
+  "supersessions_in_stores": 99,
+  "picks_in_table": 99,
+  "picks_equal_supersessions": true,
+  "labelled_supersessions": 99,
+  "stores_supersessions_all_labelled": true,
+  "labelled_equal_stores": true,
+  "conflicts_in_stores": 5,
+  "labelled_conflicts": 5
+ },
+ "penalty": 1.5,
+ "e1": {
+  "odd": {
+   "r_right": 15,
+   "r_wrong": 38,
+   "r_unl": 0,
+   "t_right": 0,
+   "t_wrong": 0,
+   "t_unl": 0
+  },
+  "even": {
+   "r_right": 20,
+   "r_wrong": 26,
+   "r_unl": 0,
+   "t_right": 0,
+   "t_wrong": 0,
+   "t_unl": 0
+  },
+  "all": {
+   "r_right": 35,
+   "r_wrong": 64,
+   "r_unl": 0,
+   "t_right": 0,
+   "t_wrong": 0,
+   "t_unl": 0
+  }
+ },
+ "forms": {
+  "rules": {
+   "design": {
+    "odd": {
+     "setting": {
+      "form": "rules",
+      "off": true
+     },
+     "label": "rules:off",
+     "design_stats": {
+      "r_right": 0,
+      "r_wrong": 0,
+      "r_unl": 0,
+      "t_right": 15,
+      "t_wrong": 38,
+      "t_unl": 0
+     },
+     "design_U": 0.0,
+     "heldout_fold": "even",
+     "heldout_stats": {
+      "r_right": 0,
+      "r_wrong": 0,
+      "r_unl": 0,
+      "t_right": 20,
+      "t_wrong": 26,
+      "t_unl": 0
+     },
+     "heldout_U": 0.0
+    },
+    "even": {
+     "setting": {
+      "form": "rules",
+      "off": true
+     },
+     "label": "rules:off",
+     "design_stats": {
+      "r_right": 0,
+      "r_wrong": 0,
+      "r_unl": 0,
+      "t_right": 20,
+      "t_wrong": 26,
+      "t_unl": 0
+     },
+     "design_U": 0.0,
+     "heldout_fold": "odd",
+     "heldout_stats": {
+      "r_right": 0,
+      "r_wrong": 0,
+      "r_unl": 0,
+      "t_right": 15,
+      "t_wrong": 38,
+      "t_unl": 0
+     },
+     "heldout_U": 0.0
+    }
+   },
+   "heldout": {
+    "even": {
+     "r_right": 0,
+     "r_wrong": 0,
+     "r_unl": 0,
+     "t_right": 20,
+     "t_wrong": 26,
+     "t_unl": 0
+    },
+    "odd": {
+     "r_right": 0,
+     "r_wrong": 0,
+     "r_unl": 0,
+     "t_right": 15,
+     "t_wrong": 38,
+     "t_unl": 0
+    }
+   },
+   "crossfit": {
+    "r_right": 0,
+    "r_wrong": 0,
+    "r_unl": 0,
+    "t_right": 35,
+    "t_wrong": 64,
+    "t_unl": 0
+   },
+   "crossfit_r_links": [],
+   "all": {
+    "setting": {
+     "form": "rules",
+     "K": [
+      "D-date"
+     ]
+    },
+    "label": "rules:D-date",
+    "stats_in_sample": {
+     "r_right": 2,
+     "r_wrong": 0,
+     "r_unl": 0,
+     "t_right": 33,
+     "t_wrong": 64,
+     "t_unl": 0
+    },
+    "U": 2.0
+   }
+  },
+  "thing": {
+   "design": {
+    "odd": {
+     "setting": {
+      "form": "thing",
+      "tc": 0.9,
+      "tj": 0.5
+     },
+     "label": "thing:tc=0.9,tj=0.5",
+     "design_stats": {
+      "r_right": 6,
+      "r_wrong": 3,
+      "r_unl": 0,
+      "t_right": 9,
+      "t_wrong": 35,
+      "t_unl": 0
+     },
+     "design_U": 1.5,
+     "heldout_fold": "even",
+     "heldout_stats": {
+      "r_right": 7,
+      "r_wrong": 1,
+      "r_unl": 1,
+      "t_right": 13,
+      "t_wrong": 24,
+      "t_unl": 0
+     },
+     "heldout_U": 5.5
+    },
+    "even": {
+     "setting": {
+      "form": "thing",
+      "tc": 0.8,
+      "tj": 0.2
+     },
+     "label": "thing:tc=0.8,tj=0.2",
+     "design_stats": {
+      "r_right": 17,
+      "r_wrong": 4,
+      "r_unl": 2,
+      "t_right": 3,
+      "t_wrong": 20,
+      "t_unl": 0
+     },
+     "design_U": 11.0,
+     "heldout_fold": "odd",
+     "heldout_stats": {
+      "r_right": 12,
+      "r_wrong": 15,
+      "r_unl": 0,
+      "t_right": 3,
+      "t_wrong": 23,
+      "t_unl": 0
+     },
+     "heldout_U": -10.5
+    }
+   },
+   "heldout": {
+    "even": {
+     "r_right": 7,
+     "r_wrong": 1,
+     "r_unl": 1,
+     "t_right": 13,
+     "t_wrong": 24,
+     "t_unl": 0
+    },
+    "odd": {
+     "r_right": 12,
+     "r_wrong": 15,
+     "r_unl": 0,
+     "t_right": 3,
+     "t_wrong": 23,
+     "t_unl": 0
+    }
+   },
+   "crossfit": {
+    "r_right": 19,
+    "r_wrong": 16,
+    "r_unl": 1,
+    "t_right": 16,
+    "t_wrong": 47,
+    "t_unl": 0
+   },
+   "crossfit_r_links": [
+    [
+     "beam_100k:conv-10",
+     "mem0052",
+     "mem0175",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0038",
+     "mem0047",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0041",
+     "mem0133",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0119",
+     "mem0163",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0112",
+     "mem0241",
+     true
+    ],
+    [
+     "beam_100k:conv-20",
+     "mem0036",
+     "mem0043",
+     true
+    ],
+    [
+     "beam_100k:conv-6",
+     "mem0001",
+     "mem0137",
+     false
+    ],
+    [
+     "longmemeval_s:q411",
+     "mem0062",
+     "mem0196",
+     true
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0025",
+     "mem0032",
+     false
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0034",
+     "mem0051",
+     true
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0055",
+     "mem0057",
+     true
+    ],
+    [
+     "beam_100k:conv-11",
+     "mem0158",
+     "mem0223",
+     false
+    ],
+    [
+     "beam_100k:conv-13",
+     "mem0107",
+     "mem0109",
+     false
+    ],
+    [
+     "beam_100k:conv-13",
+     "mem0109",
+     "mem0126",
+     false
+    ],
+    [
+     "beam_100k:conv-13",
+     "mem0126",
+     "mem0168",
+     false
+    ],
+    [
+     "beam_100k:conv-13",
+     "mem0199",
+     "mem0216",
+     true
+    ],
+    [
+     "beam_100k:conv-15",
+     "mem0024",
+     "mem0128",
+     true
+    ],
+    [
+     "beam_100k:conv-15",
+     "mem0110",
+     "mem0136",
+     true
+    ],
+    [
+     "beam_100k:conv-15",
+     "mem0106",
+     "mem0148",
+     true
+    ],
+    [
+     "beam_100k:conv-17",
+     "mem0036",
+     "mem0095",
+     true
+    ],
+    [
+     "beam_100k:conv-19",
+     "mem0029",
+     "mem0030",
+     false
+    ],
+    [
+     "beam_100k:conv-19",
+     "mem0095",
+     "mem0097",
+     false
+    ],
+    [
+     "beam_100k:conv-19",
+     "mem0087",
+     "mem0129",
+     true
+    ],
+    [
+     "beam_100k:conv-19",
+     "mem0234",
+     "mem0237",
+     true
+    ],
+    [
+     "beam_100k:conv-3",
+     "mem0011",
+     "mem0051",
+     false
+    ],
+    [
+     "beam_100k:conv-5",
+     "mem0013",
+     "mem0014",
+     false
+    ],
+    [
+     "beam_100k:conv-5",
+     "mem0038",
+     "mem0044",
+     false
+    ],
+    [
+     "beam_100k:conv-5",
+     "mem0080",
+     "mem0105",
+     false
+    ],
+    [
+     "beam_100k:conv-5",
+     "mem0157",
+     "mem0166",
+     true
+    ],
+    [
+     "beam_100k:conv-7",
+     "mem0060",
+     "mem0080",
+     true
+    ],
+    [
+     "beam_100k:conv-9",
+     "mem0072",
+     "mem0201",
+     false
+    ],
+    [
+     "longmemeval_s:q368",
+     "mem0101",
+     "mem0109",
+     false
+    ],
+    [
+     "longmemeval_s:q427",
+     "mem0002",
+     "mem0003",
+     false
+    ],
+    [
+     "longmemeval_s:q427",
+     "mem0153",
+     "mem0158",
+     false
+    ],
+    [
+     "longmemeval_s:q440",
+     "mem0096",
+     "mem0213",
+     true
+    ]
+   ],
+   "all": {
+    "setting": {
+     "form": "thing",
+     "tc": 0.8,
+     "tj": 0.3
+    },
+    "label": "thing:tc=0.8,tj=0.3",
+    "stats_in_sample": {
+     "r_right": 27,
+     "r_wrong": 12,
+     "r_unl": 2,
+     "t_right": 8,
+     "t_wrong": 50,
+     "t_unl": 0
+    },
+    "U": 9.0
+   }
+  },
+  "change": {
+   "design": {
+    "odd": {
+     "setting": {
+      "form": "change",
+      "base": "cue",
+      "excl": "no"
+     },
+     "label": "change:cue,excl=no",
+     "design_stats": {
+      "r_right": 6,
+      "r_wrong": 2,
+      "r_unl": 0,
+      "t_right": 9,
+      "t_wrong": 36,
+      "t_unl": 0
+     },
+     "design_U": 3.0,
+     "heldout_fold": "even",
+     "heldout_stats": {
+      "r_right": 7,
+      "r_wrong": 3,
+      "r_unl": 0,
+      "t_right": 13,
+      "t_wrong": 23,
+      "t_unl": 0
+     },
+     "heldout_U": 2.5
+    },
+    "even": {
+     "setting": {
+      "form": "change",
+      "base": "cue",
+      "excl": "yes"
+     },
+     "label": "change:cue,excl=yes",
+     "design_stats": {
+      "r_right": 6,
+      "r_wrong": 2,
+      "r_unl": 0,
+      "t_right": 14,
+      "t_wrong": 24,
+      "t_unl": 0
+     },
+     "design_U": 3.0,
+     "heldout_fold": "odd",
+     "heldout_stats": {
+      "r_right": 6,
+      "r_wrong": 2,
+      "r_unl": 0,
+      "t_right": 9,
+      "t_wrong": 36,
+      "t_unl": 0
+     },
+     "heldout_U": 3.0
+    }
+   },
+   "heldout": {
+    "even": {
+     "r_right": 7,
+     "r_wrong": 3,
+     "r_unl": 0,
+     "t_right": 13,
+     "t_wrong": 23,
+     "t_unl": 0
+    },
+    "odd": {
+     "r_right": 6,
+     "r_wrong": 2,
+     "r_unl": 0,
+     "t_right": 9,
+     "t_wrong": 36,
+     "t_unl": 0
+    }
+   },
+   "crossfit": {
+    "r_right": 13,
+    "r_wrong": 5,
+    "r_unl": 0,
+    "t_right": 22,
+    "t_wrong": 59,
+    "t_unl": 0
+   },
+   "crossfit_r_links": [
+    [
+     "beam_100k:conv-10",
+     "mem0123",
+     "mem0193",
+     true
+    ],
+    [
+     "beam_100k:conv-12",
+     "mem0074",
+     "mem0245",
+     false
+    ],
+    [
+     "beam_100k:conv-14",
+     "mem0042",
+     "mem0067",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0041",
+     "mem0133",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0119",
+     "mem0163",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0103",
+     "mem0181",
+     true
+    ],
+    [
+     "beam_100k:conv-16",
+     "mem0204",
+     "mem0212",
+     true
+    ],
+    [
+     "beam_100k:conv-18",
+     "mem0160",
+     "mem0169",
+     true
+    ],
+    [
+     "beam_100k:conv-2",
+     "mem0089",
+     "mem0105",
+     false
+    ],
+    [
+     "beam_100k:conv-8",
+     "mem0083",
+     "mem0084",
+     false
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0147",
+     "mem0188",
+     true
+    ],
+    [
+     "beam_100k:conv-11",
+     "mem0158",
+     "mem0223",
+     false
+    ],
+    [
+     "beam_100k:conv-13",
+     "mem0199",
+     "mem0216",
+     true
+    ],
+    [
+     "beam_100k:conv-15",
+     "mem0024",
+     "mem0128",
+     true
+    ],
+    [
+     "beam_100k:conv-17",
+     "mem0036",
+     "mem0095",
+     true
+    ],
+    [
+     "beam_100k:conv-19",
+     "mem0234",
+     "mem0237",
+     true
+    ],
+    [
+     "beam_100k:conv-5",
+     "mem0089",
+     "mem0115",
+     false
+    ],
+    [
+     "beam_100k:conv-5",
+     "mem0157",
+     "mem0166",
+     true
+    ]
+   ],
+   "all": {
+    "setting": {
+     "form": "change",
+     "base": "cue",
+     "excl": "yes"
+    },
+    "label": "change:cue,excl=yes",
+    "stats_in_sample": {
+     "r_right": 12,
+     "r_wrong": 4,
+     "r_unl": 0,
+     "t_right": 23,
+     "t_wrong": 60,
+     "t_unl": 0
+    },
+    "U": 6.0
+   }
+  },
+  "specific": {
+   "design": {
+    "odd": {
+     "setting": {
+      "form": "specific",
+      "off": true
+     },
+     "label": "specific:off",
+     "design_stats": {
+      "r_right": 0,
+      "r_wrong": 0,
+      "r_unl": 0,
+      "t_right": 15,
+      "t_wrong": 38,
+      "t_unl": 0
+     },
+     "design_U": 0.0,
+     "heldout_fold": "even",
+     "heldout_stats": {
+      "r_right": 0,
+      "r_wrong": 0,
+      "r_unl": 0,
+      "t_right": 20,
+      "t_wrong": 26,
+      "t_unl": 0
+     },
+     "heldout_U": 0.0
+    },
+    "even": {
+     "setting": {
+      "form": "specific",
+      "kmax": 2,
+      "user_ok": "no"
+     },
+     "label": "specific:k<=2,user_ok=no",
+     "design_stats": {
+      "r_right": 9,
+      "r_wrong": 3,
+      "r_unl": 0,
+      "t_right": 11,
+      "t_wrong": 23,
+      "t_unl": 0
+     },
+     "design_U": 4.5,
+     "heldout_fold": "odd",
+     "heldout_stats": {
+      "r_right": 7,
+      "r_wrong": 7,
+      "r_unl": 0,
+      "t_right": 8,
+      "t_wrong": 31,
+      "t_unl": 0
+     },
+     "heldout_U": -3.5
+    }
+   },
+   "heldout": {
+    "even": {
+     "r_right": 0,
+     "r_wrong": 0,
+     "r_unl": 0,
+     "t_right": 20,
+     "t_wrong": 26,
+     "t_unl": 0
+    },
+    "odd": {
+     "r_right": 7,
+     "r_wrong": 7,
+     "r_unl": 0,
+     "t_right": 8,
+     "t_wrong": 31,
+     "t_unl": 0
+    }
+   },
+   "crossfit": {
+    "r_right": 7,
+    "r_wrong": 7,
+    "r_unl": 0,
+    "t_right": 28,
+    "t_wrong": 57,
+    "t_unl": 0
+   },
+   "crossfit_r_links": [
+    [
+     "beam_100k:conv-1",
+     "mem0025",
+     "mem0032",
+     false
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0034",
+     "mem0051",
+     true
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0055",
+     "mem0057",
+     true
+    ],
+    [
+     "beam_100k:conv-1",
+     "mem0147",
+     "mem0188",
+     true
+    ],
+    [
+     "beam_100k:conv-11",
+     "mem0072",
+     "mem0155",
+     true
+    ],
+    [
+     "beam_100k:conv-11",
+     "mem0119",
+     "mem0180",
+     false
+    ],
+    [
+     "beam_100k:conv-11",
+     "mem0158",
+     "mem0223",
+     false
+    ],
+    [
+     "beam_100k:conv-15",
+     "mem0106",
+     "mem0148",
+     true
+    ],
+    [
+     "beam_100k:conv-17",
+     "mem0140",
+     "mem0215",
+     true
+    ],
+    [
+     "beam_100k:conv-17",
+     "mem0157",
+     "mem0231",
+     false
+    ],
+    [
+     "beam_100k:conv-3",
+     "mem0011",
+     "mem0051",
+     false
+    ],
+    [
+     "beam_100k:conv-3",
+     "mem0073",
+     "mem0074",
+     false
+    ],
+    [
+     "beam_100k:conv-7",
+     "mem0060",
+     "mem0080",
+     true
+    ],
+    [
+     "longmemeval_s:q427",
+     "mem0002",
+     "mem0003",
+     false
+    ]
+   ],
+   "all": {
+    "setting": {
+     "form": "specific",
+     "kmax": 1,
+     "user_ok": "no"
+    },
+    "label": "specific:k<=1,user_ok=no",
+    "stats_in_sample": {
+     "r_right": 14,
+     "r_wrong": 8,
+     "r_unl": 0,
+     "t_right": 21,
+     "t_wrong": 56,
+     "t_unl": 0
+    },
+    "U": 2.0
+   }
+  }
+ },
+ "chosen_by_design_fold": {
+  "odd": "change",
+  "even": "thing"
+ },
+ "selection_crossfit": {
+  "r_right": 19,
+  "r_wrong": 18,
+  "r_unl": 0,
+  "t_right": 16,
+  "t_wrong": 46,
+  "t_unl": 0
+ },
+ "final": {
+  "form": "thing",
+  "setting": {
+   "form": "thing",
+   "tc": 0.8,
+   "tj": 0.3
+  },
+  "label": "thing:tc=0.8,tj=0.3",
+  "how": "the folds chose different forms or settings (odd: change:cue,excl=no, even: thing:tc=0.8,tj=0.2): the rule on all labelled links decides",
+  "stats_in_sample": {
+   "r_right": 27,
+   "r_wrong": 12,
+   "r_unl": 2,
+   "t_right": 8,
+   "t_wrong": 50,
+   "t_unl": 0
+  },
+  "unlabelled_links": [
+   [
+    "r",
+    "beam_100k:conv-4",
+    "mem0048",
+    "mem0061"
+   ],
+   [
+    "r",
+    "beam_100k:conv-8",
+    "mem0082",
+    "mem0084"
+   ]
+  ]
+ },
+ "final_crossfit": {
+  "form": "thing",
+  "settings_by_design_fold": {
+   "odd": {
+    "form": "thing",
+    "tc": 0.9,
+    "tj": 0.5
+   },
+   "even": {
+    "form": "thing",
+    "tc": 0.8,
+    "tj": 0.2
+   }
+  },
+  "heldout": {
+   "r_right": 19,
+   "r_wrong": 16,
+   "r_unl": 1,
+   "t_right": 16,
+   "t_wrong": 47,
+   "t_unl": 0
+  },
+  "r_links": [
+   [
+    "beam_100k:conv-10",
+    "mem0052",
+    "mem0175",
+    true
+   ],
+   [
+    "beam_100k:conv-16",
+    "mem0038",
+    "mem0047",
+    true
+   ],
+   [
+    "beam_100k:conv-16",
+    "mem0041",
+    "mem0133",
+    true
+   ],
+   [
+    "beam_100k:conv-16",
+    "mem0119",
+    "mem0163",
+    true
+   ],
+   [
+    "beam_100k:conv-16",
+    "mem0112",
+    "mem0241",
+    true
+   ],
+   [
+    "beam_100k:conv-20",
+    "mem0036",
+    "mem0043",
+    true
+   ],
+   [
+    "beam_100k:conv-6",
+    "mem0001",
+    "mem0137",
+    false
+   ],
+   [
+    "longmemeval_s:q411",
+    "mem0062",
+    "mem0196",
+    true
+   ],
+   [
+    "beam_100k:conv-1",
+    "mem0025",
+    "mem0032",
+    false
+   ],
+   [
+    "beam_100k:conv-1",
+    "mem0034",
+    "mem0051",
+    true
+   ],
+   [
+    "beam_100k:conv-1",
+    "mem0055",
+    "mem0057",
+    true
+   ],
+   [
+    "beam_100k:conv-11",
+    "mem0158",
+    "mem0223",
+    false
+   ],
+   [
+    "beam_100k:conv-13",
+    "mem0107",
+    "mem0109",
+    false
+   ],
+   [
+    "beam_100k:conv-13",
+    "mem0109",
+    "mem0126",
+    false
+   ],
+   [
+    "beam_100k:conv-13",
+    "mem0126",
+    "mem0168",
+    false
+   ],
+   [
+    "beam_100k:conv-13",
+    "mem0199",
+    "mem0216",
+    true
+   ],
+   [
+    "beam_100k:conv-15",
+    "mem0024",
+    "mem0128",
+    true
+   ],
+   [
+    "beam_100k:conv-15",
+    "mem0110",
+    "mem0136",
+    true
+   ],
+   [
+    "beam_100k:conv-15",
+    "mem0106",
+    "mem0148",
+    true
+   ],
+   [
+    "beam_100k:conv-17",
+    "mem0036",
+    "mem0095",
+    true
+   ],
+   [
+    "beam_100k:conv-19",
+    "mem0029",
+    "mem0030",
+    false
+   ],
+   [
+    "beam_100k:conv-19",
+    "mem0095",
+    "mem0097",
+    false
+   ],
+   [
+    "beam_100k:conv-19",
+    "mem0087",
+    "mem0129",
+    true
+   ],
+   [
+    "beam_100k:conv-19",
+    "mem0234",
+    "mem0237",
+    true
+   ],
+   [
+    "beam_100k:conv-3",
+    "mem0011",
+    "mem0051",
+    false
+   ],
+   [
+    "beam_100k:conv-5",
+    "mem0013",
+    "mem0014",
+    false
+   ],
+   [
+    "beam_100k:conv-5",
+    "mem0038",
+    "mem0044",
+    false
+   ],
+   [
+    "beam_100k:conv-5",
+    "mem0080",
+    "mem0105",
+    false
+   ],
+   [
+    "beam_100k:conv-5",
+    "mem0157",
+    "mem0166",
+    true
+   ],
+   [
+    "beam_100k:conv-7",
+    "mem0060",
+    "mem0080",
+    true
+   ],
+   [
+    "beam_100k:conv-9",
+    "mem0072",
+    "mem0201",
+    false
+   ],
+   [
+    "longmemeval_s:q368",
+    "mem0101",
+    "mem0109",
+    false
+   ],
+   [
+    "longmemeval_s:q427",
+    "mem0002",
+    "mem0003",
+    false
+   ],
+   [
+    "longmemeval_s:q427",
+    "mem0153",
+    "mem0158",
+    false
+   ],
+   [
+    "longmemeval_s:q440",
+    "mem0096",
+    "mem0213",
+    true
+   ]
+  ]
+ }
+}

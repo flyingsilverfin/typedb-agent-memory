@@ -1,0 +1,49 @@
+# E2b: timeline links. Extends schema/memory.tql: define memory.tql and schema/registry.tql first, then this file
+# (neither is changed). Written 2026-11-06 for docs/E2B.md; every query against it is a pre-registered template in
+# tam/typed/links.py.
+#
+# * memory.tql already declares the relation `succession` (predecessor, follower) and that every memory plays both
+#   roles, but nothing writes it and no function reads it. E2b uses it as the "keep both" link: the newer memory
+#   (follower) is a later value of the older one's thing (predecessor), and NEITHER is retired: `current_memories`
+#   (memory.tql) is unchanged and returns both ends, so a reader sees a timeline. Contrast `supersession`, which
+#   takes the older memory out of `current_memories`.
+# * A succession records which rule of tam/typed/links.py wrote it (`relation_rule`, defined in registry.tql) and when.
+# * Search can choose its view: `current_memories` (every current memory, the timeline's earlier values included),
+#   `timeline_heads` (the current memories that no succession gives a follower: each timeline's newest value and
+#   every memory outside a timeline), `earlier_values` / `later_values` (the rest of a memory's timeline).
+
+define
+
+relation succession,
+    owns recorded_at,
+    owns relation_rule @card(0..1);
+
+# Everything a memory follows, transitively (its timeline's earlier values), for "[CURRENT ...; earlier: ...]".
+fun earlier_values($m: memory) -> { memory }:
+  match
+      { $_ isa succession, links (follower: $m, predecessor: $old); }
+      or
+      {
+          let $mid in earlier_values($m);
+          $_ isa succession, links (follower: $mid, predecessor: $old);
+      };
+  return { $old };
+
+# Everything that follows a memory, transitively (its timeline's later values).
+fun later_values($m: memory) -> { memory }:
+  match
+      { $_ isa succession, links (predecessor: $m, follower: $new); }
+      or
+      {
+          let $mid in later_values($m);
+          $_ isa succession, links (predecessor: $mid, follower: $new);
+      };
+  return { $new };
+
+# The current memories that no succession gives a follower: a timeline's newest value, and every memory that is
+# in no timeline. (An earlier value is still in current_memories; it is just not a head.)
+fun timeline_heads($space: memory_space, $now: datetime) -> { memory }:
+  match
+      let $memory in current_memories($space, $now);
+      not { $_ isa succession, links (predecessor: $memory); };
+  return { $memory };

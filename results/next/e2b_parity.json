@@ -1,0 +1,17 @@
+{
+ "database": "e2b_final",
+ "users": 27,
+ "checked": {
+  "earlier_values": 237,
+  "later_values": 237,
+  "timeline_heads": 27,
+  "current_memories": 27
+ },
+ "mismatches": {
+  "earlier_values": 0,
+  "later_values": 0,
+  "timeline_heads": 0,
+  "current_memories": 0
+ },
+ "successions": 58
+}

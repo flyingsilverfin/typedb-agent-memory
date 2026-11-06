@@ -152,6 +152,16 @@ is about raised grouping recall without a large kept-apart loss, but it landed o
 code-only rule, so a full re-run is not justified on that evidence. Update precision is the larger problem. See
 [docs/E2.md](docs/E2.md) and [the full table](results/next/e2_full_table.md).
 
+**Update links (E2b, 6 November): retire only when a test passes.** E2b kept E1's memories and changed only the
+link rule: an update candidate retires the older memory only when the rule's test passes, and otherwise becomes a
+`succession` relation that keeps both current (schema/links.tql, with `earlier_values`, `later_values` and
+`timeline_heads` functions). Four pre-registered forms were fitted by cross-fitting on E2's two user folds. On links
+no rule was tuned on, precision rose from 36.5% to 52.4% (22 of 42; bar 60%, not met), with pair recall unchanged at
+0.500 / 0.620. The folds chose different forms. Retiring only when the new sentence reports a change was right 13 of
+18 times (72%), but that reading is post hoc and needs new users to confirm. Most demoted links are not updates either
+(14–35% are), so they should not be shown as a timeline of one thing. See [docs/E2B.md](docs/E2B.md) and
+[the tables](results/next/e2b_tables.md).
+
 ## Layout
 
 ```

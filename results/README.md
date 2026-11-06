@@ -33,6 +33,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/e2_score_crossfit.json`
 - `next/e2_selection.json`
 - `next/e2_v5t_diagnostic.json`
+- `next/e2b_blind_fresh_round.json`
+- `next/e2b_fit.json`
+- `next/e2b_metrics.json`
+- `next/e2b_parity.json`
+- `next/e2b_prereg.json`
+- `next/e2b_tables.md`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`
