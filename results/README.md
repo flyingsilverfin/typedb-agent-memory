@@ -25,6 +25,14 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/e1_score_p2_20beam.json`
 - `next/e1_score_v5_20beam.json`
 - `next/e1_score_v5_26users.json`
+- `next/e2_blind_update_precision.json`
+- `next/e2_diag_grain.json`
+- `next/e2_full_table.md`
+- `next/e2_metrics.json`
+- `next/e2_prereg.json`
+- `next/e2_score_crossfit.json`
+- `next/e2_selection.json`
+- `next/e2_v5t_diagnostic.json`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

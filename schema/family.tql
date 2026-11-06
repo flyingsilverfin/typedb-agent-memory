@@ -1,0 +1,72 @@
+# E2: the middle identity level ("family") between a subject and a fine slot. Extends schema/memory.tql and
+# schema/registry.tql: define those first, then this file (neither is changed). Written 2026-11-06 for docs/E2.md;
+# every query against it is a pre-registered template in tam/typed/family.py.
+#
+# * A slot_family groups fine slots of one subject (registry.tql's `about` + memory.tql's fact_key "<subject id>|
+#   <attribute>[=<element>]"): subject > family > fine slot. Every memory of a fine slot is a member of the slot's
+#   family; the family is decided once, when the slot's first memory is inserted (tam/typed/family.py).
+# * The family's label is the attribute that founded it (or, for the head rule, the thing the attribute names); its
+#   label embedding serves the per-subject bound cosine look-up that attribute-name families join by.
+# * Typed comparison (supersession, conflict, merging) stays keyed on the fine slot; the family is what pair
+#   matching and the "same thing" grouping read, and what a Search template can expand a hit into.
+
+define
+
+attribute family_id, value string;                 # "<user dir>:f0001", unique across users
+attribute family_label, value string;              # "meeting date", "emergency fund saving", "meeting"
+attribute family_basis, value string @values("slot", "name", "claim", "head", "thing");   # how it was founded
+attribute family_embedding, value vector(1024, "float32") @index(hnsw:cosine);   # the label's embedding
+
+entity slot_family,
+    owns family_id @key,
+    owns family_label @card(1),
+    owns family_basis @card(1),
+    owns family_embedding @card(0..1),
+    plays family_scope:family @card(1),
+    plays family_membership:family;
+
+relation family_scope,                             # the subject a family belongs to
+    relates family @card(1),
+    relates scope @card(1);
+
+relation family_membership,                        # a memory and its slot's family
+    relates member @card(1),
+    relates family @card(1);
+
+entity subject,
+    plays family_scope:scope;
+
+entity memory,
+    plays family_membership:member @card(0..1);
+
+# ---------- functions ----------
+# The other memories of a memory's family (current or not): the "same thing" group of a Search hit.
+fun family_mates($m: memory) -> { memory }:
+  match
+      $_ isa family_membership, links (member: $m, family: $f);
+      $_ isa family_membership, links (member: $o, family: $f);
+      not { $o is $m; };
+  return { $o };
+
+# The members of a family that no supersession has replaced.
+fun family_current($f: slot_family) -> { memory }:
+  match
+      $_ isa family_membership, links (member: $m, family: $f);
+      not { $_ isa supersession, links (superseded: $m); };
+  return { $m };
+
+# The families of the parts of a subject, transitively (a helper: no branch-local join inside a disjunction,
+# repro/I4).
+fun part_families($s: subject) -> { slot_family }:
+  match
+      let $p in subject_parts($s);
+      $_ isa family_scope, links (scope: $p, family: $f);
+  return { $f };
+
+# The families of a subject and of all its parts ("everything about X", grouped by thing).
+fun subject_families($s: subject) -> { slot_family }:
+  match
+      { $_ isa family_scope, links (scope: $s, family: $f); }
+      or
+      { let $f in part_families($s); };
+  return { $f };

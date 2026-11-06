@@ -177,6 +177,13 @@ def main() -> int:
     for src, name in e1:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    e2 = [("e2/e2_table.md", "e2_full_table.md"), ("e2/metrics.json", "e2_metrics.json"),
+          ("e2/selection.json", "e2_selection.json"), ("e2/scores/crossfit.json", "e2_score_crossfit.json"),
+          ("e2/blind/scores.json", "e2_blind_update_precision.json"), ("e2/v5t_diag.json", "e2_v5t_diagnostic.json"),
+          ("e2/diag_grain.json", "e2_diag_grain.json"), ("e2/prereg.json", "e2_prereg.json")]
+    for src, name in e2:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

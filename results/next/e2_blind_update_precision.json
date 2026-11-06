@@ -1,0 +1,2708 @@
+{
+ "n_items": 144,
+ "agreement": {
+  "same_label": 129,
+  "kappa": 0.858
+ },
+ "controls_matched": {
+  "A": 6,
+  "B": 6
+ },
+ "controls_n": 10,
+ "links_all": {
+  "n": 104,
+  "right_stricter": 38,
+  "precision_stricter": 0.365,
+  "wilson95": [
+   0.279,
+   0.461
+  ],
+  "precision_A": 0.385,
+  "precision_B": 0.365,
+  "same_decision": 102,
+  "kappa_label": 0.894,
+  "labels_stricter": [
+   [
+    "update",
+    36
+   ],
+   [
+    "different",
+    29
+   ],
+   [
+    "addition",
+    27
+   ],
+   [
+    "restatement",
+    6
+   ],
+   [
+    "contradiction",
+    4
+   ],
+   [
+    "unclear",
+    2
+   ]
+  ],
+  "labels_A": [
+   [
+    "update",
+    38
+   ],
+   [
+    "addition",
+    27
+   ],
+   [
+    "different",
+    27
+   ],
+   [
+    "restatement",
+    6
+   ],
+   [
+    "contradiction",
+    4
+   ],
+   [
+    "unclear",
+    2
+   ]
+  ],
+  "labels_B": [
+   [
+    "update",
+    36
+   ],
+   [
+    "different",
+    33
+   ],
+   [
+    "addition",
+    26
+   ],
+   [
+    "contradiction",
+    4
+   ],
+   [
+    "restatement",
+    4
+   ],
+   [
+    "unclear",
+    1
+   ]
+  ]
+ },
+ "supersessions": {
+  "n": 99,
+  "right_stricter": 35,
+  "precision_stricter": 0.354,
+  "wilson95": [
+   0.266,
+   0.452
+  ],
+  "precision_A": 0.374,
+  "precision_B": 0.354,
+  "same_decision": 97,
+  "kappa_label": 0.886,
+  "labels_stricter": [
+   [
+    "update",
+    35
+   ],
+   [
+    "different",
+    28
+   ],
+   [
+    "addition",
+    27
+   ],
+   [
+    "restatement",
+    6
+   ],
+   [
+    "unclear",
+    2
+   ],
+   [
+    "contradiction",
+    1
+   ]
+  ],
+  "labels_A": [
+   [
+    "update",
+    37
+   ],
+   [
+    "addition",
+    27
+   ],
+   [
+    "different",
+    26
+   ],
+   [
+    "restatement",
+    6
+   ],
+   [
+    "unclear",
+    2
+   ],
+   [
+    "contradiction",
+    1
+   ]
+  ],
+  "labels_B": [
+   [
+    "update",
+    35
+   ],
+   [
+    "different",
+    32
+   ],
+   [
+    "addition",
+    26
+   ],
+   [
+    "restatement",
+    4
+   ],
+   [
+    "contradiction",
+    1
+   ],
+   [
+    "unclear",
+    1
+   ]
+  ]
+ },
+ "conflicts": {
+  "n": 5,
+  "right_stricter": 3,
+  "precision_stricter": 0.6,
+  "wilson95": [
+   0.231,
+   0.882
+  ],
+  "precision_A": 0.6,
+  "precision_B": 0.6,
+  "same_decision": 5,
+  "kappa_label": 1.0,
+  "labels_stricter": [
+   [
+    "contradiction",
+    3
+   ],
+   [
+    "different",
+    1
+   ],
+   [
+    "update",
+    1
+   ]
+  ],
+  "labels_A": [
+   [
+    "contradiction",
+    3
+   ],
+   [
+    "different",
+    1
+   ],
+   [
+    "update",
+    1
+   ]
+  ],
+  "labels_B": [
+   [
+    "contradiction",
+    3
+   ],
+   [
+    "different",
+    1
+   ],
+   [
+    "update",
+    1
+   ]
+  ]
+ },
+ "links_beam": {
+  "n": 98,
+  "right_stricter": 36,
+  "precision_stricter": 0.367,
+  "wilson95": [
+   0.279,
+   0.466
+  ],
+  "precision_A": 0.388,
+  "precision_B": 0.367,
+  "same_decision": 96,
+  "kappa_label": 0.9,
+  "labels_stricter": [
+   [
+    "update",
+    34
+   ],
+   [
+    "different",
+    29
+   ],
+   [
+    "addition",
+    25
+   ],
+   [
+    "contradiction",
+    4
+   ],
+   [
+    "restatement",
+    4
+   ],
+   [
+    "unclear",
+    2
+   ]
+  ],
+  "labels_A": [
+   [
+    "update",
+    36
+   ],
+   [
+    "different",
+    27
+   ],
+   [
+    "addition",
+    25
+   ],
+   [
+    "contradiction",
+    4
+   ],
+   [
+    "restatement",
+    4
+   ],
+   [
+    "unclear",
+    2
+   ]
+  ],
+  "labels_B": [
+   [
+    "update",
+    34
+   ],
+   [
+    "different",
+    33
+   ],
+   [
+    "addition",
+    23
+   ],
+   [
+    "contradiction",
+    4
+   ],
+   [
+    "restatement",
+    3
+   ],
+   [
+    "unclear",
+    1
+   ]
+  ]
+ },
+ "links_lme": {
+  "n": 6,
+  "right_stricter": 2,
+  "precision_stricter": 0.333,
+  "wilson95": [
+   0.097,
+   0.7
+  ],
+  "precision_A": 0.333,
+  "precision_B": 0.333,
+  "same_decision": 6,
+  "kappa_label": 0.75,
+  "labels_stricter": [
+   [
+    "update",
+    2
+   ],
+   [
+    "addition",
+    2
+   ],
+   [
+    "restatement",
+    2
+   ]
+  ],
+  "labels_A": [
+   [
+    "update",
+    2
+   ],
+   [
+    "addition",
+    2
+   ],
+   [
+    "restatement",
+    2
+   ]
+  ],
+  "labels_B": [
+   [
+    "addition",
+    3
+   ],
+   [
+    "update",
+    2
+   ],
+   [
+    "restatement",
+    1
+   ]
+  ]
+ },
+ "by_rule": {
+  "D-clock": {
+   "n": 2,
+   "right_stricter": 1,
+   "precision_stricter": 0.5,
+   "wilson95": [
+    0.095,
+    0.905
+   ],
+   "precision_A": 0.5,
+   "precision_B": 0.5,
+   "same_decision": 2,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "update",
+     1
+    ],
+    [
+     "addition",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "update",
+     1
+    ],
+    [
+     "addition",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "update",
+     1
+    ],
+    [
+     "addition",
+     1
+    ]
+   ]
+  },
+  "D-date": {
+   "n": 2,
+   "right_stricter": 2,
+   "precision_stricter": 1.0,
+   "wilson95": [
+    0.342,
+    1.0
+   ],
+   "precision_A": 1.0,
+   "precision_B": 1.0,
+   "same_decision": 2,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "update",
+     2
+    ]
+   ],
+   "labels_A": [
+    [
+     "update",
+     2
+    ]
+   ],
+   "labels_B": [
+    [
+     "update",
+     2
+    ]
+   ]
+  },
+  "D-quantity": {
+   "n": 83,
+   "right_stricter": 31,
+   "precision_stricter": 0.373,
+   "wilson95": [
+    0.277,
+    0.481
+   ],
+   "precision_A": 0.398,
+   "precision_B": 0.373,
+   "same_decision": 81,
+   "kappa_label": 0.915,
+   "labels_stricter": [
+    [
+     "update",
+     31
+    ],
+    [
+     "different",
+     24
+    ],
+    [
+     "addition",
+     20
+    ],
+    [
+     "restatement",
+     5
+    ],
+    [
+     "unclear",
+     2
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "update",
+     33
+    ],
+    [
+     "different",
+     22
+    ],
+    [
+     "addition",
+     20
+    ],
+    [
+     "restatement",
+     5
+    ],
+    [
+     "unclear",
+     2
+    ],
+    [
+     "contradiction",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "update",
+     31
+    ],
+    [
+     "different",
+     26
+    ],
+    [
+     "addition",
+     20
+    ],
+    [
+     "restatement",
+     4
+    ],
+    [
+     "contradiction",
+     1
+    ],
+    [
+     "unclear",
+     1
+    ]
+   ]
+  },
+  "D-quantity-text": {
+   "n": 3,
+   "right_stricter": 0,
+   "precision_stricter": 0.0,
+   "wilson95": [
+    0.0,
+    0.562
+   ],
+   "precision_A": 0.0,
+   "precision_B": 0.0,
+   "same_decision": 3,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "different",
+     2
+    ],
+    [
+     "addition",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "different",
+     2
+    ],
+    [
+     "addition",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "different",
+     2
+    ],
+    [
+     "addition",
+     1
+    ]
+   ]
+  },
+  "P1": {
+   "n": 4,
+   "right_stricter": 3,
+   "precision_stricter": 0.75,
+   "wilson95": [
+    0.301,
+    0.954
+   ],
+   "precision_A": 0.75,
+   "precision_B": 0.75,
+   "same_decision": 4,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "contradiction",
+     3
+    ],
+    [
+     "different",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "contradiction",
+     3
+    ],
+    [
+     "different",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "contradiction",
+     3
+    ],
+    [
+     "different",
+     1
+    ]
+   ]
+  },
+  "P2b": {
+   "n": 1,
+   "right_stricter": 0,
+   "precision_stricter": 0.0,
+   "wilson95": [
+    0.0,
+    0.793
+   ],
+   "precision_A": 0.0,
+   "precision_B": 0.0,
+   "same_decision": 1,
+   "kappa_label": 1.0,
+   "labels_stricter": [
+    [
+     "update",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "update",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "update",
+     1
+    ]
+   ]
+  },
+  "P3": {
+   "n": 3,
+   "right_stricter": 0,
+   "precision_stricter": 0.0,
+   "wilson95": [
+    0.0,
+    0.562
+   ],
+   "precision_A": 0.0,
+   "precision_B": 0.0,
+   "same_decision": 3,
+   "kappa_label": 0.0,
+   "labels_stricter": [
+    [
+     "addition",
+     3
+    ]
+   ],
+   "labels_A": [
+    [
+     "addition",
+     3
+    ]
+   ],
+   "labels_B": [
+    [
+     "addition",
+     2
+    ],
+    [
+     "different",
+     1
+    ]
+   ]
+  },
+  "P4": {
+   "n": 3,
+   "right_stricter": 1,
+   "precision_stricter": 0.333,
+   "wilson95": [
+    0.061,
+    0.792
+   ],
+   "precision_A": 0.333,
+   "precision_B": 0.333,
+   "same_decision": 3,
+   "kappa_label": 0.5,
+   "labels_stricter": [
+    [
+     "addition",
+     2
+    ],
+    [
+     "update",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "addition",
+     2
+    ],
+    [
+     "update",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "update",
+     1
+    ],
+    [
+     "different",
+     1
+    ],
+    [
+     "addition",
+     1
+    ]
+   ]
+  },
+  "S-cue": {
+   "n": 3,
+   "right_stricter": 0,
+   "precision_stricter": 0.0,
+   "wilson95": [
+    0.0,
+    0.562
+   ],
+   "precision_A": 0.0,
+   "precision_B": 0.0,
+   "same_decision": 3,
+   "kappa_label": 0.4,
+   "labels_stricter": [
+    [
+     "different",
+     2
+    ],
+    [
+     "restatement",
+     1
+    ]
+   ],
+   "labels_A": [
+    [
+     "different",
+     2
+    ],
+    [
+     "restatement",
+     1
+    ]
+   ],
+   "labels_B": [
+    [
+     "different",
+     2
+    ],
+    [
+     "addition",
+     1
+    ]
+   ]
+  }
+ },
+ "diagnostic_family_links": {
+  "n": 30,
+  "right_stricter": 6,
+  "precision_stricter": 0.2,
+  "wilson95": [
+   0.095,
+   0.373
+  ],
+  "precision_A": 0.2,
+  "precision_B": 0.2,
+  "same_decision": 30,
+  "kappa_label": 0.752,
+  "labels_stricter": [
+   [
+    "different",
+    13
+   ],
+   [
+    "addition",
+    7
+   ],
+   [
+    "update",
+    5
+   ],
+   [
+    "unclear",
+    4
+   ],
+   [
+    "contradiction",
+    1
+   ]
+  ],
+  "labels_A": [
+   [
+    "different",
+    13
+   ],
+   [
+    "addition",
+    7
+   ],
+   [
+    "update",
+    5
+   ],
+   [
+    "unclear",
+    4
+   ],
+   [
+    "contradiction",
+    1
+   ]
+  ],
+  "labels_B": [
+   [
+    "different",
+    18
+   ],
+   [
+    "update",
+    5
+   ],
+   [
+    "addition",
+    4
+   ],
+   [
+    "unclear",
+    2
+   ],
+   [
+    "contradiction",
+    1
+   ]
+  ]
+ },
+ "bar_update_precision_ge_60": false,
+ "items": {
+  "E001": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-13",
+   "a": "mem0199",
+   "b": "mem0216",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-13:f0016",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E002": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-19",
+   "a": "mem0030",
+   "b": "mem0031",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-19:f0027",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E003": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0064",
+   "b": "mem0065",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0008",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E004": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-14",
+   "a": "mem0042",
+   "b": "mem0067",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-14:f0024",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E005": {
+   "stratum": "link",
+   "kind": "conflict",
+   "user": "beam_100k:conv-17",
+   "a": "mem0088",
+   "b": "mem0125",
+   "rule": "P1",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-17:f0031",
+   "same_fine_slot": true,
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E006": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-15",
+   "a": "mem0106",
+   "b": "mem0148",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-15:f0069",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E007": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0046",
+   "b": "mem0049",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E008": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0015",
+   "b": "mem0051",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E009": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-1",
+   "a": "mem0055",
+   "b": "mem0057",
+   "rule": "P4",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-1:f0038",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E010": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0041",
+   "b": "mem0133",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0033",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E011": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0023",
+   "b": "mem0024",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0005",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E012": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-18",
+   "a": "mem0154",
+   "b": "mem0219",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-18:f0033",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E013": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-7",
+   "a": "mem0060",
+   "b": "mem0080",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-7:f0051",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E014": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-7",
+   "a": "mem0155",
+   "b": "mem0158",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-7:f0111",
+   "same_fine_slot": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E015": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-20",
+   "a": "mem0088",
+   "b": "mem0227",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-20:f0039",
+   "same_fine_slot": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E016": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0136",
+   "b": "mem0163",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0003",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E017": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-16",
+   "a": "mem0189",
+   "b": "mem0219",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0009",
+   "same_fine_slot": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E018": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0112",
+   "b": "mem0241",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0080",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E019": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "restatement",
+   "source": "blind:P027",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E020": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0012",
+   "b": "mem0111",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0009",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E021": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind:P026",
+   "A": "update",
+   "B": "update"
+  },
+  "E022": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0046",
+   "b": "mem0047",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0025",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E023": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind2:Q011",
+   "A": "update",
+   "B": "contradiction"
+  },
+  "E024": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-17",
+   "a": "mem0036",
+   "b": "mem0095",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-17:f0001",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E025": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0031",
+   "b": "mem0055",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0009",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E026": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0018",
+   "b": "mem0038",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0009",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E027": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0086",
+   "b": "mem0087",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0037",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E028": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-15",
+   "a": "mem0045",
+   "b": "mem0070",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-15:f0032",
+   "same_fine_slot": true,
+   "A": "unclear",
+   "B": "different"
+  },
+  "E029": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "longmemeval_s:q411",
+   "a": "mem0062",
+   "b": "mem0196",
+   "rule": "D-quantity",
+   "dataset": "longmemeval_s",
+   "family": "longmemeval_s_q411:f0055",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E030": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "different",
+   "source": "blind2:Q002",
+   "A": "unclear",
+   "B": "unclear"
+  },
+  "E031": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-19",
+   "a": "mem0164",
+   "b": "mem0165",
+   "rule": "P2",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-19:f0094",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E032": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0038",
+   "b": "mem0044",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0022",
+   "same_fine_slot": true,
+   "A": "restatement",
+   "B": "addition"
+  },
+  "E033": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0070",
+   "b": "mem0105",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0031",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E034": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-12",
+   "a": "mem0074",
+   "b": "mem0245",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-12:f0055",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E035": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-14",
+   "a": "mem0017",
+   "b": "mem0078",
+   "rule": "D-clock",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-14:f0017",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E036": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0051",
+   "b": "mem0052",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E037": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-16",
+   "a": "mem0065",
+   "b": "mem0158",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0008",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E038": {
+   "stratum": "link",
+   "kind": "conflict",
+   "user": "beam_100k:conv-17",
+   "a": "mem0196",
+   "b": "mem0201",
+   "rule": "P1",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-17:f0146",
+   "same_fine_slot": true,
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E039": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-2",
+   "a": "mem0089",
+   "b": "mem0105",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-2:f0010",
+   "same_fine_slot": true,
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E040": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-7",
+   "a": "mem0049",
+   "b": "mem0136",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-7:f0041",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E041": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0089",
+   "b": "mem0115",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E042": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0037",
+   "b": "mem0038",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0022",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E043": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-16",
+   "a": "mem0034",
+   "b": "mem0189",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0009",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E044": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-20",
+   "a": "mem0077",
+   "b": "mem0214",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-20:f0039",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E045": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0013",
+   "b": "mem0014",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0006",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E046": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0157",
+   "b": "mem0166",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0060",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E047": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-19",
+   "a": "mem0029",
+   "b": "mem0030",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-19:f0027",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E048": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-19",
+   "a": "mem0095",
+   "b": "mem0097",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-19:f0062",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E049": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0080",
+   "b": "mem0105",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0031",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E050": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-9",
+   "a": "mem0072",
+   "b": "mem0201",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-9:f0044",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "different"
+  },
+  "E051": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0047",
+   "b": "mem0048",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0025",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E052": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-8",
+   "a": "mem0030",
+   "b": "mem0054",
+   "rule": "P3",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-8:f0026",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "different"
+  },
+  "E053": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0103",
+   "b": "mem0181",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0072",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E054": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-9",
+   "a": "mem0101",
+   "b": "mem0155",
+   "rule": "P4",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-9:f0007",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E055": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-4",
+   "a": "mem0109",
+   "b": "mem0112",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0048",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "different"
+  },
+  "E056": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "longmemeval_s:q440",
+   "a": "mem0096",
+   "b": "mem0213",
+   "rule": "D-quantity",
+   "dataset": "longmemeval_s",
+   "family": "longmemeval_s_q440:f0086",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E057": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-8",
+   "a": "mem0083",
+   "b": "mem0084",
+   "rule": "D-clock",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-8:f0013",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E058": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-7",
+   "a": "mem0050",
+   "b": "mem0163",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-7:f0042",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E059": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0064",
+   "b": "mem0075",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E060": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "addition",
+   "source": "blind:P019",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E061": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0098",
+   "b": "mem0115",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E062": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "different",
+   "source": "blind:P015",
+   "A": "addition",
+   "B": "different"
+  },
+  "E063": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-1",
+   "a": "mem0147",
+   "b": "mem0188",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-1:f0102",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E064": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-20",
+   "a": "mem0054",
+   "b": "mem0088",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-20:f0039",
+   "same_fine_slot": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E065": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0075",
+   "b": "mem0091",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E066": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0009",
+   "b": "mem0013",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0005",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E067": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-15",
+   "a": "mem0024",
+   "b": "mem0128",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-15:f0018",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E068": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-10",
+   "a": "mem0144",
+   "b": "mem0189",
+   "rule": "P4",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-10:f0103",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "different"
+  },
+  "E069": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-2",
+   "a": "mem0024",
+   "b": "mem0060",
+   "rule": "D-quantity-text",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-2:f0006",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E070": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0038",
+   "b": "mem0047",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0009",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E071": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-7",
+   "a": "mem0159",
+   "b": "mem0190",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-7:f0114",
+   "same_fine_slot": false,
+   "A": "unclear",
+   "B": "unclear"
+  },
+  "E072": {
+   "stratum": "link",
+   "kind": "conflict",
+   "user": "beam_100k:conv-3",
+   "a": "mem0099",
+   "b": "mem0109",
+   "rule": "P1",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-3:f0066",
+   "same_fine_slot": true,
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E073": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "longmemeval_s:q427",
+   "a": "mem0002",
+   "b": "mem0003",
+   "rule": "D-quantity",
+   "dataset": "longmemeval_s",
+   "family": "longmemeval_s_q427:f0002",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E074": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0070",
+   "b": "mem0103",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0031",
+   "same_fine_slot": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E075": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0019",
+   "b": "mem0023",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E076": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0011",
+   "b": "mem0085",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0007",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E077": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-11",
+   "a": "mem0119",
+   "b": "mem0180",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-11:f0084",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E078": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-17",
+   "a": "mem0157",
+   "b": "mem0231",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-17:f0077",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E079": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0109",
+   "b": "mem0116",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E080": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-18",
+   "a": "mem0130",
+   "b": "mem0154",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-18:f0033",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E081": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind:P021",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E082": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "addition",
+   "source": "blind:P029",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E083": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-1",
+   "a": "mem0025",
+   "b": "mem0032",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-1:f0019",
+   "same_fine_slot": true,
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E084": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-19",
+   "a": "mem0234",
+   "b": "mem0237",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-19:f0079",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E085": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0014",
+   "b": "mem0023",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0005",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E086": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-2",
+   "a": "mem0056",
+   "b": "mem0110",
+   "rule": "P2",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-2:f0003",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E087": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0182",
+   "b": "mem0204",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0114",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E088": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0027",
+   "b": "mem0029",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E089": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-12",
+   "a": "mem0095",
+   "b": "mem0126",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-12:f0068",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E090": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-6",
+   "a": "mem0001",
+   "b": "mem0137",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-6:f0001",
+   "same_fine_slot": true,
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E091": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-13",
+   "a": "mem0107",
+   "b": "mem0109",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-13:f0072",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E092": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-4",
+   "a": "mem0142",
+   "b": "mem0158",
+   "rule": "P3",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0011",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E093": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-20",
+   "a": "mem0054",
+   "b": "mem0227",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-20:f0039",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E094": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "restatement",
+   "source": "blind2:Q003",
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E095": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0025",
+   "b": "mem0110",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0017",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E096": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-10",
+   "a": "mem0052",
+   "b": "mem0175",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-10:f0016",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E097": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-17",
+   "a": "mem0118",
+   "b": "mem0192",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-17:f0094",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "different"
+  },
+  "E098": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-11",
+   "a": "mem0072",
+   "b": "mem0155",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-11:f0023",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E099": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0204",
+   "b": "mem0212",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0114",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E100": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-18",
+   "a": "mem0160",
+   "b": "mem0169",
+   "rule": "D-date",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-18:f0092",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E101": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0023",
+   "b": "mem0026",
+   "rule": "D-quantity-text",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E102": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-1",
+   "a": "mem0034",
+   "b": "mem0051",
+   "rule": "D-date",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-1:f0026",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E103": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0090",
+   "b": "mem0091",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0064",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E104": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0006",
+   "b": "mem0013",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0006",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E105": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-17",
+   "a": "mem0140",
+   "b": "mem0215",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-17:f0108",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E106": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-11",
+   "a": "mem0013",
+   "b": "mem0037",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-11:f0009",
+   "same_fine_slot": false,
+   "A": "unclear",
+   "B": "unclear"
+  },
+  "E107": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-16",
+   "a": "mem0045",
+   "b": "mem0064",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0008",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E108": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "longmemeval_s:q368",
+   "a": "mem0101",
+   "b": "mem0109",
+   "rule": "S-cue",
+   "dataset": "longmemeval_s",
+   "family": "longmemeval_s_q368:f0039",
+   "same_fine_slot": true,
+   "A": "restatement",
+   "B": "addition"
+  },
+  "E109": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-18",
+   "a": "mem0207",
+   "b": "mem0216",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-18:f0122",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E110": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0029",
+   "b": "mem0048",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E111": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-11",
+   "a": "mem0158",
+   "b": "mem0223",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-11:f0023",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E112": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-6",
+   "a": "mem0180",
+   "b": "mem0194",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-6:f0022",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E113": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0014",
+   "b": "mem0034",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0006",
+   "same_fine_slot": false,
+   "A": "unclear",
+   "B": "different"
+  },
+  "E114": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0052",
+   "b": "mem0082",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E115": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-15",
+   "a": "mem0110",
+   "b": "mem0136",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-15:f0018",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E116": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-12",
+   "a": "mem0177",
+   "b": "mem0178",
+   "rule": "P3",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-12:f0048",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E117": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-13",
+   "a": "mem0109",
+   "b": "mem0126",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-13:f0072",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E118": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0007",
+   "b": "mem0027",
+   "rule": "D-quantity-text",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E119": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-6",
+   "a": "mem0064",
+   "b": "mem0128",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-6:f0047",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E120": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-5",
+   "a": "mem0044",
+   "b": "mem0076",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0022",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E121": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "longmemeval_s:q427",
+   "a": "mem0153",
+   "b": "mem0158",
+   "rule": "D-quantity",
+   "dataset": "longmemeval_s",
+   "family": "longmemeval_s_q427:f0139",
+   "same_fine_slot": true,
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E122": {
+   "stratum": "link",
+   "kind": "conflict",
+   "user": "beam_100k:conv-12",
+   "a": "mem0043",
+   "b": "mem0059",
+   "rule": "P1",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-12:f0028",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E123": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-11",
+   "a": "mem0013",
+   "b": "mem0093",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-11:f0009",
+   "same_fine_slot": false,
+   "A": "unclear",
+   "B": "different"
+  },
+  "E124": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-10",
+   "a": "mem0123",
+   "b": "mem0193",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-10:f0090",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E125": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-6",
+   "a": "mem0036",
+   "b": "mem0040",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-6:f0015",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E126": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "longmemeval_s:q393",
+   "a": "mem0022",
+   "b": "mem0023",
+   "rule": "P4",
+   "dataset": "longmemeval_s",
+   "family": "longmemeval_s_q393:f0018",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E127": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-9",
+   "a": "mem0007",
+   "b": "mem0025",
+   "rule": "P3",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-9:f0007",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E128": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-3",
+   "a": "mem0073",
+   "b": "mem0074",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-3:f0020",
+   "same_fine_slot": true,
+   "A": "unclear",
+   "B": "unclear"
+  },
+  "E129": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-3",
+   "a": "mem0011",
+   "b": "mem0051",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-3:f0010",
+   "same_fine_slot": true,
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E130": {
+   "stratum": "diagnostic",
+   "kind": "family_contradiction",
+   "user": "beam_100k:conv-5",
+   "a": "mem0039",
+   "b": "mem0057",
+   "rule": "P1",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0019",
+   "same_fine_slot": false,
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E131": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-16",
+   "a": "mem0119",
+   "b": "mem0163",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-16:f0043",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E132": {
+   "stratum": "link",
+   "kind": "conflict",
+   "user": "beam_100k:conv-6",
+   "a": "mem0143",
+   "b": "mem0147",
+   "rule": "P2b",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-6:f0098",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E133": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0091",
+   "b": "mem0098",
+   "rule": "A-words-text-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E134": {
+   "stratum": "control",
+   "kind": "control",
+   "known_label": "update",
+   "source": "blind:P035",
+   "A": "update",
+   "B": "update"
+  },
+  "E135": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0049",
+   "b": "mem0061",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0003",
+   "same_fine_slot": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E136": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-4",
+   "a": "mem0013",
+   "b": "mem0014",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-4:f0005",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E137": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-6",
+   "a": "mem0180",
+   "b": "mem0195",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-6:f0022",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E138": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-14",
+   "a": "mem0067",
+   "b": "mem0140",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-14:f0024",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "different"
+  },
+  "E139": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-13",
+   "a": "mem0126",
+   "b": "mem0168",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-13:f0072",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E140": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-19",
+   "a": "mem0087",
+   "b": "mem0129",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-19:f0004",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E141": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-5",
+   "a": "mem0114",
+   "b": "mem0160",
+   "rule": "S-cue",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-5:f0012",
+   "same_fine_slot": false,
+   "A": "addition",
+   "B": "different"
+  },
+  "E142": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-20",
+   "a": "mem0036",
+   "b": "mem0043",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-20:f0027",
+   "same_fine_slot": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E143": {
+   "stratum": "link",
+   "kind": "supersession",
+   "user": "beam_100k:conv-10",
+   "a": "mem0143",
+   "b": "mem0190",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-10:f0102",
+   "same_fine_slot": true,
+   "A": "addition",
+   "B": "different"
+  },
+  "E144": {
+   "stratum": "diagnostic",
+   "kind": "family_update",
+   "user": "beam_100k:conv-12",
+   "a": "mem0163",
+   "b": "mem0239",
+   "rule": "D-quantity",
+   "dataset": "beam_100k",
+   "family": "beam_100k_conv-12:f0102",
+   "same_fine_slot": false,
+   "A": "different",
+   "B": "different"
+  }
+ }
+}

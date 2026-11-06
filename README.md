@@ -132,6 +132,26 @@ what annotators call "the same thing", while subjects are too coarse (the user s
 user's memories). The next step is a middle level of identity between subject and slot. See
 [docs/E1.md](docs/E1.md) and [the full table](results/next/e1_full_run_table.md).
 
+**Identity grain (E2, 6 November): a middle level built by code does not reach the bars.** E2 grouped E1's fine
+slots into families within each subject, held in TypeDB as a `slot_family` entity with three schema functions, and
+tested five variants by replaying E1's stored model replies, chosen by cross-fitting across two folds of users.
+Same-thing recall rose above both baselines, but different things were merged at about the same rate, and update
+linking did not move. A blind round on all 104 update and contradiction links found 36.5% right (bar 60%; two
+annotators, kappa 0.86): most wrong links join different things that share a generic attribute.
+
+| Bar | E2 | E1 | bar |
+|---|---:|---:|---:|
+| update linked to the right earlier memory, r@1 / MRR | 0.475 / 0.608 | 0.500 / 0.620 | ≥ 0.55 / 0.65 |
+| same thing grouped (labels not from B1 / P2) | 0.270 / 0.320 | 0.157 / 0.242 | ≥ 0.226 / 0.299 |
+| different things kept apart (same labels) | 0.811 / 0.831 | 0.898 / 0.920 | ≥ 0.862 / 0.868 |
+| update links right (blind) | 36.5% | the same links | ≥ 60% |
+
+Within one subject, attribute names and claim embeddings separate same-thing from different-thing pairs only about
+1:1 to 1.6:1; the bars need about 2:1. A two-user diagnostic that asks the model to name the specific thing each fact
+is about raised grouping recall without a large kept-apart loss, but it landed on the same trade-off line as the best
+code-only rule, so a full re-run is not justified on that evidence. Update precision is the larger problem. See
+[docs/E2.md](docs/E2.md) and [the full table](results/next/e2_full_table.md).
+
 ## Layout
 
 ```

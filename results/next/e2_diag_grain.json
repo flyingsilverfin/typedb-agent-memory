@@ -1,0 +1,124 @@
+{
+ "slot": {
+  "excl_b1": {
+   "same": {
+    "subject": 74,
+    "fine slot": 18,
+    "different subjects": 23
+   },
+   "not_same": {
+    "subject": 62,
+    "different subjects": 52,
+    "fine slot": 12,
+    "one memory": 1
+   },
+   "same_user_subject": {
+    "none": 75,
+    "one": 12,
+    "both": 28
+   }
+  },
+  "excl_p2": {
+   "same": {
+    "subject": 81,
+    "fine slot": 36,
+    "different subjects": 35,
+    "one memory": 1
+   },
+   "not_same": {
+    "subject": 110,
+    "different subjects": 75,
+    "fine slot": 16
+   },
+   "same_user_subject": {
+    "none": 99,
+    "one": 21,
+    "both": 33
+   }
+  }
+ },
+ "claim85": {
+  "excl_b1": {
+   "same": {
+    "subject": 65,
+    "fine slot": 18,
+    "different subjects": 23,
+    "family": 9
+   },
+   "not_same": {
+    "subject": 54,
+    "different subjects": 52,
+    "fine slot": 12,
+    "family": 8,
+    "one memory": 1
+   },
+   "same_user_subject": {
+    "none": 75,
+    "one": 12,
+    "both": 28
+   }
+  },
+  "excl_p2": {
+   "same": {
+    "subject": 73,
+    "fine slot": 36,
+    "different subjects": 35,
+    "family": 8,
+    "one memory": 1
+   },
+   "not_same": {
+    "subject": 97,
+    "different subjects": 75,
+    "fine slot": 16,
+    "family": 13
+   },
+   "same_user_subject": {
+    "none": 99,
+    "one": 21,
+    "both": 33
+   }
+  }
+ },
+ "name72": {
+  "excl_b1": {
+   "same": {
+    "subject": 57,
+    "fine slot": 18,
+    "different subjects": 23,
+    "family": 17
+   },
+   "not_same": {
+    "subject": 51,
+    "different subjects": 52,
+    "fine slot": 12,
+    "family": 11,
+    "one memory": 1
+   },
+   "same_user_subject": {
+    "none": 75,
+    "one": 12,
+    "both": 28
+   }
+  },
+  "excl_p2": {
+   "same": {
+    "subject": 57,
+    "fine slot": 36,
+    "different subjects": 35,
+    "family": 24,
+    "one memory": 1
+   },
+   "not_same": {
+    "subject": 95,
+    "different subjects": 75,
+    "fine slot": 16,
+    "family": 15
+   },
+   "same_user_subject": {
+    "none": 99,
+    "one": 21,
+    "both": 33
+   }
+  }
+ }
+}
