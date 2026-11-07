@@ -238,6 +238,12 @@ def main() -> int:
     for src, name in rd1:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    sh1 = [("sh1/summary.json", "sh1_summary.json"), ("sh1/analysis_8192.json", "sh1_analysis_8192.json"),
+           ("sh1/analysis_32768.json", "sh1_analysis_32768.json"), ("sh1/latency_inprocess_warm.json", "sh1_latency.json"),
+           ("sh1/verify.json", "sh1_verify.json")]
+    for src, name in sh1:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

@@ -89,6 +89,11 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/s0_analysis_8192.json`
 - `next/s0_latency.json`
 - `next/s0_summary.json`
+- `next/sh1_analysis_32768.json`
+- `next/sh1_analysis_8192.json`
+- `next/sh1_latency.json`
+- `next/sh1_summary.json`
+- `next/sh1_verify.json`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

@@ -222,6 +222,14 @@ default (`TAM_USERTURN`; `0` restores the old Search byte for byte). Of 1,674 se
 arm exactly, 10 differ only in tie order, 39 differ by design (split long turns) and none differ otherwise. Recall
 +5.3 at 8k (BEAM 100K 76.2 to 84.4) and +1.0 at 32k, for about 50 ms more at the median. See [docs/S0.md](docs/S0.md).
 
+**Tail pack and resolved dates, shipped off (SH1, 7 November).** Two measured changes are in the service behind default-off
+flags: `TAM_TAIL_PACK` (R2's top-up of the unused reader budget) and `TAM_DATES` (DT1's resolved dates after relative time
+expressions, counted in the assembler's budget). Of 1,674 served Searches per configuration, 1,613 (pack), 1,625 (dates) and
+1,613 (both) match the offline arm exactly, 14, 10 and 14 differ only in tie order, 47, 39 and 47 differ by design (split long
+turns) and none differ otherwise; with the flags off all 1,674 replies are byte-identical to the previous service. Evidence
+recall at 32k +1.56 (BEAM 1M +3.41, BEAM 100K +2.05), at 8k +0.73; the dates change no retrieval and cost 2 to 35 ms. Whether
+the reader answers better is still the open Tier 1 question. See [docs/SH1.md](docs/SH1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

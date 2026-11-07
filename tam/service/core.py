@@ -39,11 +39,12 @@ import numpy as np
 
 from tam import config
 from tam.schema import define_schema, has_schema
+from tam.service import dates as DT           # SH1 (docs/SH1.md): resolved relative dates, behind TAM_DATES
 from tam.service import prior as P
 from tam.service import queries as Q
-from tam.service.assemble import (AML_ANSWER_BUDGET, DEFAULT_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, OutItem, Row,
+from tam.service.assemble import (AML_ANSWER_BUDGET, DEFAULT_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, OutItem, PACK_PREFIX, Row,
                                   SessionLayout, Span, TokenCounter, assemble_fit, assemble_messages, build_spans,
-                                  item_message_ids, public_id, render_time, single_item, weighted_rrf)
+                                  item_message_ids, parse_pack, public_id, render_time, single_item, weighted_rrf)
 from tam.service.keywords import KeywordIndex
 from tam.typedb import ServerDied, TypeDB, TypeDBConnectionError, TypeDBError
 from tam.forget import scope as FS
@@ -174,6 +175,13 @@ class ServiceConfig:
     userturn_cap: Optional[int] = field(default_factory=lambda: (_env_int("TAM_USERTURN_CAP", 0)
                                                                  if os.environ.get("TAM_USERTURN_CAP", "").strip()
                                                                  else None))
+    # SH1 (docs/SH1.md): two measured retrieval changes, both off by default (off = the Search of the S0 service,
+    # byte for byte). tail_pack (docs/R2.md): fill the unused part of the reader's budget with the next-ranked
+    # candidates (an extension of the S0 prior's path: inactive when the prior is). dates (docs/DT1.md): write the
+    # resolved date after relative time expressions in the returned items, relative rules only, with the assembler
+    # counting the added tokens (fit assembly).
+    tail_pack: bool = field(default_factory=lambda: _env_onoff("TAM_TAIL_PACK", False))
+    dates: bool = field(default_factory=lambda: _env_onoff("TAM_DATES", False))
     # D1 deletion (docs/D1.md): detect forget / withhold / undo requests at Add time, record them in TypeDB, and make
     # every Search path skip what they hide. Off = the Stage 2 service exactly (no extension, no detector).
     forget: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET", True))
@@ -214,6 +222,16 @@ class ServiceConfig:
         """The prior applies to the fit assembly over vectors only (the offline arm's definition)."""
         return self.userturn and self.assembly == "fit" and self.kw_weight == 0
 
+    @property
+    def tail_pack_active(self) -> bool:
+        """The tail pack tops up the list of the prior's path (the R2 arm is defined on `fitw0 + userturn`)."""
+        return self.tail_pack and self.userturn_active
+
+    @property
+    def dates_active(self) -> bool:
+        """The annotation is counted by the fit assembler's rungs; the single-message assembly ignores the flag."""
+        return self.dates and self.assembly == "fit"
+
     def check_search(self) -> None:
         """Raise ValueError on a Search configuration the service cannot serve as documented."""
         if self.assembly not in ASSEMBLIES:
@@ -242,6 +260,16 @@ class ServiceConfig:
         out: dict[str, Any] = {"enabled": self.userturn, "active": self.userturn_active}
         if self.userturn_active:   # the parameters for the configured budget (a Search with notices uses its own)
             out.update(P.params_for_budget(self.answer_budget, self.userturn_w, self.userturn_cap).as_dict())
+        return out
+
+    def tail_pack_config(self) -> dict[str, Any]:
+        return {"enabled": self.tail_pack, "active": self.tail_pack_active}
+
+    def dates_config(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"enabled": self.dates, "active": self.dates_active}
+        if self.dates_active:
+            out["rules"] = "relative"
+            out["kinds"] = len(DT.RELATIVE_KINDS)
         return out
 
     def forget_config(self) -> dict[str, Any]:
@@ -513,6 +541,8 @@ class MemoryService:
         self._sessions: dict[str, set[str]] = {}    # user -> committed session keys
         self._next_seq: OrderedDict[str, int] = OrderedDict()  # per-user next seq, valid after our own commits
         self.tok: Optional[TokenCounter] = None     # fit assembly: o200k_base counts, loaded at start
+        self.anchors = DT.AnchorTracker()           # SH1: per user, are all timestamps 16:00:00 UTC (date-only source)
+        self._dated_tokens: dict = {}               # SH1: annotated token counts by (shifted, item key)
 
     # -------------------------------------------------------------------------------------------- lifecycle
     def start(self) -> dict[str, Any]:
@@ -549,7 +579,8 @@ class MemoryService:
         check = Q.check_library(self.db, name, temps, dry_run=self.cfg.check_dry_run)
         info: dict[str, Any] = {"database": name, "created_schema": created, "templates": check,
                                 "search": self.cfg.search_config(), "forget": self.cfg.forget_config(),
-                "userturn": self.cfg.userturn_config()}
+                "userturn": self.cfg.userturn_config(), "tail_pack": self.cfg.tail_pack_config(),
+                "dates": self.cfg.dates_config()}
         info["sidecar"] = self._reconcile_sidecar()
         info["seconds"] = round(time.time() - t0, 2)
         self.startup = info
@@ -790,12 +821,14 @@ class MemoryService:
                     return "replay"
                 self.metrics.inc("add_409")
                 raise PayloadConflict("request_id %r was already used with a different payload" % req.request_id)
+            fresh = False
             if not space_known:
                 space_known = bool(Q.run(tx, L["find_space"], [{"u": uid}]).rows)
                 if not space_known:
                     Q.run(tx, L["insert_space"], [{"u": uid}])
                     next_seq = 0
                     session_known = False
+                    fresh = True
             if next_seq is None:
                 mx = Q.run(tx, L["max_seq"], [{"u": uid}]).rows
                 cur = mx[0].get("max") if mx else None
@@ -838,6 +871,8 @@ class MemoryService:
             self._next_seq.move_to_end(uid)
             while len(self._next_seq) > 100_000:
                 self._next_seq.popitem(last=False)
+        if self.cfg.dates:
+            self.anchors.note_add(uid, [m.said_at for m in req.messages], fresh)
         return "written"
 
     def _forget_tx(self, tx, req: AddRequest, mids: list[str], next_seq: int, skey: str,
@@ -1157,6 +1192,7 @@ class MemoryService:
         notices = self._notice_items(vis, fused[0][1] if fused else 0.0)
         top_k = req.top_k - len(notices)
         budget = cfg.answer_budget - sum(self.tok(n) + cfg.framing_tokens for n in notices)
+        ann, tok = self._dates_for(uid, info)
         timings = {"meta_ms": 0.0}
         rows = _FusedRows(fused, lambda mids: self._fetch_meta(uid, mids, timings, vis),
                           first=max(top_k, FIT_LADDER[0]) + 16)
@@ -1177,7 +1213,7 @@ class MemoryService:
             return r
 
         t0, meta0 = time.perf_counter(), timings["meta_ms"]
-        res: FitResult = assemble_fit(rows, seeds, layouts, member, top_k, max(1, budget), self.tok,
+        res: FitResult = assemble_fit(rows, seeds, layouts, member, top_k, max(1, budget), tok,
                                       framing=cfg.framing_tokens)
         info["assemble_ms"] = round((time.perf_counter() - t0) * 1000 - (timings["meta_ms"] - meta0), 1)
         info["meta_ms"] = round(timings["meta_ms"], 1)
@@ -1197,9 +1233,10 @@ class MemoryService:
         self.metrics.inc("search_fit_rung_%d" % res.seeds)
         if not res.fits:
             self.metrics.inc("search_over_budget")
-        data = [it.reply() for it in notices + res.items]
+        out_items = self._dated(res.items, ann, info)
+        data = [it.reply() for it in notices + out_items]
         if cfg.admin and req.debug:   # admin harness only: the internal message ids of every item
-            for d, it in zip(data, notices + res.items):
+            for d, it in zip(data, notices + out_items):
                 d["_members"] = [] if it.id.startswith("ntc_") else self._item_members(it, layouts, index, where)
         return {"data": data}
 
@@ -1217,6 +1254,7 @@ class MemoryService:
         top_k = req.top_k - len(notices)
         budget = max(1, cfg.answer_budget - sum(self.tok(n) + cfg.framing_tokens for n in notices))
         p = P.params_for_budget(cfg.answer_budget, cfg.userturn_w, cfg.userturn_cap)
+        ann, tok = self._dates_for(uid, info)
         timings = {"meta_ms": 0.0}
         rows = _FusedRows(fused, lambda mids: self._fetch_meta(uid, mids, timings, vis, speaker=True),
                           first=max(len(fused), 1))
@@ -1254,10 +1292,16 @@ class MemoryService:
             return self._item_members(it, layouts, index, where)
 
         t0 = time.perf_counter()
-        out = P.rank_with_prior(cands, p, rrf_k=cfg.rrf_k, top_k=top_k, budget=budget, tok=self.tok,
+        out = P.rank_with_prior(cands, p, rrf_k=cfg.rrf_k, top_k=top_k, budget=budget, tok=tok,
                                 framing=cfg.framing_tokens, prepare=prepare, layouts=layouts, member=member,
                                 item_mids=item_mids)
         res, base, counts = out.fit, out.base, out.counts
+        packed = 0
+        if cfg.tail_pack:   # SH1: fill what the budget leaves with the next-ranked candidates (docs/R2.md, P-pack)
+            items, packed, total = P.pack_tail(res.items, out.ranked, budget, top_k, tok, cfg.framing_tokens,
+                                               item_mids, annotate=ann)
+            if packed:
+                res = FitResult(items, res.seeds, total, res.fits, res.tried)
         self._notice_items(vis, out.top_score)
         info["windows_ms"] = round(walk_ms[0], 1)
         info["assemble_ms"] = round((time.perf_counter() - t0) * 1000 - walk_ms[0], 1)
@@ -1277,18 +1321,64 @@ class MemoryService:
                            "base_rung": base.seeds, "new_kept": counts["new"], "moved": counts["moved"]})
         self.metrics.inc("search_fit_rung_%d" % res.seeds)
         self.metrics.inc("search_userturn")
+        if cfg.tail_pack:
+            info["pack"] = {"added": packed}
+            if packed:
+                self.metrics.inc("search_tail_pack")
         if not res.fits:
             self.metrics.inc("search_over_budget")
-        data = [it.reply() for it in notices + res.items]
+        out_items = self._dated(res.items, ann, info)
+        data = [it.reply() for it in notices + out_items]
         if cfg.admin and req.debug:   # admin harness only: the internal message ids of every item
-            for d, it in zip(data, notices + res.items):
+            for d, it in zip(data, notices + out_items):
                 d["_members"] = [] if it.id.startswith("ntc_") else item_mids(it)
         return {"data": data}
+
+    # ------------------------------------------------------------------------------------------- Search: dates (SH1)
+    def _dates_for(self, uid: str, info: dict) -> tuple[Optional[DT.Annotator], Any]:
+        """(annotator, token counter) for a Search: with TAM_DATES the counter counts annotated text, so the assembler's
+        rung, the baseline prefix and the cap's bound all see what the reader will see; otherwise (None, the plain
+        counter)."""
+        if not self.cfg.dates_active:
+            return None, self.tok
+        ann = DT.Annotator(self._shifted(uid, info))
+        return ann, DT.AnnotatedCounter(self.tok, ann, self._dated_tokens)
+
+    def _shifted(self, uid: str, info: dict) -> bool:
+        """Are all of the user's timestamps exactly 16:00:00 UTC (a date-only source read at UTC+8)? Scanned once per
+        user (the grouped `user_said_at` query), then kept by the Adds this process commits."""
+        known = self.anchors.shifted(uid)
+        if known is None:
+            t0 = time.perf_counter()
+            gen = self.anchors.generation(uid)
+            with self._slot(self.read_slots, "read"), self._typedb_errors():
+                rows = DT.read_times(Q.run(self.db, DT.USER_TIMES, [{"u": uid}], database=self.cfg.database).rows)
+            self.anchors.learn(uid, rows, gen)
+            known = bool(rows) and all(DT.at_16_utc(t) for t, _ in rows)
+            info["anchor_scan_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+            self.metrics.inc("search_anchor_scans")
+        return known
+
+    def _dated(self, items: list[OutItem], ann: Optional[DT.Annotator], info: dict) -> list[OutItem]:
+        if ann is None:
+            return items
+        out = DT.annotate_items(items, ann)
+        self.metrics.inc("search_dates")
+        info["dates"] = {"shifted": ann.shifted}
+        return out
 
     @staticmethod
     def _item_members(it: OutItem, layouts: dict[str, SessionLayout], index: dict[tuple[str, int], str],
                       where: dict[str, tuple[str, int]]) -> list[str]:
-        """The internal message ids an item holds (a window: every member between its first and last message)."""
+        """The internal message ids an item holds (a window: every member between its first and last message; a
+        packed item: its base item's, then the messages appended to it)."""
+        if it.id.startswith(PACK_PREFIX):
+            base, extras = parse_pack(it.id)
+            if len(base) == 1:
+                return base + extras
+            (sa, qa), (sb, qb) = where[base[0]], where[base[1]]
+            lay = layouts[sa]
+            return [index[(sa, lay.seq(p))] for p in range(lay.pos(qa), lay.pos(qb) + 1)] + extras
         if it.n_messages == 1:
             return [it.key[0]]
         (sa, qa), (sb, qb) = where[it.key[0]], where[it.key[1]]

@@ -84,7 +84,8 @@ content_digest = hashlib.sha256("".join(digests).encode("ascii")).hexdigest()   
 
 `POST /admin/owner` with `{"ids": ["...", ...]}` returns `{"owners": {"<id>": "<user_id or null>"}}`, so the
 replay can prove that no Search result belongs to another user. Ids are Search item ids (`msg_<32 hex>`, or
-`win_<32 hex>_<32 hex>` for a window, which has an owner only when its first and last message share one); an id
+`win_<32 hex>_<32 hex>` for a window, which has an owner only when its first and last message share one, or
+`pack_<base>+<32 hex>+...` for a packed item (SH1), which has an owner only when every message it names shares one); an id
 that names no stored message maps to null.
 
 `GET /admin/metrics` returns the service's counters (Adds written and replayed, 409s, commit conflicts, slot waits,
@@ -200,6 +201,28 @@ it, then runs steps 6 to 8 on the result. It needs every candidate's speaker, so
 one batch of up to 200 (`fetch_messages_meta_spk` and its live twins), and the session walk covers the seeds of both
 lists. docs/S0.md has the definition, the parity with the offline arm and the numbers.
 
+**The tail pack (SH1, `TAM_TAIL_PACK`, default off).** With the prior's path active, a list that holds `top_k` items and
+fits the reader's budget usually leaves part of the budget unused (a median 5.5k of 32k tokens on BEAM 1M). The pack
+fills it: the last item is extended with the next-ranked candidates of the capped fused list that no item holds yet, each
+as `[date] content` on its own line, greedily in that order (a candidate that does not fit is skipped), until the budget is
+used. The item count stays `top_k`, the 99 earlier items are unchanged, and the list stays within the budget; the last
+item's tokens are counted exactly. The extended item's `id` is `pack_<base>+<message_id>+<message_id>...`: the id of the
+item it extends (`<message_id>` or `<first>_<last>`) followed by every appended message, so `/admin/owner`, the isolation
+check and the hidden-message check see every message it holds (the id is long: about 33 characters per appended message).
+Its `score` and `created_at` are those of the item it extends. Offline definition and the measurement: docs/R2.md (P-pack,
+pool 200); the service reproduces it (docs/SH1.md).
+
+**Resolved dates (SH1, `TAM_DATES`, default off).** `fit` assembly only. After assembly, relative time expressions in the
+returned items get the resolved date right after the phrase: `"... went hiking yesterday [= 19 May 2023] ..."`
+(DT1, docs/DT1.md: rules only, no model, the 21 relative kinds; the completion rule that dates a bare "May 3" stays off). The
+anchor is the date of the `[YYYY-MM-DD HH:MM]` prefix of the line, which is the UTC date of the stored timestamp (the
+datasets' own wall-clock date for LoCoMo and LongMemEval). A user whose timestamps are all exactly 16:00:00 UTC (a date-only
+source read at UTC+8, DT1's `date_only_shifted`) is anchored on the next day. The user's flag is read once with one grouped
+query (`user_said_at`), kept current by the Adds this process commits (a user created by this process never needs the
+scan), and checked per user over all timestamps. The assembler counts the annotated text everywhere it counts tokens
+(rung, the prior's baseline prefix and cap, the pack), so the list still fits `TAM_ANSWER_BUDGET` as the reader sees it.
+Ids, scores and times are unchanged. With the pack on, the pack comes first and the annotation is counted inside it.
+
 **`msg`** fetches content and time for the best `top_k + 16` fused ids (`fetch_messages`, the same post-filter) and
 returns at most `top_k` single messages.
 
@@ -222,6 +245,8 @@ rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/
 | `TAM_ANSWER_BUDGET` / `--answer-budget` | 32,768 | `fit`: the token budget the whole list must fit. AML's reader accepts 117,760, but with the real reader (gpt-4o-mini) a list that fills ~100k tokens scores 5.7 points lower on BEAM 100K than a 32k list (docs/P1.md) |
 | `TAM_USERTURN` | on | `fit` over vectors only (keyword weight 0): rank the user's own turns up before the assembler runs (the "user turns first" prior, docs/S0.md). `0`/`off` restores the Stage 2 Search exactly. Ignored under `msg` and with a keyword weight above 0 |
 | `TAM_USERTURN_W` / `TAM_USERTURN_CAP` | by budget | the prior's RRF weight and new-message cap; default is the offline arm's cross-fitted choice for `TAM_ANSWER_BUDGET` (docs/S0.md) |
+| `TAM_TAIL_PACK` | off | fill the unused part of the reader's budget with the next-ranked candidates, in the last item (R2 P-pack, docs/SH1.md). Needs the prior's path (`TAM_USERTURN` on, `fit`, keyword weight 0); otherwise inactive. `1`/`on`/`true`/`yes` turns it on |
+| `TAM_DATES` | off | write resolved dates after relative time expressions in the returned items, relative rules only, counted in the assembler's budget (DT1, docs/SH1.md). `fit` assembly; ignored under `msg`. `1`/`on`/`true`/`yes` turns it on |
 
 `TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
 effective Search configuration under `startup.search`.

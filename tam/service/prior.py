@@ -33,8 +33,8 @@ from typing import Callable, Mapping, Optional, Sequence
 
 from tam.forget import scope as FS   # noqa: F401  (registers the live templates this module derives from)
 from tam.service import queries as Q
-from tam.service.assemble import (FIT_LADDER, FitResult, OutItem, Row, SessionLayout, assemble_fit, single_item,
-                                  weighted_rrf)
+from tam.service.assemble import (FIT_LADDER, FitResult, OutItem, Row, SessionLayout, assemble_fit, pack_id,
+                                  single_item, weighted_rrf)
 
 USER = "user"
 # (largest reader budget the row applies to, w, cap), widest budget last; None = no bound
@@ -125,6 +125,7 @@ class PriorResult:
     top_score: float         # the best fused score (what a notice item carries)
     counts: dict             # cap_new's {"new": kept, "moved": n}
     user_turns: int          # candidates that are the user's own turns
+    ranked: Optional[list] = None   # the capped fused list the fit ran on: what the tail pack walks (SH1)
 
 
 def rank_with_prior(cands: Sequence[tuple[Row, float]], p: UserTurnParams, *, rrf_k: int, top_k: int, budget: int,
@@ -145,7 +146,65 @@ def rank_with_prior(cands: Sequence[tuple[Row, float]], p: UserTurnParams, *, rr
     prepare(seeds)   # a no-op unless the capped order brought in a seed neither earlier list had
     fit = assemble_fit(ranked, seeds, layouts, member, top_k, budget, tok, framing=framing)
     return PriorResult(fit, base, merged[0][1] if merged else 0.0, counts,
-                       sum(1 for r, _ in cands if r.speaker == USER))
+                       sum(1 for r, _ in cands if r.speaker == USER), ranked)
+
+
+# ------------------------------------------------------------------------------------------------ tail pack (SH1)
+def pack_tail(items: Sequence[OutItem], ranked: Sequence[tuple[Row, float]], budget: int, top_k: int, tok,
+              framing: int, item_mids: Callable[[OutItem], Sequence[str]], annotate=None) \
+        -> tuple[list[OutItem], int, Optional[int]]:
+    """The R2 "P-pack" top-up (docs/R2.md; offline `tam.r2.arms.pack_tail`, which this reproduces): when the list holds
+    `top_k` items and its whole token count (with `framing` per item) is within `budget`, the last item is extended
+    with the next-ranked messages of `ranked` (the capped fused list) that no item holds yet, each rendered as
+    `[date] content` on its own line, greedily in that order, a message being skipped when it does not fit, until the
+    budget is used. The item count and the earlier items are unchanged and the list stays within the budget (the
+    last item's tokens are counted exactly). The extended item gets the id `pack_<base>+<message>+...`
+    (assemble.pack_id), keeps the score and time of the item it extends, and holds `n_messages` more.
+
+    `tok` is the assembler's token counter (callable on an OutItem, `count_text` on text). With `annotate` (a
+    dates.Annotator) every token count is that of the annotated text, the text the reader will see; the returned item
+    holds the raw text and the caller annotates the list as it does for any other item.
+    Returns (items, messages appended, tokens of the whole list with framing or None when nothing was appended)."""
+    items = list(items)
+    if len(items) < top_k or not items:
+        return items, 0, None
+    sizes = [tok(it) + framing for it in items]
+    total = sum(sizes)
+    if total > budget:
+        return items, 0, None
+    last = items[-1]
+    rest_total = total - sizes[-1]
+    covered: set = set()
+    for it in items:
+        covered.update(item_mids(it))
+    raw = last.content
+    shown, anchor = annotate.run(raw) if annotate is not None else (raw, None)
+    slack = budget - total
+    added: list[str] = []
+    last_n = sizes[-1] - framing
+    for row, _ in ranked:
+        if slack <= 2:
+            break
+        if row.mid in covered:
+            continue
+        line = row.rendered
+        sline, anchor2 = annotate.run(line, anchor) if annotate is not None else (line, anchor)
+        if tok.count_text(sline) > slack + 3:    # cannot fit even if the join saves a token or two
+            continue
+        cand = shown + "\n" + sline
+        n = tok.count_text(cand)
+        if rest_total + n + framing > budget:
+            continue
+        raw += "\n" + line
+        shown, anchor, last_n = cand, anchor2, n
+        slack = budget - (rest_total + n + framing)
+        covered.add(row.mid)
+        added.append(row.mid)
+    if not added:
+        return items, 0, None
+    pid = pack_id(last.id, added)
+    items[-1] = OutItem(pid, raw, last.score, last.created_at, ("pack", pid), last.n_messages + len(added))
+    return items, len(added), rest_total + last_n + framing
 
 
 # ------------------------------------------------------------------------------------------------ templates

@@ -56,15 +56,41 @@ def window_id(first_mid: str, last_mid: str) -> str:
     return "win_%s_%s" % (first_mid, last_mid)
 
 
+PACK_PREFIX = "pack_"
+PACK_SEP = "+"
+
+
+def pack_id(base_id: str, extras: Sequence[str]) -> str:
+    """The id of a packed item (SH1 tail pack): the last item of the list (its own id, `msg_<m>` or `win_<a>_<b>`)
+    followed by every message appended to it, in the order they were appended: pack_<m>+<e1>+<e2> or
+    pack_<a>_<b>+<e1>+... Like a window id it names the messages the item holds, so the replay's owner check
+    (`/admin/owner`) and the hidden-message guard see all of them."""
+    if not base_id.startswith(("msg_", "win_")):
+        raise ValueError("a packed item extends a msg_ or win_ item, not %r" % base_id)
+    return PACK_PREFIX + PACK_SEP.join([base_id[4:], *extras])
+
+
+def parse_pack(pid: str) -> tuple[list[str], list[str]]:
+    """pack_<base>+<e1>+... -> ([base message ids: one, or the window's first and last], [appended message ids])."""
+    if not pid.startswith(PACK_PREFIX):
+        raise ValueError("not a packed item id: %r" % pid)
+    base, *extras = pid[len(PACK_PREFIX):].split(PACK_SEP)
+    return base.split("_") if "_" in base else [base], extras
+
+
 def item_message_ids(pid: str) -> list[str]:
-    """The internal message ids an item id names: msg_<m> -> [m]; win_<a>_<b> -> [a, b] (first and last member).
-    Anything else is returned as is (ids without a prefix are internal ids)."""
+    """The internal message ids an item id names: msg_<m> -> [m]; win_<a>_<b> -> [a, b] (first and last member);
+    pack_<base>+<e>... -> the base's ids, then every appended message. Anything else is returned as is (ids without
+    a prefix are internal ids)."""
     if pid.startswith("msg_"):
         return [pid[4:]]
     if pid.startswith("win_"):
         a, sep, b = pid[4:].partition("_")
         if sep and a and b:
             return [a, b]
+    if pid.startswith(PACK_PREFIX):
+        base, extras = parse_pack(pid)
+        return base + extras
     return [pid]
 
 
