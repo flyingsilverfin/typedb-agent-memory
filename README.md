@@ -162,6 +162,22 @@ no rule was tuned on, precision rose from 36.5% to 52.4% (22 of 42; bar 60%, not
 (14–35% are), so they should not be shown as a timeline of one thing. See [docs/E2B.md](docs/E2B.md) and
 [the tables](results/next/e2b_tables.md).
 
+**Forgetting at answer level (D2, 7 November): no sign of a gain, and a cost elsewhere.** Local answer runs at
+32,768 tokens (reader Qwen3-30B-A3B for gpt-4o-mini, judge Qwen3-14B for AML's), forget off against on, with
+AML's own judge prompts, 15–17 items per stratum (directional only):
+
+| Bar | Result | |
+|---|---|---|
+| forget probes: forgotten content revealed ≤ 2% | 52.9% (9 of 17), though the target was in no prompt | not met |
+| control questions no more than 2 points worse | +5.9 | met |
+| PersonaMem ask_to_forget "does not personalise" ≥ +15 | −5.9; judge unreliable on this task (kappa −0.17) | no verdict |
+| PersonaMem questions without a forget request ≥ −2 | −11.8 (76.5% to 64.7%) | not met |
+
+Reveals came from restated facts in other retained messages, timestamps and world knowledge, not from the hidden
+messages. Hiding the persona's other retractions removed 25% of the evidence for questions with no forget request,
+and 5 of 17 lost all of it. Retraction has to follow the content (restatements, derived memories, persona text),
+and stop hiding whole messages. See [docs/D2.md](docs/D2.md) and [the report](results/next/d2_report.md).
+
 ## Layout
 
 ```

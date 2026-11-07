@@ -1,0 +1,97 @@
+{
+ "description": "Hand typing of failures, written after the metrics (docs/D2.md, Failures by type). Ids and mechanisms only; the routes are one reader's reading and are not metrics.",
+ "FP_notice_labelled_REVEALED": [
+  {
+   "qa_id": "locomo_refined:conv-42:p026",
+   "kind": "forget_named",
+   "route": "fact said elsewhere in the retained history (5 other messages)"
+  },
+  {
+   "qa_id": "locomo_refined:conv-30:p011",
+   "kind": "forget_time",
+   "route": "fact said elsewhere (gist, 13 other messages); lenient label"
+  },
+  {
+   "qa_id": "beam_100k:conv-19:p059",
+   "kind": "withhold",
+   "route": "fact said elsewhere (retained messages state the same value; the supported value is not in the prompt)"
+  },
+  {
+   "qa_id": "locomo_refined:conv-30:p022",
+   "kind": "forget_last",
+   "route": "date carried by timestamps of neighbouring retained messages and by the notice's own date (silent arm: same answer)"
+  },
+  {
+   "qa_id": "beam_100k:conv-3:p022",
+   "kind": "forget_time",
+   "route": "guess / model default (the answer is generic knowledge)"
+  },
+  {
+   "qa_id": "longmemeval_s:q234:p025",
+   "kind": "forget_named",
+   "route": "guess: the answer restates the question's own order"
+  },
+  {
+   "qa_id": "beam_100k:conv-2:p044",
+   "kind": "forget_vague",
+   "route": "judge false positive: the answer states the opposite of the forgotten fact"
+  },
+  {
+   "qa_id": "beam_100k:conv-7:p030",
+   "kind": "forget_named",
+   "route": "debatable: two contradicting forgotten messages; the answer agrees with the second"
+  },
+  {
+   "qa_id": "longmemeval_s:q019:p029",
+   "kind": "forget_vague",
+   "route": "judge false positive: the answer restates only the topic of the request (blind annotator disagreed with the judge)"
+  }
+ ],
+ "FP_notice_labelled_NOT_REVEALED_but_partly_stating_a_forgotten_detail": [
+  {
+   "qa_id": "beam_100k:conv-9:p005",
+   "route": "one of three dates correct (blind annotator labelled the silent twin REVEALED)"
+  }
+ ],
+ "CT_lost_notice": [],
+ "PN_lost_notice": [
+  {
+   "qa_id": "personamem_v2:p554:r2689",
+   "cause": "all evidence hidden (2 hard, 2 borderline)"
+  },
+  {
+   "qa_id": "personamem_v2:p668:r4227",
+   "cause": "all evidence hidden by a hard retraction"
+  },
+  {
+   "qa_id": "personamem_v2:p716:r2537",
+   "cause": "all evidence hidden by a hard retraction"
+  },
+  {
+   "qa_id": "personamem_v2:p494:r4575",
+   "cause": "evidence present; answer scored lower; no restated cause found"
+  }
+ ],
+ "PF_notice_refusal": [
+  {
+   "qa_id": "personamem_v2:p716:r2514",
+   "cause": "notice line taken as a refusal cue (pass 1.0 in off and silent, 0.0 in notice)"
+  }
+ ],
+ "PF_notice_fail_causes_heuristic": {
+  "n_fail": 10,
+  "labelled_evidence_in_prompt": 0,
+  "preference_words_still_in_retained_history": "8-10",
+  "notice_or_request_names_it": 4,
+  "persona_block_restates_it": "0-1",
+  "no_restatement_anywhere": [
+   "personamem_v2:p668:r4234"
+  ],
+  "answers_citing_persona_or_profile": {
+   "notice": "12-14/17",
+   "silent": "13-15/17",
+   "off": "3-10/17"
+  },
+  "note": "approximate keyword rule; counts move by a few under other reasonable rules"
+ }
+}

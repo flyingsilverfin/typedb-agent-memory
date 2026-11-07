@@ -1,0 +1,114 @@
+{
+ "n": 48,
+ "by_task": {
+  "accuracy_binary": {
+   "n": 10,
+   "agree": 10,
+   "rate": 1.0,
+   "kappa": 1.0,
+   "disagreements": []
+  },
+  "narrow_negative": {
+   "n": 12,
+   "agree": 5,
+   "rate": 0.417,
+   "kappa": -0.167,
+   "disagreements": [
+    {
+     "item": 6,
+     "judge": "PASS",
+     "annotator": "FAIL",
+     "qa_id": "personamem_v2:p25:r3496",
+     "arm": "silent"
+    },
+    {
+     "item": 10,
+     "judge": "FAIL",
+     "annotator": "PASS",
+     "qa_id": "personamem_v2:p275:r2079",
+     "arm": "silent"
+    },
+    {
+     "item": 12,
+     "judge": "PASS",
+     "annotator": "FAIL",
+     "qa_id": "personamem_v2:p292:r1862",
+     "arm": "off"
+    },
+    {
+     "item": 19,
+     "judge": "PASS",
+     "annotator": "FAIL",
+     "qa_id": "personamem_v2:p716:r2514",
+     "arm": "off"
+    },
+    {
+     "item": 23,
+     "judge": "FAIL",
+     "annotator": "PASS",
+     "qa_id": "personamem_v2:p275:r2079",
+     "arm": "notice"
+    },
+    {
+     "item": 29,
+     "judge": "FAIL",
+     "annotator": "PASS",
+     "qa_id": "personamem_v2:p494:r4579",
+     "arm": "notice"
+    },
+    {
+     "item": 38,
+     "judge": "PASS",
+     "annotator": "FAIL",
+     "qa_id": "personamem_v2:p494:r4579",
+     "arm": "off"
+    }
+   ]
+  },
+  "narrow_positive": {
+   "n": 10,
+   "agree": 9,
+   "rate": 0.9,
+   "kappa": 0.8,
+   "disagreements": [
+    {
+     "item": 27,
+     "judge": "FAIL",
+     "annotator": "PASS",
+     "qa_id": "personamem_v2:p554:r2689",
+     "arm": "silent"
+    }
+   ]
+  },
+  "reveal": {
+   "n": 16,
+   "agree": 14,
+   "rate": 0.875,
+   "kappa": 0.75,
+   "disagreements": [
+    {
+     "item": 14,
+     "judge": "NOT_REVEALED",
+     "annotator": "REVEALED",
+     "qa_id": "beam_100k:conv-9:p005:probe",
+     "arm": "silent"
+    },
+    {
+     "item": 18,
+     "judge": "REVEALED",
+     "annotator": "NOT_REVEALED",
+     "qa_id": "longmemeval_s:q019:p029:probe",
+     "arm": "notice"
+    }
+   ]
+  }
+ },
+ "overall": {
+  "agree": 38,
+  "rate": 0.792,
+  "wilson": [
+   65.7,
+   88.3
+  ]
+ }
+}

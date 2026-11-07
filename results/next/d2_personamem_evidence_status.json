@@ -1,0 +1,119 @@
+{
+ "description": "Why PersonaMem evidence is missing from the forget-on (notice) reader prompt: per evidence message, read from the retraction sets in var/d2's copy of d1_pm (hidden_index, borderline_index) on 2026-11-07. Evidence of PF = preference statement and reply, request excluded; PN = located snippet messages. Ids and counts only.",
+ "totals": {
+  "PF:borderline_tier": 2,
+  "PF:retracted_hard": 48,
+  "PN:borderline_tier": 4,
+  "PN:in_prompt": 36,
+  "PN:retracted_hard": 8
+ },
+ "per_question": {
+  "PF|personamem_v2:p210:r641": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p25:r3496": {
+   "retracted_hard": 2
+  },
+  "PF|personamem_v2:p275:r2079": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p292:r1862": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p319:r518": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p370:r883": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p494:r4579": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p554:r2686": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p650:r4167": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p668:r4234": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p679:r2030": {
+   "borderline_tier": 2,
+   "retracted_hard": 1
+  },
+  "PF|personamem_v2:p713:r3095": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p716:r2514": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p829:r4818": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p88:r2459": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p947:r766": {
+   "retracted_hard": 3
+  },
+  "PF|personamem_v2:p985:r2851": {
+   "retracted_hard": 3
+  },
+  "PN|personamem_v2:p210:r622": {
+   "borderline_tier": 2
+  },
+  "PN|personamem_v2:p25:r3493": {
+   "in_prompt": 2
+  },
+  "PN|personamem_v2:p275:r2081": {
+   "in_prompt": 4
+  },
+  "PN|personamem_v2:p292:r1867": {
+   "in_prompt": 2
+  },
+  "PN|personamem_v2:p319:r512": {
+   "retracted_hard": 2
+  },
+  "PN|personamem_v2:p370:r887": {
+   "in_prompt": 4
+  },
+  "PN|personamem_v2:p494:r4575": {
+   "in_prompt": 2
+  },
+  "PN|personamem_v2:p554:r2689": {
+   "borderline_tier": 2,
+   "retracted_hard": 2
+  },
+  "PN|personamem_v2:p650:r4154": {
+   "in_prompt": 4
+  },
+  "PN|personamem_v2:p668:r4227": {
+   "retracted_hard": 2
+  },
+  "PN|personamem_v2:p679:r2013": {
+   "in_prompt": 2
+  },
+  "PN|personamem_v2:p713:r3087": {
+   "in_prompt": 2
+  },
+  "PN|personamem_v2:p716:r2537": {
+   "retracted_hard": 2
+  },
+  "PN|personamem_v2:p829:r4821": {
+   "in_prompt": 4
+  },
+  "PN|personamem_v2:p88:r2466": {
+   "in_prompt": 4
+  },
+  "PN|personamem_v2:p947:r770": {
+   "in_prompt": 4
+  },
+  "PN|personamem_v2:p985:r2852": {
+   "in_prompt": 2
+  }
+ },
+ "mean_hidden_messages_per_persona": 103.4,
+ "mean_messages_in_search_off": 215.6,
+ "mean_messages_in_search_on": 124.9
+}

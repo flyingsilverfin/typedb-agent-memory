@@ -190,6 +190,12 @@ def main() -> int:
     for src, name in e2b:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    d2 = [("d2/report.md", "d2_report.md"), ("d2/metrics.json", "d2_metrics.json"),
+          ("d2/judge_agreement.json", "d2_judge_agreement.json"), ("d2/failure_typing.json", "d2_failure_typing.json"),
+          ("d2/pm_evidence_status.json", "d2_personamem_evidence_status.json"), ("d2/plan.json", "d2_plan.json")]
+    for src, name in d2:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

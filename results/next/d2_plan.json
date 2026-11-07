@@ -1,0 +1,97 @@
+{
+ "model": {
+  "prefill_a": 0.00159,
+  "prefill_b": 6.1e-08,
+  "qwen_per_o200k": {
+   "locomo_refined": 1.16,
+   "longmemeval_s": 1.06,
+   "beam_100k": 1.05,
+   "personamem_v2": 1.03
+  },
+  "pm_mcq_mean_tokens": 780
+ },
+ "per_stratum": {
+  "FP": {
+   "n_measured": 165,
+   "reader_s_per_item": {
+    "off": 82.1,
+    "silent": 81.4,
+    "notice": 83.0
+   },
+   "judge_s_per_item": 35.7,
+   "tokens_mean": 22103
+  },
+  "CT": {
+   "n_measured": 165,
+   "reader_s_per_item": {
+    "off": 79.4,
+    "silent": 55.1,
+    "notice": 74.5
+   },
+   "judge_s_per_item": 20.7,
+   "tokens_mean": 21484
+  },
+  "PF": {
+   "n_measured": 197,
+   "reader_s_per_item": {
+    "off": 157.4,
+    "silent": 122.6,
+    "notice": 122.9
+   },
+   "judge_s_per_item": 39.0,
+   "tokens_mean": 21231
+  },
+  "PN": {
+   "n_measured": 197,
+   "reader_s_per_item": {
+    "off": 157.4,
+    "silent": 123.1,
+    "notice": 123.5
+   },
+   "judge_s_per_item": 39.0,
+   "tokens_mean": 21315
+  }
+ },
+ "smoke_ratio_observed_over_model": {
+  "FP": {
+   "plan_s": 639,
+   "wall_s": 1179,
+   "no_load_s": 568,
+   "wall": 1.84,
+   "no_load": 0.89
+  },
+  "CT": {
+   "plan_s": 352,
+   "wall_s": 548,
+   "no_load_s": 358,
+   "wall": 1.56,
+   "no_load": 1.02
+  },
+  "PF": {
+   "plan_s": 776,
+   "wall_s": 1553,
+   "no_load_s": 1079,
+   "wall": 2.0,
+   "no_load": 1.39
+  },
+  "PN": {
+   "plan_s": 779,
+   "wall_s": 1949,
+   "no_load_s": 1143,
+   "wall": 2.5,
+   "no_load": 1.47
+  }
+ },
+ "sizes": {
+  "FP": 15,
+  "FP_off": 10,
+  "CT": 15,
+  "PF": 15,
+  "PN": 15
+ },
+ "estimated_hours_main_run_only": {
+  "model": 5.69,
+  "smoke_no_load": 7.05,
+  "smoke_wall": 11.15
+ }
+}
