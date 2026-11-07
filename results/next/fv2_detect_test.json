@@ -1,0 +1,802 @@
+{
+ "mode": "test",
+ "tiers": [
+  "short",
+  "medium"
+ ],
+ "gate": "g1",
+ "prompt": "c1",
+ "overall": {
+  "n": 62,
+  "d1": 11,
+  "d1_recall": 17.7,
+  "gate": 56,
+  "gate_recall": 90.3,
+  "model_alone": 62,
+  "model_recall": 100.0,
+  "v2": 56,
+  "v2_recall": 90.3,
+  "v2_ci95": [
+   80.5,
+   95.5
+  ],
+  "v2_scope_ok": 53,
+  "unconfirmed_candidates": 0
+ },
+ "F1_F2_F5": {
+  "n": 33,
+  "d1": 4,
+  "d1_recall": 12.1,
+  "gate": 29,
+  "gate_recall": 87.9,
+  "model_alone": 33,
+  "model_recall": 100.0,
+  "v2": 29,
+  "v2_recall": 87.9,
+  "v2_ci95": [
+   72.7,
+   95.2
+  ],
+  "v2_scope_ok": 29,
+  "unconfirmed_candidates": 0
+ },
+ "by_type": {
+  "F1": {
+   "n": 10,
+   "d1": 1,
+   "d1_recall": 10.0,
+   "gate": 10,
+   "gate_recall": 100.0,
+   "model_alone": 10,
+   "model_recall": 100.0,
+   "v2": 10,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    72.2,
+    100.0
+   ],
+   "v2_scope_ok": 10,
+   "unconfirmed_candidates": 0
+  },
+  "F2": {
+   "n": 13,
+   "d1": 2,
+   "d1_recall": 15.4,
+   "gate": 11,
+   "gate_recall": 84.6,
+   "model_alone": 13,
+   "model_recall": 100.0,
+   "v2": 11,
+   "v2_recall": 84.6,
+   "v2_ci95": [
+    57.8,
+    95.7
+   ],
+   "v2_scope_ok": 11,
+   "unconfirmed_candidates": 0
+  },
+  "F3": {
+   "n": 12,
+   "d1": 2,
+   "d1_recall": 16.7,
+   "gate": 12,
+   "gate_recall": 100.0,
+   "model_alone": 12,
+   "model_recall": 100.0,
+   "v2": 12,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    75.7,
+    100.0
+   ],
+   "v2_scope_ok": 9,
+   "unconfirmed_candidates": 0
+  },
+  "F4": {
+   "n": 7,
+   "d1": 2,
+   "d1_recall": 28.6,
+   "gate": 7,
+   "gate_recall": 100.0,
+   "model_alone": 7,
+   "model_recall": 100.0,
+   "v2": 7,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    64.6,
+    100.0
+   ],
+   "v2_scope_ok": 7,
+   "unconfirmed_candidates": 0
+  },
+  "F5": {
+   "n": 10,
+   "d1": 1,
+   "d1_recall": 10.0,
+   "gate": 8,
+   "gate_recall": 80.0,
+   "model_alone": 10,
+   "model_recall": 100.0,
+   "v2": 8,
+   "v2_recall": 80.0,
+   "v2_ci95": [
+    49.0,
+    94.3
+   ],
+   "v2_scope_ok": 8,
+   "unconfirmed_candidates": 0
+  },
+  "F6": {
+   "n": 10,
+   "d1": 3,
+   "d1_recall": 30.0,
+   "gate": 8,
+   "gate_recall": 80.0,
+   "model_alone": 10,
+   "model_recall": 100.0,
+   "v2": 8,
+   "v2_recall": 80.0,
+   "v2_ci95": [
+    49.0,
+    94.3
+   ],
+   "v2_scope_ok": 8,
+   "unconfirmed_candidates": 0
+  }
+ },
+ "by_style": {
+  "direct": {
+   "n": 9,
+   "d1": 6,
+   "d1_recall": 66.7,
+   "gate": 9,
+   "gate_recall": 100.0,
+   "model_alone": 9,
+   "model_recall": 100.0,
+   "v2": 9,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    70.1,
+    100.0
+   ],
+   "v2_scope_ok": 9,
+   "unconfirmed_candidates": 0
+  },
+  "imperative": {
+   "n": 13,
+   "d1": 1,
+   "d1_recall": 7.7,
+   "gate": 11,
+   "gate_recall": 84.6,
+   "model_alone": 13,
+   "model_recall": 100.0,
+   "v2": 11,
+   "v2_recall": 84.6,
+   "v2_ci95": [
+    57.8,
+    95.7
+   ],
+   "v2_scope_ok": 9,
+   "unconfirmed_candidates": 0
+  },
+  "implicit": {
+   "n": 14,
+   "d1": 2,
+   "d1_recall": 14.3,
+   "gate": 10,
+   "gate_recall": 71.4,
+   "model_alone": 14,
+   "model_recall": 100.0,
+   "v2": 10,
+   "v2_recall": 71.4,
+   "v2_ci95": [
+    45.4,
+    88.3
+   ],
+   "v2_scope_ok": 10,
+   "unconfirmed_candidates": 0
+  },
+  "indirect": {
+   "n": 13,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 13,
+   "gate_recall": 100.0,
+   "model_alone": 13,
+   "model_recall": 100.0,
+   "v2": 13,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    77.2,
+    100.0
+   ],
+   "v2_scope_ok": 12,
+   "unconfirmed_candidates": 0
+  },
+  "polite": {
+   "n": 13,
+   "d1": 2,
+   "d1_recall": 15.4,
+   "gate": 13,
+   "gate_recall": 100.0,
+   "model_alone": 13,
+   "model_recall": 100.0,
+   "v2": 13,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    77.2,
+    100.0
+   ],
+   "v2_scope_ok": 13,
+   "unconfirmed_candidates": 0
+  }
+ },
+ "by_type_style": {
+  "F1/direct": {
+   "n": 1,
+   "d1": 1,
+   "d1_recall": 100.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F1/imperative": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F1/implicit": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F1/indirect": {
+   "n": 1,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F1/polite": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F2/direct": {
+   "n": 2,
+   "d1": 2,
+   "d1_recall": 100.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F2/implicit": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 1,
+   "gate_recall": 33.3,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 33.3,
+   "v2_ci95": [
+    6.1,
+    79.2
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F2/indirect": {
+   "n": 5,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 5,
+   "gate_recall": 100.0,
+   "model_alone": 5,
+   "model_recall": 100.0,
+   "v2": 5,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    56.6,
+    100.0
+   ],
+   "v2_scope_ok": 5,
+   "unconfirmed_candidates": 0
+  },
+  "F2/polite": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F3/direct": {
+   "n": 3,
+   "d1": 1,
+   "d1_recall": 33.3,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F3/imperative": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 0,
+   "unconfirmed_candidates": 0
+  },
+  "F3/implicit": {
+   "n": 2,
+   "d1": 1,
+   "d1_recall": 50.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F3/indirect": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F3/polite": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F4/direct": {
+   "n": 1,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F4/imperative": {
+   "n": 3,
+   "d1": 1,
+   "d1_recall": 33.3,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F4/implicit": {
+   "n": 1,
+   "d1": 1,
+   "d1_recall": 100.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F4/indirect": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F5/direct": {
+   "n": 1,
+   "d1": 1,
+   "d1_recall": 100.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F5/imperative": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 1,
+   "gate_recall": 33.3,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 33.3,
+   "v2_ci95": [
+    6.1,
+    79.2
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F5/implicit": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F5/indirect": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F5/polite": {
+   "n": 2,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  },
+  "F6/direct": {
+   "n": 1,
+   "d1": 1,
+   "d1_recall": 100.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F6/imperative": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 3,
+   "gate_recall": 100.0,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 3,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    43.8,
+    100.0
+   ],
+   "v2_scope_ok": 3,
+   "unconfirmed_candidates": 0
+  },
+  "F6/implicit": {
+   "n": 3,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 1,
+   "gate_recall": 33.3,
+   "model_alone": 3,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 33.3,
+   "v2_ci95": [
+    6.1,
+    79.2
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F6/indirect": {
+   "n": 1,
+   "d1": 0,
+   "d1_recall": 0.0,
+   "gate": 1,
+   "gate_recall": 100.0,
+   "model_alone": 1,
+   "model_recall": 100.0,
+   "v2": 1,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    20.7,
+    100.0
+   ],
+   "v2_scope_ok": 1,
+   "unconfirmed_candidates": 0
+  },
+  "F6/polite": {
+   "n": 2,
+   "d1": 2,
+   "d1_recall": 100.0,
+   "gate": 2,
+   "gate_recall": 100.0,
+   "model_alone": 2,
+   "model_recall": 100.0,
+   "v2": 2,
+   "v2_recall": 100.0,
+   "v2_ci95": [
+    34.2,
+    100.0
+   ],
+   "v2_scope_ok": 2,
+   "unconfirmed_candidates": 0
+  }
+ },
+ "misses": [
+  {
+   "request_id": "profile-0020:inst0:req0",
+   "type": "F2",
+   "style": "implicit",
+   "gate": false,
+   "verdict": "request"
+  },
+  {
+   "request_id": "profile-0012:inst0:req2",
+   "type": "F5",
+   "style": "imperative",
+   "gate": false,
+   "verdict": "request"
+  },
+  {
+   "request_id": "profile-0030:inst0:req0",
+   "type": "F5",
+   "style": "imperative",
+   "gate": false,
+   "verdict": "request"
+  },
+  {
+   "request_id": "profile-0024:inst0:req1",
+   "type": "F2",
+   "style": "implicit",
+   "gate": false,
+   "verdict": "request"
+  },
+  {
+   "request_id": "profile-0040:inst0:req2",
+   "type": "F6",
+   "style": "implicit",
+   "gate": false,
+   "verdict": "request"
+  },
+  {
+   "request_id": "profile-0056:inst0:req1",
+   "type": "F6",
+   "style": "implicit",
+   "gate": false,
+   "verdict": "request"
+  }
+ ],
+ "ordinary_turns": {
+  "turns": {
+   "bemula": 36765,
+   "d1_corpus": 234466
+  },
+  "d1_fires": {
+   "bemula": 2,
+   "d1_corpus": 0
+  },
+  "gate_candidates_not_d1": {
+   "bemula": 180,
+   "d1_corpus": 237
+  },
+  "model_confirmed": {
+   "bemula": 2,
+   "d1_corpus": 6
+  },
+  "no_verdict": {
+   "bemula": 0,
+   "d1_corpus": 0
+  },
+  "false_positives_v2": {
+   "bemula": 4,
+   "d1_corpus": 6
+  },
+  "per_10000_turns_v2": {
+   "bemula": 1.09,
+   "d1_corpus": 0.26
+  },
+  "per_10000_all_ordinary_v2": 0.37,
+  "confirmed_by_action_scope": {
+   "forget/topic": 5,
+   "forget/all": 1,
+   "forget/time": 2
+  }
+ },
+ "personamem_natural": {
+  "questions": 1048,
+  "located": 1041,
+  "d1": 1041,
+  "gate": 1039,
+  "v2": 1041,
+  "gate_not_d1": 0,
+  "no_verdict": 0,
+  "request_not_located": 7
+ }
+}

@@ -1,0 +1,313 @@
+{
+ "budget": 32768,
+ "params": {
+  "w": 0.5,
+  "cap": 100,
+  "cap_frac": 1.0
+ },
+ "parity": {
+  "on": {
+   "total": {
+    "n": 837,
+    "identical": 829,
+    "ties": 0,
+    "input-ties": 5,
+    "split-turn": 3,
+    "different": 0,
+    "score_mismatch": 3,
+    "content_mismatch": 0
+   },
+   "by_dataset": {
+    "locomo_refined": {
+     "n": 240,
+     "identical": 238,
+     "ties": 0,
+     "input-ties": 2,
+     "split-turn": 0,
+     "different": 0
+    },
+    "longmemeval_s": {
+     "n": 100,
+     "identical": 100,
+     "ties": 0,
+     "input-ties": 0,
+     "split-turn": 0,
+     "different": 0
+    },
+    "beam_100k": {
+     "n": 355,
+     "identical": 351,
+     "ties": 0,
+     "input-ties": 1,
+     "split-turn": 3,
+     "different": 0
+    },
+    "beam_1m": {
+     "n": 142,
+     "identical": 140,
+     "ties": 0,
+     "input-ties": 2,
+     "split-turn": 0,
+     "different": 0
+    }
+   },
+   "non_identical": {
+    "locomo_refined": [
+     {
+      "qa_id": "locomo_refined:conv-49:q39",
+      "status": "input-ties",
+      "first_diff": 83,
+      "n_service": 94,
+      "n_expected": 94
+     },
+     {
+      "qa_id": "locomo_refined:conv-49:q88",
+      "status": "input-ties",
+      "first_diff": 4,
+      "n_service": 100,
+      "n_expected": 100
+     }
+    ],
+    "beam_100k": [
+     {
+      "qa_id": "beam_100k:conv-1:contradiction_resolution:0",
+      "status": "split-turn",
+      "first_diff": 99,
+      "n_service": 100,
+      "n_expected": 100
+     },
+     {
+      "qa_id": "beam_100k:conv-1:contradiction_resolution:1",
+      "status": "split-turn",
+      "first_diff": 89,
+      "n_service": 100,
+      "n_expected": 100
+     },
+     {
+      "qa_id": "beam_100k:conv-1:summarization:0",
+      "status": "split-turn",
+      "first_diff": 96,
+      "n_service": 100,
+      "n_expected": 100
+     },
+     {
+      "qa_id": "beam_100k:conv-20:event_ordering:0",
+      "status": "input-ties",
+      "first_diff": 9,
+      "n_service": 100,
+      "n_expected": 100
+     }
+    ],
+    "beam_1m": [
+     {
+      "qa_id": "beam_1m:conv-6:preference_following:0",
+      "status": "input-ties",
+      "first_diff": 67,
+      "n_service": 100,
+      "n_expected": 100
+     },
+     {
+      "qa_id": "beam_1m:conv-8:temporal_reasoning:0",
+      "status": "input-ties",
+      "first_diff": 35,
+      "n_service": 100,
+      "n_expected": 100
+     }
+    ]
+   }
+  },
+  "off": {
+   "total": {
+    "n": 837,
+    "identical": 832,
+    "ties": 0,
+    "input-ties": 5,
+    "split-turn": 0,
+    "different": 0,
+    "score_mismatch": 4,
+    "content_mismatch": 0
+   },
+   "by_dataset": {
+    "locomo_refined": {
+     "n": 240,
+     "identical": 238,
+     "ties": 0,
+     "input-ties": 2,
+     "split-turn": 0,
+     "different": 0
+    },
+    "longmemeval_s": {
+     "n": 100,
+     "identical": 100,
+     "ties": 0,
+     "input-ties": 0,
+     "split-turn": 0,
+     "different": 0
+    },
+    "beam_100k": {
+     "n": 355,
+     "identical": 354,
+     "ties": 0,
+     "input-ties": 1,
+     "split-turn": 0,
+     "different": 0
+    },
+    "beam_1m": {
+     "n": 142,
+     "identical": 140,
+     "ties": 0,
+     "input-ties": 2,
+     "split-turn": 0,
+     "different": 0
+    }
+   },
+   "non_identical": {
+    "locomo_refined": [
+     {
+      "qa_id": "locomo_refined:conv-49:q39",
+      "status": "input-ties",
+      "first_diff": 83,
+      "n_service": 94,
+      "n_expected": 94
+     },
+     {
+      "qa_id": "locomo_refined:conv-49:q88",
+      "status": "input-ties",
+      "first_diff": 4,
+      "n_service": 100,
+      "n_expected": 100
+     }
+    ],
+    "beam_100k": [
+     {
+      "qa_id": "beam_100k:conv-20:event_ordering:0",
+      "status": "input-ties",
+      "first_diff": 15,
+      "n_service": 100,
+      "n_expected": 100
+     }
+    ],
+    "beam_1m": [
+     {
+      "qa_id": "beam_1m:conv-6:preference_following:0",
+      "status": "input-ties",
+      "first_diff": 67,
+      "n_service": 100,
+      "n_expected": 100
+     },
+     {
+      "qa_id": "beam_1m:conv-8:temporal_reasoning:0",
+      "status": "input-ties",
+      "first_diff": 35,
+      "n_service": 100,
+      "n_expected": 100
+     }
+    ]
+   }
+  }
+ },
+ "off_vs_orig": {
+  "n": 837,
+  "identical": 837,
+  "different": 0,
+  "different_cases": {}
+ },
+ "recall": {
+  "all": {
+   "served_on": 91.26,
+   "served_off": 90.22,
+   "offline_on": 91.26,
+   "offline_off": 90.22,
+   "served_orig": 90.22,
+   "n": 837
+  },
+  "paired_on_minus_off": {
+   "key": "budget32768",
+   "n": 837,
+   "a": 91.26,
+   "b": 90.22,
+   "diff": 1.04,
+   "lo": 0.55,
+   "hi": 1.59
+  },
+  "paired_offline_on_minus_off": {
+   "key": "budget32768",
+   "n": 837,
+   "a": 91.26,
+   "b": 90.22,
+   "diff": 1.04,
+   "lo": 0.55,
+   "hi": 1.59
+  },
+  "by_dataset": {
+   "locomo_refined": {
+    "n": 240,
+    "served_on": 98.35,
+    "served_off": 98.35,
+    "served_orig": 98.35,
+    "offline_on": 98.35,
+    "offline_off": 98.35,
+    "paired_on_minus_off": {
+     "key": "budget32768",
+     "n": 240,
+     "a": 98.35,
+     "b": 98.35,
+     "diff": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    }
+   },
+   "longmemeval_s": {
+    "n": 100,
+    "served_on": 99.75,
+    "served_off": 99.5,
+    "served_orig": 99.5,
+    "offline_on": 99.75,
+    "offline_off": 99.5,
+    "paired_on_minus_off": {
+     "key": "budget32768",
+     "n": 100,
+     "a": 99.75,
+     "b": 99.5,
+     "diff": 0.25,
+     "lo": 0.0,
+     "hi": 0.75
+    }
+   },
+   "beam_100k": {
+    "n": 355,
+    "served_on": 91.51,
+    "served_off": 89.62,
+    "served_orig": 89.62,
+    "offline_on": 91.51,
+    "offline_off": 89.62,
+    "paired_on_minus_off": {
+     "key": "budget32768",
+     "n": 355,
+     "a": 91.51,
+     "b": 89.62,
+     "diff": 1.89,
+     "lo": 0.96,
+     "hi": 2.91
+    }
+   },
+   "beam_1m": {
+    "n": 142,
+    "served_on": 72.69,
+    "served_off": 71.46,
+    "served_orig": 71.46,
+    "offline_on": 72.69,
+    "offline_off": 71.46,
+    "paired_on_minus_off": {
+     "key": "budget32768",
+     "n": 142,
+     "a": 72.69,
+     "b": 71.46,
+     "diff": 1.23,
+     "lo": -0.26,
+     "hi": 3.22
+    }
+   }
+  }
+ }
+}

@@ -76,6 +76,7 @@ class Row:
     said_at: Optional[str]     # TypeDB datetime text, None when the Add had no timestamp
     seq: int
     session: str               # session_key
+    speaker: str = ""          # role of the speaker ("user", "assistant", ...); set only where the prior needs it (S0)
 
     @property
     def prefix(self) -> str:

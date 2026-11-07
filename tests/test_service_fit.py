@@ -66,7 +66,8 @@ def _prepared() -> arms_data.Prepared:
 
 @pytest.fixture(scope="module")
 def fit(tdb: TypeDB, db_factory, tmp_path_factory):
-    r = start_service(tdb, db_factory("fit"), tmp_path_factory.mktemp("fit"), assembly="fit")
+    # the Stage 2 Search (docs/STAGE2.md): the S0 prior (TAM_USERTURN, tests/test_service_prior.py) is pinned off here
+    r = start_service(tdb, db_factory("fit"), tmp_path_factory.mktemp("fit"), assembly="fit", userturn=False)
     for b in ADDS:
         assert r.add(b).status_code == 200
     yield r
@@ -261,7 +262,7 @@ def test_budget_respected(fit, monkeypatch):
 def test_deterministic_across_calls_and_restarts(tdb, fit, tmp_path):
     first = [_search(fit, u, q) for u, q in QUERIES]
     assert [_search(fit, u, q) for u, q in QUERIES] == first
-    other = start_service(tdb, fit.db, tmp_path, assembly="fit")
+    other = start_service(tdb, fit.db, tmp_path, assembly="fit", userturn=False)
     try:
         assert [_search(other, u, q) for u, q in QUERIES] == first
     finally:

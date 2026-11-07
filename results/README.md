@@ -57,6 +57,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/e2c_prereg.json`
 - `next/e2c_table.md`
 - `next/e2c_yield_calibration.json`
+- `next/fv2_answers.json`
+- `next/fv2_audit_counts.json`
+- `next/fv2_detect_test.json`
+- `next/fv2_prereg.json`
+- `next/fv2_report.md`
+- `next/fv2_summary.json`
 - `next/r1_candidate_ceiling.json`
 - `next/r1_latency.json`
 - `next/r1_prereg.json`
@@ -67,6 +73,10 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/r2_prereg.json`
 - `next/r2_results.json`
 - `next/r2_results.md`
+- `next/s0_analysis_32768.json`
+- `next/s0_analysis_8192.json`
+- `next/s0_latency.json`
+- `next/s0_summary.json`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

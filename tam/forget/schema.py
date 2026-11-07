@@ -7,6 +7,8 @@ from tam.config import REPO_ROOT
 from tam.typedb import TypeDB
 
 EXTENSION_PATH = REPO_ROOT / "schema" / "retraction.tql"
+EXTENSION_V2_PATH = REPO_ROOT / "schema" / "retraction_v2.tql"      # FV2: statement spans, hides, closure functions
+MARKER_V2 = "span_id"
 MARKER_ATTRIBUTE = "retraction_kind"   # a database defined by an earlier D1 build lacks retraction_active: recreate it
 
 
@@ -34,3 +36,15 @@ def define_extension(client: TypeDB, database: str, path: Path = EXTENSION_PATH)
     if redefine.strip():
         s += client.query(database, redefine, tx="schema").seconds
     return s
+
+
+def has_extension_v2(client: TypeDB, database: str) -> bool:
+    labels = client.query(database, "match attribute $t; select $t;").column("t")
+    return any(str(x).split(":")[-1] == MARKER_V2 or str(x) == MARKER_V2 for x in labels)
+
+
+def define_extension_v2(client: TypeDB, database: str, path: Path = EXTENSION_V2_PATH) -> float:
+    """Define schema/retraction_v2.tql (needs memory.tql and retraction.tql first). Idempotent. Returns seconds."""
+    if has_extension_v2(client, database):
+        return 0.0
+    return client.query(database, Path(path).read_text(), tx="schema").seconds

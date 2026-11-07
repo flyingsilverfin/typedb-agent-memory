@@ -1,0 +1,134 @@
+# FV2 schema extension: forget the content, not the message (2026-11-07, docs/FV2.md). Defined after
+# schema/memory.tql and schema/retraction.tql (neither is edited), only when the service runs with TAM_FORGET_V2=on.
+#
+# A message is a sequence of *statements* (spans: sentences, list lines, profile-block lines; tam/forget/spans.py). A
+# retraction no longer has to hide whole messages: it hides the spans that state the retracted content, with the
+# reason (the request's target, a restatement elsewhere, a dependent sentence, a memory's support), the tier (hard:
+# hidden from every Search, borderline: hidden only from a Search that engages the retraction, as in D1) and the score
+# that selected it. Search cuts hidden spans out of a message at render time; a message with no surviving span is
+# hidden as a whole by the D1 machinery (a `retracted` link written by the same retraction, which keeps every D1
+# template and its property test unchanged). A span exists in TypeDB only when a retraction touches it.
+#
+# Closure by schema functions, over a retraction's span hides and the memories (E1/E2) that those spans support:
+#   * a memory whose every supporting span is hidden is *unsupported* and goes with the retraction;
+#   * a memory derived from a gone memory goes too (derivation, recursive);
+#   * a message that evidences a gone memory is hidden only at the spans that support it (span_support), not whole.
+# `retraction_closure` returns the memories a retraction takes with it; the service writes the span hides for their
+# support. Revoking the retraction (D1's revocation) switches every hide off, because each hide is read through
+# `retraction_active`.
+
+define
+
+attribute span_id, value string;                # 32 hex: sha256(message id, start, end)
+attribute span_from, value integer;             # character offsets into the stored content (label included)
+attribute span_to, value integer;
+attribute span_ordinal, value integer;
+attribute hide_reason, value string @values("target", "restatement", "dependent", "persona", "memory", "derived", "scope");
+attribute hide_tier, value string @values("hard", "borderline");
+attribute hide_score, value double;
+attribute replacement_text, value string;       # a replace request's new value, rendered in the notice
+
+relation message_span,
+    relates container @card(1),
+    owns span_id @key,
+    owns span_from,
+    owns span_to,
+    owns span_ordinal,
+    plays span_hide:hidden,
+    plays span_support:span;
+
+relation span_hide,
+    relates by @card(1),
+    relates hidden @card(1),
+    owns hide_reason,
+    owns hide_tier,
+    owns hide_score,
+    owns recorded_at;
+
+relation span_support,                          # a memory states what these spans say (E1/E2 write it)
+    relates statement @card(1),
+    relates span @card(1);
+
+entity chat_source,
+    plays message_span:container,
+    plays retraction:cut;
+
+relation retraction,
+    relates cut @card(0..),                     # messages the retraction cuts in part (engagement reads them)
+    owns replacement_text @card(0..1),
+    plays span_hide:by;
+
+entity memory,
+    plays span_support:statement;
+
+# True when a span is hidden at the hard tier by an active retraction.
+fun span_hidden($sp: message_span) -> boolean:
+  match
+      $h isa span_hide, links (hidden: $sp, by: $rt), has hide_tier "hard";
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return check;
+
+# The spans of a message that active retractions cut (hard tier).
+fun cut_spans($m: chat_source) -> { message_span }:
+  match
+      $sp isa message_span, links (container: $m);
+      $h isa span_hide, links (hidden: $sp, by: $rt), has hide_tier "hard";
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+  return { $sp };
+
+# The spans of a message that active retractions have not cut (only spans TypeDB knows: a span nobody touched is not
+# stored, so a message without cut spans lists none here and the service reads its content as a whole).
+fun surviving_spans($m: chat_source) -> { message_span }:
+  match
+      $sp isa message_span, links (container: $m);
+      not {
+          $h isa span_hide, links (hidden: $sp, by: $rt), has hide_tier "hard";
+          not { $rt has retraction_kind "sensitive"; };
+          not { $_ isa revocation, links (revoked: $rt); };
+      };
+  return { $sp };
+
+# A memory is *unsupported* when it has supporting spans and every one of them is cut.
+fun memory_unsupported($mem: memory) -> boolean:
+  match
+      $_ isa span_support, links (statement: $mem, span: $any);
+      not {
+          $_ isa span_support, links (statement: $mem, span: $sp);
+          not {
+              $h isa span_hide, links (hidden: $sp, by: $rt), has hide_tier "hard";
+              not { $rt has retraction_kind "sensitive"; };
+              not { $_ isa revocation, links (revoked: $rt); };
+          };
+      };
+  return check;
+
+# Memories an active retraction takes with it: retracted directly, left without support by its span hides, or derived
+# from such a memory (recursively).
+fun retraction_closure($rt: retraction) -> { memory }:
+  match
+      {
+          $rt links (retracted: $mem);
+          $mem isa memory;
+      } or {
+          $h isa span_hide, links (hidden: $sp, by: $rt), has hide_tier "hard";
+          $_ isa span_support, links (statement: $mem, span: $sp);
+          let $unsup = memory_unsupported($mem);
+          $unsup == true;
+      } or {
+          let $prem in retraction_closure($rt);
+          $_ isa derivation, links (premise: $prem, conclusion: $mem);
+      };
+  return { $mem };
+
+# Every memory of a space that active retractions take with them (the audit's closure column, and the check that a
+# memory-backed Search never returns what a retraction closed over).
+fun closed_memories($space: memory_space) -> { memory }:
+  match
+      $rt isa retraction, links (request: $req);
+      $_ isa ownership, links (owner: $space, owned: $req);
+      not { $rt has retraction_kind "sensitive"; };
+      not { $_ isa revocation, links (revoked: $rt); };
+      let $mem in retraction_closure($rt);
+  return { $mem };

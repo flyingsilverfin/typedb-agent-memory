@@ -217,6 +217,21 @@ next-ranked candidates raises evidence recall at 32k by **+3.31 (+2.53 to +4.16)
 at 32k or 8k. At pool 200 it gives +3.10 with Search p99 at 1.22 times today's. It reads about 20% more tokens, so it
 ships behind a default-off flag until a reader check confirms it helps answers. See [docs/R2.md](docs/R2.md).
 
+**User turns first, shipped (S0, 7 November).** The service now applies the measured "user turns first" prior by
+default (`TAM_USERTURN`; `0` restores the old Search byte for byte). Of 1,674 served Searches, 1,625 match the offline
+arm exactly, 10 differ only in tie order, 39 differ by design (split long turns) and none differ otherwise. Recall
++5.3 at 8k (BEAM 100K 76.2 to 84.4) and +1.0 at 32k, for about 50 ms more at the median. See [docs/S0.md](docs/S0.md).
+
+**Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
+candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
+detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37
+false positives per 10,000 ordinary turns. Retraction now targets statements: spans are TypeDB relations
+(`message_span`, `span_hide`, `span_support`), closure is a recursive schema function, and a message is cut in part
+rather than hidden. On 12 untouched PersonaMem personas, evidence for questions with no forget request stays in the
+prompt 94.9% of the time (D1: 75.0%; a leaner setting 98.1%). But answers still revealed forgotten content in 9 of 17
+probes, as under D1, and a little leakage returns on explicit-forget probes. 6 of 15 pre-registered bars met. See
+[docs/FV2.md](docs/FV2.md) and [the report](results/next/fv2_report.md).
+
 ## Layout
 
 ```

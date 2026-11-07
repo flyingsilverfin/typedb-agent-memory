@@ -39,15 +39,19 @@ import numpy as np
 
 from tam import config
 from tam.schema import define_schema, has_schema
+from tam.service import prior as P
 from tam.service import queries as Q
 from tam.service.assemble import (AML_ANSWER_BUDGET, DEFAULT_ANSWER_BUDGET, ASSEMBLIES, FIT_LADDER, FRAMING_TOKENS, FitResult, OutItem, Row,
                                   SessionLayout, Span, TokenCounter, assemble_fit, assemble_messages, build_spans,
-                                  item_message_ids, public_id, render_time, weighted_rrf)
+                                  item_message_ids, public_id, render_time, single_item, weighted_rrf)
 from tam.service.keywords import KeywordIndex
 from tam.typedb import ServerDied, TypeDB, TypeDBConnectionError, TypeDBError
 from tam.forget import scope as FS
+from tam.forget import scope2 as FS2          # FV2 (docs/FV2.md): statement-level retraction, behind TAM_FORGET_V2
+from tam.forget import spans as SPN
+from tam.forget import detect2 as D2
 from tam.forget.detect import Request as ForgetRequest, classify as classify_request, is_clause
-from tam.forget.schema import define_extension
+from tam.forget.schema import define_extension, define_extension_v2
 
 log = logging.getLogger("tam.service")
 
@@ -119,6 +123,16 @@ def _env_rule():
     return FS.TopicRule.from_json(v)
 
 
+def _env_rule2():
+    """TAM_FORGET_V2_RULE: a JSON object of Rule2 fields (tam/forget/scope2.py), or a path to a file holding one."""
+    v = os.environ.get("TAM_FORGET_V2_RULE", "").strip()
+    if not v:
+        return FS2.DEFAULT_RULE2
+    if not v.startswith("{"):
+        v = Path(v).read_text()
+    return FS2.Rule2.from_json(v)
+
+
 @dataclass
 class ServiceConfig:
     database: str = field(default_factory=lambda: os.environ.get("TAM_DB", "tam"))
@@ -152,6 +166,14 @@ class ServiceConfig:
     check_dry_run: bool = True          # also dry-run every template at startup (uncommitted)
     rebuild_on_mismatch: bool = True    # rebuild the sidecar at startup when its row count differs from TypeDB
     admin: bool = field(default_factory=lambda: os.environ.get("TAM_ADMIN", "") not in ("", "0", "false"))
+    # S0 (docs/S0.md): the "user turns first" prior in the fit assembly's ranking (the offline arm fitw0 + userturn).
+    # Off = Search exactly as before. It is defined for vectors-only fusion (keyword weight 0) and the fit assembly;
+    # otherwise it stays off (the startup report's "userturn"."active"). w / cap: None = the arm's choice for the budget.
+    userturn: bool = field(default_factory=lambda: _env_onoff("TAM_USERTURN", True))
+    userturn_w: Optional[float] = field(default_factory=lambda: _env_float("TAM_USERTURN_W"))
+    userturn_cap: Optional[int] = field(default_factory=lambda: (_env_int("TAM_USERTURN_CAP", 0)
+                                                                 if os.environ.get("TAM_USERTURN_CAP", "").strip()
+                                                                 else None))
     # D1 deletion (docs/D1.md): detect forget / withhold / undo requests at Add time, record them in TypeDB, and make
     # every Search path skip what they hide. Off = the Stage 2 service exactly (no extension, no detector).
     forget: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET", True))
@@ -167,6 +189,14 @@ class ServiceConfig:
                                                                          FS.DEFAULT_NOTICE.notice_cos))
     # Users without an active retraction run the Stage 2 templates unchanged (no per-row visibility check)
     forget_fast_path: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET_FAST_PATH", True))
+    # FV2 (docs/FV2.md): forget the content, not the message. On: requests are read by detector v2 (D1's rules, then a
+    # model-confirmed gate candidate), a retraction hides statements (spans) and what restates them instead of whole
+    # messages, and Search cuts hidden statements out of a message at render time. Off (default) = D1 exactly.
+    forget_v2: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET_V2", False))
+    forget_v2_rule: Any = field(default_factory=lambda: _env_rule2())
+    # where gate candidates are confirmed: "" (none: D1's rules only), a path to a verdict file written by
+    # scripts/fv2_confirm.py, or "ollama" (the chat model, cached; local experiments only)
+    forget_confirm: str = field(default_factory=lambda: os.environ.get("TAM_FORGET_CONFIRM", "").strip())
 
     @property
     def notice_rule(self) -> "FS.NoticeRule":
@@ -178,6 +208,11 @@ class ServiceConfig:
         if self.keyword_weight is not None:
             return float(self.keyword_weight)
         return 1.0 if self.assembly == "msg" else 0.0
+
+    @property
+    def userturn_active(self) -> bool:
+        """The prior applies to the fit assembly over vectors only (the offline arm's definition)."""
+        return self.userturn and self.assembly == "fit" and self.kw_weight == 0
 
     def check_search(self) -> None:
         """Raise ValueError on a Search configuration the service cannot serve as documented."""
@@ -192,6 +227,10 @@ class ServiceConfig:
             raise ValueError("TAM_KEYWORD_N must be >= 1")
         if self.answer_budget < 1:
             raise ValueError("TAM_ANSWER_BUDGET must be >= 1")
+        if self.userturn_w is not None and not (math.isfinite(self.userturn_w) and self.userturn_w > 0):
+            raise ValueError("TAM_USERTURN_W must be a finite number > 0")
+        if self.userturn_cap is not None and self.userturn_cap < 0:
+            raise ValueError("TAM_USERTURN_CAP must be >= 0")
 
     def search_config(self) -> dict[str, Any]:
         return {"assembly": self.assembly, "keyword_weight": self.kw_weight, "recall_n": self.recall_n,
@@ -199,11 +238,22 @@ class ServiceConfig:
                 "framing_tokens": self.framing_tokens,
                 "fit_ladder": list(FIT_LADDER) if self.assembly == "fit" else None}
 
+    def userturn_config(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"enabled": self.userturn, "active": self.userturn_active}
+        if self.userturn_active:   # the parameters for the configured budget (a Search with notices uses its own)
+            out.update(P.params_for_budget(self.answer_budget, self.userturn_w, self.userturn_cap).as_dict())
+        return out
+
     def forget_config(self) -> dict[str, Any]:
         if not self.forget:
             return {"enabled": False}
-        return {"enabled": True, "notice": self.forget_notice, "rule": dataclasses.asdict(self.forget_rule),
-                "engagement": dataclasses.asdict(self.notice_rule), "fast_path": self.forget_fast_path}
+        out = {"enabled": True, "notice": self.forget_notice, "rule": dataclasses.asdict(self.forget_rule),
+               "engagement": dataclasses.asdict(self.notice_rule), "fast_path": self.forget_fast_path}
+        if self.forget_v2:
+            out["v2"] = {"enabled": True, "rule2": dataclasses.asdict(self.forget_v2_rule),
+                         "gate": D2.GATE_VERSION, "confirm_prompt": D2.PROMPT_VERSION,
+                         "confirm": self.forget_confirm or "off"}
+        return out
 
     @property
     def sidecar_path(self) -> Path:
@@ -452,6 +502,7 @@ class MemoryService:
         self.read_slots = threading.BoundedSemaphore(cfg.read_slots)
         self.search_slots = threading.BoundedSemaphore(cfg.search_slots)
         self.metrics = Metrics()
+        self.confirmer = self._make_confirmer() if cfg.forget_v2 else D2.NullConfirmer()
         self.ready = False
         self.startup: dict[str, Any] = {}
         self._health_lock = threading.Lock()
@@ -488,12 +539,17 @@ class MemoryService:
             created = True
         if self.cfg.forget:   # schema/retraction.tql (idempotent: nothing happens when it is there)
             define_extension(self.db, name)
+            if self.cfg.forget_v2:   # schema/retraction_v2.tql (FV2; idempotent)
+                define_extension_v2(self.db, name)
         probe = self._embed(["embedder check"])  # fails fast on a wrong dimension or an unreachable model
         assert probe.shape == (1, Q.DIM)
         temps = None if self.cfg.forget else [t for t in Q.LIBRARY.values() if t.name not in FS.FORGET_TEMPLATES]
+        if self.cfg.forget and self.cfg.forget_v2:   # the v2 templates (not in Q.LIBRARY) need the v2 schema
+            temps = list(Q.LIBRARY.values()) + list(FS2.V2_LIBRARY.values())
         check = Q.check_library(self.db, name, temps, dry_run=self.cfg.check_dry_run)
         info: dict[str, Any] = {"database": name, "created_schema": created, "templates": check,
-                                "search": self.cfg.search_config(), "forget": self.cfg.forget_config()}
+                                "search": self.cfg.search_config(), "forget": self.cfg.forget_config(),
+                "userturn": self.cfg.userturn_config()}
         info["sidecar"] = self._reconcile_sidecar()
         info["seconds"] = round(time.time() - t0, 2)
         self.startup = info
@@ -640,6 +696,17 @@ class MemoryService:
         for i, m in enumerate(req.messages):
             if m.role != "user":
                 continue
+            if self.cfg.forget_v2:   # D1's rules, then a gate candidate confirmed by the model (tam/forget/detect2.py)
+                d2 = D2.classify2(m.content, _naive(m.said_at), self.confirmer)
+                if d2.request is not None:
+                    out.append(_Planned(i, d2.request, replacement=d2.replacement))
+                    self.metrics.inc("forget_detected_" + d2.request.action)
+                    self.metrics.inc("forget_v2_source_" + d2.source)
+                elif d2.candidate:
+                    self.metrics.inc("forget_v2_candidate_unconfirmed")
+                elif d2.undecided:
+                    self.metrics.inc("forget_undecided")
+                continue
             det = classify_request(m.content, _naive(m.said_at))
             if det.request is not None:
                 out.append(_Planned(i, det.request))
@@ -647,6 +714,16 @@ class MemoryService:
             elif det.undecided:
                 self.metrics.inc("forget_undecided")
         return out
+
+    def _make_confirmer(self):
+        spec = self.cfg.forget_confirm
+        if not spec:
+            return D2.NullConfirmer()
+        if spec == "ollama":
+            from tam.tier1.backends import CachedChat, CallCache, OllamaNative
+            return D2.ChatConfirmer(CachedChat(OllamaNative(config.CHAT_MODEL, timeout=900, attempts=3),
+                                               CallCache(config.VAR_DIR / "llm_calls.sqlite")))
+        return D2.CacheConfirmer.load(spec)
 
     def _add_with_retries(self, req: AddRequest, rk: str, mids: list[str], vecs: np.ndarray,
                           fplan: Sequence["_Planned"] = (), info: Optional[dict] = None) -> tuple[str, int]:
@@ -770,7 +847,8 @@ class MemoryService:
         reply right after a request is retracted with it, also when it opens the next Add)."""
         uid = req.user_id
         out: dict[str, Any] = {}
-        resolver = FS.Resolver(self.cfg.forget_rule)
+        v2 = self.cfg.forget_v2
+        resolver = FS2.Resolver2(self.cfg.forget_rule, self.cfg.forget_v2_rule) if v2 else FS.Resolver(self.cfg.forget_rule)
         lead = 0
         while lead < len(req.messages) and req.messages[lead].role == "assistant":
             lead += 1
@@ -790,6 +868,26 @@ class MemoryService:
                     out["revocations"] = out.get("revocations", 0) + 1
                 if not rids:
                     out["restores_without_target"] = out.get("restores_without_target", 0) + 1
+                continue
+            if v2:
+                ack = []
+                j = i + 1
+                while j < len(req.messages) and req.messages[j].role == "assistant":   # its acknowledgement
+                    ack.append(mids[j])
+                    j += 1
+                whole = [mids[i]] if (r.scope == "topic" and (is_clause(r.topic or "") or fr.replacement)) else []
+                res2 = resolver.resolve2(tx, uid, r, mids[i], next_seq + i, m.role, m.name, skey, fr.tv,
+                                         lambda texts: self._embed(list(texts)), ack, whole)
+                rid = resolver.write_retraction2(tx, uid, r, mids[i], res2, now, se=fr.sv)
+                if fr.replacement:
+                    resolver.write_replacement(tx, uid, rid, fr.replacement)
+                out["retractions"] = out.get("retractions", 0) + 1
+                out["hidden"] = out.get("hidden", 0) + len(res2.hard_msgs)
+                out["borderline"] = out.get("borderline", 0) + len(res2.soft_msgs)
+                out["spans_hidden"] = out.get("spans_hidden", 0) + res2.detail.get("spans_hidden", 0)
+                out["spans_borderline"] = out.get("spans_borderline", 0) + res2.detail.get("spans_borderline", 0)
+                out["cut_messages"] = out.get("cut_messages", 0) + len(res2.cut_msgs)
+                out["restated"] = out.get("restated", 0) + res2.detail.get("restated", 0)
                 continue
             res = resolver.resolve(tx, uid, r, mids[i], next_seq + i, m.role, m.name, skey, fr.tv)
             if r.scope == "topic" and is_clause(r.topic or ""):
@@ -833,6 +931,8 @@ class MemoryService:
             if active:
                 hidden, evidence = self._hidden(req.user_id)
                 vis.hidden, vis.ev = hidden | evidence, bool(evidence)
+                if cfg.forget_v2:
+                    vis.spans = self._hidden_spans(req.user_id, active)
             info["forget_active_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         t0 = time.perf_counter()
         vec_rows = self._recall(req.user_id, qv[0], n_vec, vis)
@@ -853,6 +953,8 @@ class MemoryService:
             out: dict = {"data": []}
         elif cfg.assembly == "msg":
             out = self._search_messages(req, fused, info, vis)
+        elif cfg.userturn_active:
+            out = self._search_fit_userturn(req, fused, info, vis)
         else:
             out = self._search_fit(req, fused, info, vis)
         if cfg.forget and not vis.live and not getattr(req, "_rechecked", False):
@@ -862,6 +964,16 @@ class MemoryService:
                 self.metrics.inc("search_forget_recheck")
                 req._rechecked = True   # type: ignore[attr-defined]
                 return self._search(req, info)
+        if cfg.forget_v2 and active and not getattr(req, "_rechecked", False):
+            # FV2: the statements to cut were read before the recall; if a retraction committed (or was revoked) meanwhile
+            # the reply could carry an uncut message, so run again on the new list (the D1 templates already filter
+            # whole messages inside the query)
+            if {a.rid for a in self._active(req.user_id)} != {a.rid for a in active}:
+                self.metrics.inc("search_forget_v2_recheck")
+                req._rechecked = True   # type: ignore[attr-defined]
+                return self._search(req, info)
+        if cfg.admin and req.debug:
+            out["_vector"] = [[r["mid"], float(r["s"])] for r in vec_rows]   # the vector candidates, in rank order
         if cfg.admin and req.debug and cfg.forget:
             out["_forget"] = vis.debug
         return out
@@ -894,6 +1006,41 @@ class MemoryService:
             evidence = set(Q.run(self.db, Q.LIBRARY["hidden_evidence_index"], [{"u": uid}], database=db).column("mid"))
         return hidden, evidence
 
+    def _hidden_spans(self, uid: str, active: list[FS.Active]) -> dict[str, list]:
+        """FV2: the statements active retractions hide, per message (tier and retraction id kept: the borderline tier
+        is cut only for engaged retractions), and the replacement text of replace requests (for the notices)."""
+        db = self.cfg.database
+        with self._slot(self.read_slots, "read"), self._typedb_errors():
+            rows = Q.run(self.db, FS2.V2_LIBRARY["fg2_hidden_spans"], [{"u": uid}], database=db).rows
+            rep = {r["rid"]: r["txt"] for r in Q.run(self.db, FS2.V2_LIBRARY["fg2_replacements"], [{"u": uid}],
+                                                    database=db).rows}
+        for a in active:
+            a.replacement = rep.get(a.rid)
+        out: dict[str, list] = {}
+        for r in rows:
+            out.setdefault(r["mid"], []).append((int(r["a"]), int(r["b"]), r["tier"], r["rid"]))
+        return out
+
+    def _cut(self, vis: "_Vis", mid: str, content: str) -> str:
+        """FV2: the message with the statements hidden for this Search cut out (the hard tier always, the borderline
+        tier of engaged retractions). "" cannot happen for a message the templates returned (a message with no
+        surviving statement is hidden whole); if the union of several retractions left nothing, the label stays with
+        a note that the content was removed and the event is counted."""
+        hs = vis.spans.get(mid)
+        if not hs:
+            return content
+        eng = set(vis.eng_ids)
+        rng = [(a, b) for a, b, tier, rid in hs if tier == "hard" or rid in eng]
+        if not rng:
+            return content
+        out = SPN.cut(content, rng)
+        if out == "":
+            self.metrics.inc("search_v2_empty_cut")
+            return content[:SPN.body_start(content)] + "[removed at the user's request]"
+        if out != content:
+            self.metrics.inc("search_v2_cut")
+        return out
+
     def _active(self, uid: str) -> list[FS.Active]:
         with self._slot(self.read_slots, "read"), self._typedb_errors():
             rows = Q.run(self.db, Q.LIBRARY["fg_active"], [{"u": uid}], database=self.cfg.database).rows
@@ -917,6 +1064,11 @@ class MemoryService:
                     if r.get("best") is not None}
             scope = {r["rid"]: float(r["s"]) for r in Q.run(self.db, Q.LIBRARY["notice_scope"], [{"u": uid}],
                                                              vectors={"q": [qv]}, database=db).rows}
+            if cfg.forget_v2:   # messages a retraction cuts in part count for engagement like messages it hides
+                for r in Q.run(self.db, FS2.V2_LIBRARY["notice_best_cut"], [{"u": uid}], vectors={"q": [qv]},
+                               database=db).rows:
+                    if r.get("best") is not None:
+                        best[r["rid"]] = max(best.get(r["rid"], -2.0), float(r["best"]))
         hidden = set(vis.hidden)
         for a in active:
             a.best, a.scope_cos = best.get(a.rid), scope.get(a.rid)
@@ -929,6 +1081,7 @@ class MemoryService:
         shown = FS.noticed(active, {a.rid for a in eng}, kth_notice, rule)
         vis.hidden = hidden
         ids = [a.rid for a in eng][:FS.N_ENGAGED]
+        vis.eng_ids = tuple(ids)
         if ids:
             with self._slot(self.read_slots, "read"), self._typedb_errors():
                 border = Q.run(self.db, Q.LIBRARY["borderline_index"], [{"u": uid}], database=db).rows
@@ -944,7 +1097,7 @@ class MemoryService:
             vec_rows = self._post_filter(vec_rows, vis)
         if cfg.forget_notice and req.top_k > 1:
             for a in shown[:min(rule.max_items, req.top_k - 1)]:
-                text = FS.notice_text(a.kind, a.scope, a.scope_text, a.said_at, a.name)
+                text = FS.notice_text(a.kind, a.scope, a.scope_text, a.said_at, a.name, a.replacement)
                 created = render_time(a.said_at)[1] if a.said_at else None
                 vis.notices.append(OutItem(FS.notice_id(a.rid), text, 0.0, created, ("ntc", a.rid, text)))
             if vis.notices:
@@ -979,7 +1132,8 @@ class MemoryService:
             info["filtered"] = len(foreign)
         score = dict(fused)
         notices = self._notice_items(vis, score[want[0]] if want else 0.0)
-        items = assemble_messages(((Row(mid, owned[mid]["c"], owned[mid].get("t"), 0, ""), score[mid])
+        items = assemble_messages(((Row(mid, self._cut(vis, mid, owned[mid]["c"]) if vis.spans else owned[mid]["c"],
+                                        owned[mid].get("t"), 0, ""), score[mid])
                                    for mid in want if mid in owned), req.top_k - len(notices))
         info["items"] = len(items) + len(notices)
         data = [it.reply() for it in notices + items]
@@ -1049,6 +1203,88 @@ class MemoryService:
                 d["_members"] = [] if it.id.startswith("ntc_") else self._item_members(it, layouts, index, where)
         return {"data": data}
 
+    def _search_fit_userturn(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict,
+                             vis: Optional["_Vis"] = None) -> dict:
+        """S0: the fit assembler with the "user turns first" prior (tam/service/prior.py, docs/S0.md), the offline arm
+        A2 `fitw0` + `userturn`. All vector candidates are fetched at once with their speaker; the baseline list (the
+        fit assembler on the vector order) gives the reader's prefix; the candidates fused with their user turns are
+        capped against that prefix and assembled. The session walks and window members of both seed sets are fetched
+        together (a seed of the capped list outside both is fetched on its own, which is rare)."""
+        cfg, uid = self.cfg, req.user_id
+        vis = vis or _Vis()
+        assert self.tok is not None, "fit assembly needs the token counter (MemoryService.start)"
+        notices = vis.notices
+        top_k = req.top_k - len(notices)
+        budget = max(1, cfg.answer_budget - sum(self.tok(n) + cfg.framing_tokens for n in notices))
+        p = P.params_for_budget(cfg.answer_budget, cfg.userturn_w, cfg.userturn_cap)
+        timings = {"meta_ms": 0.0}
+        rows = _FusedRows(fused, lambda mids: self._fetch_meta(uid, mids, timings, vis, speaker=True),
+                          first=max(len(fused), 1))
+        cands = rows.head(len(fused))
+        layouts: dict[str, SessionLayout] = {}
+        index: dict[tuple[str, int], str] = {}
+        known: dict[tuple[str, int], Row] = {(r.session, r.seq): r for r, _ in cands}
+        where: dict[str, tuple[str, int]] = {r.mid: (r.session, r.seq) for r, _ in cands}
+        members: dict[tuple[str, int], Row] = {}
+        walk_ms = [0.0]
+
+        def prepare(*seed_lists: Sequence[tuple[Row, float]]) -> None:
+            t0 = time.perf_counter()
+            need = {r.session for sl in seed_lists for r, _ in sl} - set(layouts)
+            if need:
+                lay, idx = self._session_index(uid, need, vis)
+                layouts.update(lay)
+                index.update(idx)
+            spans: list[Span] = []
+            for sl in seed_lists:
+                spans += build_spans([(r.session, layouts[r.session].pos(r.seq), s) for r, s in sl], layouts, top_k)
+            got = self._fetch_members(uid, spans, layouts, index, None, vis, known)
+            members.update(got)
+            known.update(got)
+            where.update({r.mid: k for k, r in got.items()})
+            walk_ms[0] += (time.perf_counter() - t0) * 1000
+
+        def member(sess: str, seq: int) -> Row:
+            r = known.get((sess, seq))
+            if r is None:
+                raise ServiceError("window member (%s, seq %d) was not fetched" % (user_ref(uid), seq))
+            return r
+
+        def item_mids(it: OutItem) -> list[str]:
+            return self._item_members(it, layouts, index, where)
+
+        t0 = time.perf_counter()
+        out = P.rank_with_prior(cands, p, rrf_k=cfg.rrf_k, top_k=top_k, budget=budget, tok=self.tok,
+                                framing=cfg.framing_tokens, prepare=prepare, layouts=layouts, member=member,
+                                item_mids=item_mids)
+        res, base, counts = out.fit, out.base, out.counts
+        self._notice_items(vis, out.top_score)
+        info["windows_ms"] = round(walk_ms[0], 1)
+        info["assemble_ms"] = round((time.perf_counter() - t0) * 1000 - walk_ms[0], 1)
+        info["meta_ms"] = round(timings["meta_ms"], 1)
+        if rows.filtered:
+            self.metrics.inc("search_filtered_ids", rows.filtered)
+            info["filtered"] = rows.filtered
+        # isolation guard: every message an item names was returned by a template that bound this user's space
+        mine = rows.owned | {m.mid for m in members.values()}
+        if any(mid not in mine for it in res.items for mid in item_message_ids(it.id)):
+            raise ServiceError("a Search item of %s names a message outside the user's space" % user_ref(uid))
+        if vis.hidden and any(mid in vis.hidden for it in res.items for mid in item_mids(it)):
+            raise ServiceError("a Search item of %s holds a hidden message" % user_ref(uid))
+        info.update(items=len(res.items) + len(notices), rung=res.seeds, tokens=res.tokens,
+                    windows=sum(1 for it in res.items if it.n_messages > 1), meta_fetches=rows.fetches,
+                    prior={"w": p.w, "cap": p.cap, "candidates": len(cands), "user_turns": out.user_turns,
+                           "base_rung": base.seeds, "new_kept": counts["new"], "moved": counts["moved"]})
+        self.metrics.inc("search_fit_rung_%d" % res.seeds)
+        self.metrics.inc("search_userturn")
+        if not res.fits:
+            self.metrics.inc("search_over_budget")
+        data = [it.reply() for it in notices + res.items]
+        if cfg.admin and req.debug:   # admin harness only: the internal message ids of every item
+            for d, it in zip(data, notices + res.items):
+                d["_members"] = [] if it.id.startswith("ntc_") else item_mids(it)
+        return {"data": data}
+
     @staticmethod
     def _item_members(it: OutItem, layouts: dict[str, SessionLayout], index: dict[tuple[str, int], str],
                       where: dict[str, tuple[str, int]]) -> list[str]:
@@ -1059,11 +1295,13 @@ class MemoryService:
         lay = layouts[sa]
         return [index[(sa, lay.seq(p))] for p in range(lay.pos(qa), lay.pos(qb) + 1)]
 
-    def _fetch_meta(self, uid: str, mids: list[str], timings: dict, vis: Optional["_Vis"] = None) -> dict[str, Row]:
+    def _fetch_meta(self, uid: str, mids: list[str], timings: dict, vis: Optional["_Vis"] = None,
+                    speaker: bool = False) -> dict[str, Row]:
         t0 = time.perf_counter()
         vis = vis or _Vis()
+        tmpl = vis.template("fetch_messages_meta")
         with self._slot(self.read_slots, "read"), self._typedb_errors():
-            res = Q.run(self.db, vis.template("fetch_messages_meta"), [vis.row(u=uid, mid=m) for m in mids],
+            res = Q.run(self.db, P.meta_template(tmpl) if speaker else tmpl, [vis.row(u=uid, mid=m) for m in mids],
                         database=self.cfg.database).rows
         res = self._post_filter(res, vis)
         prefix = _user_prefix(uid)
@@ -1071,7 +1309,8 @@ class MemoryService:
         for r in res:
             if not r["sk"].startswith(prefix):
                 raise ServiceError("session key of %s does not belong to the user" % user_ref(uid))
-            out[r["mid"]] = Row(r["mid"], r["c"], r.get("t"), int(r["s"]), r["sk"])
+            out[r["mid"]] = Row(r["mid"], self._cut(vis, r["mid"], r["c"]) if vis.spans else r["c"], r.get("t"),
+                                int(r["s"]), r["sk"], r.get("spk") or "")
         timings["meta_ms"] += (time.perf_counter() - t0) * 1000
         return out
 
@@ -1105,12 +1344,14 @@ class MemoryService:
         return layouts, index
 
     def _fetch_members(self, uid: str, spans: Sequence[Span], layouts: dict[str, SessionLayout],
-                       index: dict[tuple[str, int], str], rows: "_FusedRows",
-                       vis: Optional["_Vis"] = None) -> dict[tuple[str, int], Row]:
-        """Every message of the given spans, keyed (session key, seq): fused candidates already fetched are reused,
-        the rest come from fetch_messages, which returns only messages the user's space owns."""
+                       index: dict[tuple[str, int], str], rows: Optional["_FusedRows"],
+                       vis: Optional["_Vis"] = None, known: Optional[dict] = None) -> dict[tuple[str, int], Row]:
+        """Every message of the given spans, keyed (session key, seq): fused candidates already fetched are reused
+        (`rows`, or `known` already keyed (session key, seq)), the rest come from fetch_messages, which returns only
+        messages the user's space owns."""
         out: dict[tuple[str, int], Row] = {}
-        known = {(r.session, r.seq): r for r, _ in rows.rows}
+        if known is None:
+            known = {(r.session, r.seq): r for r, _ in rows.rows}
         need: dict[str, tuple[str, int]] = {}
         for sp in spans:
             lay = layouts[sp.session]
@@ -1128,7 +1369,8 @@ class MemoryService:
             res = self._post_filter(res, vis)
             for r in res:
                 sk, sq = need[r["mid"]]
-                out[(sk, sq)] = Row(r["mid"], r["c"], r.get("t"), sq, sk)
+                out[(sk, sq)] = Row(r["mid"], self._cut(vis, r["mid"], r["c"]) if vis.spans else r["c"], r.get("t"),
+                                    sq, sk)
             if len(res) != len(need):
                 raise ServiceError("window of %s came back incomplete" % user_ref(uid))
         return out
@@ -1216,6 +1458,19 @@ class MemoryService:
                 rows = Q.run(self.db, Q.LIBRARY["audit_retractions"], [{"u": uid}], database=db).rows
                 border = {r["rid"]: int(r["n"]) for r in Q.run(self.db, Q.LIBRARY["audit_borderline"], [{"u": uid}],
                                                                 database=db).rows}
+        spans: dict[str, dict[str, int]] = {}
+        cut: dict[str, int] = {}
+        if self.cfg.forget_v2:   # FV2: statements each retraction hides (by reason and tier), messages it cuts in part
+            with self._slot(self.read_slots, "read"), self._typedb_errors():
+                if uid is None:
+                    srows = Q.run(self.db, FS2.V2_LIBRARY["audit_spans_all"], database=db).rows
+                    crows = Q.run(self.db, FS2.V2_LIBRARY["audit_cut_all"], database=db).rows
+                else:
+                    srows = Q.run(self.db, FS2.V2_LIBRARY["audit_spans"], [{"u": uid}], database=db).rows
+                    crows = Q.run(self.db, FS2.V2_LIBRARY["audit_cut"], [{"u": uid}], database=db).rows
+            for r in srows:
+                spans.setdefault(r["rid"], {})["%s/%s" % (r["tier"], r["why"])] = int(r["n"])
+            cut = {r["rid"]: int(r["n"]) for r in crows}
         out = []
         for r in sorted(rows, key=lambda r: (r.get("uk") or "", int(r.get("rs") or 0))):
             out.append({"user_id": r.get("uk"), "retraction_id": r.get("rid"), "kind": r.get("k"),
@@ -1223,7 +1478,9 @@ class MemoryService:
                         "scope_to": r.get("sto"), "rule": r.get("rule"), "request_message": "msg_" + r["rmid"],
                         "request_seq": int(r["rs"]), "request_said_at": r.get("rat"), "recorded_at": r.get("rec"),
                         "hides": int(r.get("hides") or 0), "borderline": border.get(r.get("rid"), 0),
-                        "revoked_by": ("msg_" + r["vmid"]) if r.get("vmid") else None})
+                        "revoked_by": ("msg_" + r["vmid"]) if r.get("vmid") else None,
+                        **({"spans": spans.get(r.get("rid"), {}), "cuts": cut.get(r.get("rid"), 0)}
+                           if self.cfg.forget_v2 else {})})
         if info is not None:
             info["retractions"] = len(out)
         return {"retractions": out}
@@ -1257,6 +1514,8 @@ class _Vis:
     retractions' borderline tiers hidden through $e1..$e4), the hidden message ids for the post-filter, and the
     notice items."""
     live: bool = False
+    spans: dict = field(default_factory=dict)      # FV2: message id -> [(start, end, tier, retraction id)] to cut
+    eng_ids: tuple = ()                            # FV2: engaged retraction ids (their borderline statements are cut)
     ev: bool = False                 # the user has messages hidden as evidence of retracted memories
     eng: dict = field(default_factory=dict)
     hidden: set = field(default_factory=set)
@@ -1283,6 +1542,7 @@ class _Planned:
     sv_index: Optional[int] = None
     tv: Any = None      # the topic phrase with the topic instruction (scores candidates, matches an undo)
     sv: Any = None      # the topic phrase as a document (the retraction's scope_embedding)
+    replacement: Optional[str] = None   # v2: the new value of a replace request (rendered in the notice)
 
 
 def _naive(said_at: Optional[str]) -> Optional[dt.datetime]:

@@ -192,6 +192,14 @@ soak runs. Both share the ranking:
    content, special-token text counted as plain text, plus 4 framing tokens per item. N = 0 is the single-message
    list, returned even when it does not fit (the reader keeps a prefix).
 
+**The user-turn prior (S0, default on).** Memories cite only the user's own turns and those are short next to the
+assistant's replies, so with a small reader budget the role decides what fits. Before step 6, `fit` builds the list the
+service would serve without the prior and takes its reading prefix, fuses the vector candidates with their user turns
+(weighted RRF), keeps at most `cap` messages from outside that prefix in their fused place and moves the rest behind
+it, then runs steps 6 to 8 on the result. It needs every candidate's speaker, so the fused candidates are fetched in
+one batch of up to 200 (`fetch_messages_meta_spk` and its live twins), and the session walk covers the seeds of both
+lists. docs/S0.md has the definition, the parity with the offline arm and the numbers.
+
 **`msg`** fetches content and time for the best `top_k + 16` fused ids (`fetch_messages`, the same post-filter) and
 returns at most `top_k` single messages.
 
@@ -212,6 +220,8 @@ rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/
 | `TAM_RECALL_N` / `--recall-n` | 200 | vector candidates (at most 2,000) |
 | `TAM_KEYWORD_N` / `--keyword-n` | 200 | BM25 candidates |
 | `TAM_ANSWER_BUDGET` / `--answer-budget` | 32,768 | `fit`: the token budget the whole list must fit. AML's reader accepts 117,760, but with the real reader (gpt-4o-mini) a list that fills ~100k tokens scores 5.7 points lower on BEAM 100K than a 32k list (docs/P1.md) |
+| `TAM_USERTURN` | on | `fit` over vectors only (keyword weight 0): rank the user's own turns up before the assembler runs (the "user turns first" prior, docs/S0.md). `0`/`off` restores the Stage 2 Search exactly. Ignored under `msg` and with a keyword weight above 0 |
+| `TAM_USERTURN_W` / `TAM_USERTURN_CAP` | by budget | the prior's RRF weight and new-message cap; default is the offline arm's cross-fitted choice for `TAM_ANSWER_BUDGET` (docs/S0.md) |
 
 `TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
 effective Search configuration under `startup.search`.

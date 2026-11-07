@@ -417,6 +417,7 @@ class Active:
     req_seq: int = 0
     best: Optional[float] = None    # max cosine(query, a retracted message)   (notice_best)
     scope_cos: Optional[float] = None   # cosine(query, scope phrase)          (notice_scope)
+    replacement: Optional[str] = None   # FV2: the new value of a replace request (rendered in the notice)
 
 
 def _relevant(a: Active, kth: Optional[float], cos_min: float) -> bool:
@@ -447,7 +448,15 @@ def noticed(active: Sequence[Active], engaged_ids: set[str], kth_notice: Optiona
 
 # ------------------------------------------------------------------------------------------------ notice
 def notice_text(kind: str, scope: str, scope_text: Optional[str], said_at: Optional[str],
-                name: Optional[str] = None) -> str:
+                name: Optional[str] = None, replacement: Optional[str] = None) -> str:
+    base = _notice_text(kind, scope, scope_text, said_at, name)
+    if replacement and kind != "withhold":   # FV2: the user replaced the forgotten value with a new one
+        base = base[:-1] + "; the current value: %s." % third_person(replacement.strip().rstrip("."))
+    return base
+
+
+def _notice_text(kind: str, scope: str, scope_text: Optional[str], said_at: Optional[str],
+                 name: Optional[str] = None) -> str:
     """The notice line, rendered from a retraction record. Never quotes retracted content: only the user's own scope
     phrase when it names a subject ("my sister's wedding"), nothing when it states a fact ("that I attend rock
     concerts", "that my salary is ..."), or the resolved time expression."""
@@ -847,6 +856,7 @@ class Resolver:
         extra: list[str] = []
         for hook in SUBJECT_HOOKS:   # E1: subject registry (aliases, part-of closure) adds targets
             extra.extend(hook(tx, uid, req, layout))
+        self.last_signals = {"layout": layout, "cos": cos, "hits": hits}   # read by tam.forget.scope2 (FV2)
         return resolve(req, layout, speaker=speaker, name=name, session=session, exclude=exclude, rule=self.rule,
                        cos=cos, hits=hits, time_mids=time_mids, copies=self._copies(tx, uid),
                        near=self._near(tx, uid, rseq), extra_hard=extra)

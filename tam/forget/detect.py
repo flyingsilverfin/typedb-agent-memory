@@ -136,6 +136,8 @@ class Request:
         """What the retraction record stores as its scope text (also embedded for notice relevance)."""
         if self.scope == "topic":
             return self.topic or ""
+        if self.scope == "time" and self.window is not None and self.rule.endswith("event-time"):
+            return "events from " + (self.topic or self.window.label)       # FV2: the period the events happened in
         if self.scope == "time" and self.window is not None:
             return "everything said on " + self.window.label
         if self.scope == "last":

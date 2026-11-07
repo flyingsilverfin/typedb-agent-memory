@@ -1,0 +1,108 @@
+{
+ "audit_by_database": {
+  "v2_pm": {
+   "retractions_with_span_hides": 534,
+   "span_hides": {
+    "hard/target": 6379,
+    "hard/scope": 5375,
+    "hard/dependent": 658,
+    "borderline/target": 625,
+    "hard/restatement": 182,
+    "hard/persona": 10
+   },
+   "messages_cut_in_part": 1539
+  },
+  "v2lean_pm": {
+   "retractions_with_span_hides": 534,
+   "span_hides": {
+    "hard/dependent": 544,
+    "hard/target": 4239,
+    "hard/scope": 5375,
+    "borderline/target": 625,
+    "hard/restatement": 141,
+    "hard/persona": 10
+   },
+   "messages_cut_in_part": 1396
+  },
+  "v2_probes": {
+   "retractions_with_span_hides": 196,
+   "span_hides": {
+    "hard/scope": 30950,
+    "hard/restatement": 8031,
+    "borderline/target": 4875,
+    "hard/dependent": 1502,
+    "hard/target": 19780
+   },
+   "messages_cut_in_part": 2446
+  },
+  "v2lean_probes": {
+   "retractions_with_span_hides": 196,
+   "span_hides": {
+    "hard/restatement": 7758,
+    "hard/dependent": 1430,
+    "borderline/target": 4880,
+    "hard/scope": 30950,
+    "hard/target": 18892
+   },
+   "messages_cut_in_part": 2406
+  }
+ },
+ "d1_recapture_vs_d2_capture": {
+  "items": 68,
+  "identical_ids_and_contents": 68,
+  "note": "TAM_FORGET_V2 off, TAM_USERTURN off, current code, d1_probes/d1_pm"
+ },
+ "ordinary_gate_candidates": {
+  "turns": 417,
+  "distinct_texts": 237,
+  "counts": {
+   "d1": 234466,
+   "d1_gate": 237,
+   "bemula": 36765,
+   "bemula_gate": 180,
+   "bemula_d1_fires": 2
+  },
+  "distinct_texts_by_corpus": {
+   "d1": 147,
+   "bemula": 90
+  }
+ },
+ "mac_time": {
+  "detector_confirmation": {
+   "from": "07:13:59",
+   "to": "07:19:30",
+   "seconds": 331
+  },
+  "reader_v2_arm_44_items": {
+   "from": "07:19:30",
+   "to": "08:07:49",
+   "seconds": 2899
+  },
+  "reader_v2lean_arm_17_items": {
+   "from": "08:07:49",
+   "to": "08:36:11",
+   "seconds": 1702
+  },
+  "judge_61_rows": {
+   "from": "08:36:11",
+   "to": "08:47:46",
+   "seconds": 695
+  },
+  "reader_total_seconds": 4601,
+  "lock_hold_seconds": 5627,
+  "lock_hold_hours": 1.56,
+  "confirm_calls": {
+   "development": 310,
+   "test": 61,
+   "development_seconds": 274,
+   "test_seconds": 56,
+   "source": "var/fv2/logs/confirm_dev.log"
+  },
+  "hours": {
+   "detector_confirmation": 0.09,
+   "reader": 1.28,
+   "judge": 0.19
+  },
+  "note": "clock times UTC 2026-11-07; the earlier first-match computation of reader/judge seconds was wrong and is replaced by this block"
+ }
+}
