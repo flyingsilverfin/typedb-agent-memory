@@ -45,6 +45,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/e2b_parity.json`
 - `next/e2b_prereg.json`
 - `next/e2b_tables.md`
+- `next/e2c_blind.json`
+- `next/e2c_exclusions.json`
+- `next/e2c_metrics.json`
+- `next/e2c_prereg.json`
+- `next/e2c_table.md`
+- `next/e2c_yield_calibration.json`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

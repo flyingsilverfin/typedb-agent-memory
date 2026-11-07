@@ -164,6 +164,7 @@ def main(argv) -> int:
     ap.add_argument("--max-adds", type=int)
     ap.add_argument("--replay-from", default="runs/e1/v5b")
     ap.add_argument("--tag")
+    ap.add_argument("--adds-select", help="JSON file naming the Adds to process per user (E2c); default: every Add")
     ap.add_argument("--stores")
     ap.add_argument("--against")
     a = ap.parse_args(argv)
@@ -171,6 +172,8 @@ def main(argv) -> int:
         return check(a)
     if not (a.users and a.out and a.db):
         ap.error("run needs --users, --out and --db")
+    if a.adds_select:
+        E1.ADDS_SELECT = E1.select_adds(a.adds_select)
     return run(a)
 
 

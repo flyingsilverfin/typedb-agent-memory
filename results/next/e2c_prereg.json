@@ -1,0 +1,43 @@
+{
+ "frozen_at_utc": "2026-11-07T00:59:30Z",
+ "section": "## 1. Pre-registration (docs/E2C.md, 1.0 to 1.9)",
+ "how": "text from the line '## 1. Pre-registration' up to the line before '## 2.' (or the end of the file), with exactly one trailing newline; utf-8; sha256",
+ "sha256": "e1f19420a49c82a5fd2e022a424e827c2696828473d26db3114af0090789b78b",
+ "chars": 16417,
+ "frozen_rule": {
+  "form": "change",
+  "base": "cue",
+  "excl": "yes"
+ },
+ "files_sha256": {
+  "runs/e2c/sample.json": "3ba8dcb031fd2947169cd1ecd30e41a063b7bc0ed704fe8e217d8f1ae1a97896",
+  "runs/e2c/exclusions.json": "7e89a727413702e10a232c147ec1a171691a3926be5ef04d0d8adc86be7e625b",
+  "runs/e2c/yield_calibration.json": "1675b661bfdc840394b540190b5aa8e5ff175d659e22267c67546678a1218b63",
+  "runs/e2b/blind/rubric.md": "3fe4ce3e0ca2dc1d118a29c0eb99d6e48fc50e035778022d51bfbdc0724aab65",
+  "scripts/typed_e1.py": "d2fe2c190a762be7e4f61790e0a9a5277b558e106519573267ee90aa4acec370",
+  "scripts/typed_e2b.py": "7840b3a4c990c5c310253b1e0cf2377d91a4266f35a01dca2e1074e719bbea0a",
+  "scripts/typed_e2c.py": "ca3cac50c203cd9cbb9c796ce7cbc89b9378d11209cf8d55d629352983ad4413",
+  "scripts/typed_e2_blind.py": "3063f5b14d46e99bb0e1d8bd5bb113006e2470265cb19158ed5ea250e2e135fa",
+  "scripts/typed_e2b_blind.py": "0f881904bbd13a9c8e833500f7157fb3933a3f5a83b3facf8b19325acb68fffd",
+  "tam/typed/extract_v5.py": "f719466ff819018bcc488ec4710472137f3038237386cb5c99b5479315e6cca9",
+  "tam/typed/gate.py": "ee24c615cdf7184d017ba2c6f6164574454a9b95f1ddd791cc2c9de25eae0f89",
+  "tam/typed/evidence.py": "ba9c828a93823e01eaa184eb993512f72b156fae0be443573770131581c4456c",
+  "tam/typed/registry.py": "efbf5aa9d2039ad19de82a3bdc499d13a293c54aad17ca527253912c08b1587e",
+  "tam/typed/memstore.py": "61edf0772d4e6d34815d5db4ee23929911d3edab9e7fd4197f7cf89284e1690f",
+  "tam/typed/thing.py": "b23bb4798a8562ad5574181525b7ada123acf0c8159dad02e8751db0b0515180",
+  "tam/typed/links.py": "8579b9aeee5d93cfb6f2af258bdfbcd22955bdba07008f79392406046aa22370",
+  "tam/typed/resolve.py": "7f63719aeb0c24b7d387737a31d861969c80a1977eac0f158260e0c2323ec995",
+  "tam/norm/__init__.py": "d4b7c1021da98be56657644089e2809224e941f1a15a9a7eec3dfaf7b3d2672b",
+  "tam/norm/data.py": "4377bae0a31641f910aa2252a44c0aab4f18a137a8b18a4f7496811784d17df5",
+  "tam/norm/db.py": "3c30566c52117798d56930cf6b230e6af4149292f7dd73eb3927c5eab73a8ad2",
+  "tam/norm/relate.py": "de4ba48f823d564ce34731b71dde3dad63a2a15c40357b636b9f2e9c841d9254",
+  "tam/norm/sim.py": "63252b4c257342de0f93c2c6af89e44f4a1d378e2040092706fc0f6ad66d5fa0",
+  "tam/norm/values.py": "8290d89f90463b20526a7aac02035d00ad378c3a9825f743f7f2a0e09ad352af",
+  "schema/family.tql": "378298274b1a7b905a9309d23f9270354d2767389c60dac7975c0f92329466fb",
+  "schema/links.tql": "c786216ab3cc120ac76daf890f3ae76c4c85d93a1fede02cb3118731b871659d",
+  "schema/memory.tql": "d997f8e44689bb8b96bdf155c442235238456265f2a5c566bfc67cc72af30b53",
+  "schema/registry.tql": "ced8a9daddff6836dcb96b4fbf31e073efb88dd096eb77608e04c15c1e78541d",
+  "schema/retraction.tql": "b6e4dd1d2dbd4ce2d2cba5efea408efe4f68804f00db19f6d0b43ce204d5a7cd"
+ },
+ "note": "scripts/typed_e2c.py is hashed as it is at the freeze (select, yield, exclusions, guard, prereg); the replay, blind-round, scoring and report subcommands are added after the freeze"
+}

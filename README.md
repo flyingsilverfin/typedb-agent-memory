@@ -178,6 +178,14 @@ messages. Hiding the persona's other retractions removed 25% of the evidence for
 and 5 of 17 lost all of it. Retraction has to follow the content (restatements, derived memories, persona text),
 and stop hiding whole messages. See [docs/D2.md](docs/D2.md) and [the report](results/next/d2_report.md).
 
+**Confirming the change-cue rule (E2c, 7 November): no verdict.** The frozen rule from E2b (retire the older memory
+only when the new sentence reports a change or names the old value) was tested on 35 never-used BEAM 1M
+conversations (479 Adds, 2 hours of local model time). It retired only 8 links, below the pre-registered minimum of
+10: 6 of 8 were right (75%, Wilson 41–93%). E1's retire-everything rule on the same candidates was right 13 of 29
+times (45%). The frozen rule avoids 14 of E1's 16 wrong retirements but keeps 6 of its 13 right ones. Default link
+policy from here: never retire on every candidate; retire only on an explicit change cue (unconfirmed), and show
+other candidates as related, not replaced. This closes the extraction track for now. See [docs/E2C.md](docs/E2C.md).
+
 ## Layout
 
 ```

@@ -1,0 +1,656 @@
+{
+ "population": {
+  "users": 35,
+  "E1R": 29,
+  "FR": 8,
+  "FR_and_E1R": 8,
+  "E1R_minus_FR": 21,
+  "REST": 0,
+  "sampled_e1_only": false,
+  "sampled_rest": false,
+  "items": 29,
+  "controls": 10
+ },
+ "n_items": 39,
+ "agreement": {
+  "same_label": 37,
+  "kappa": 0.926,
+  "same_right_wrong_decision_on_pairs": 29,
+  "pairs": 29
+ },
+ "controls": {
+  "n": 10,
+  "matched": {
+   "A": 7,
+   "B": 8
+  },
+  "both_annotators_same_label": 9
+ },
+ "frozen_FR": {
+  "n": 8,
+  "right_stricter": 6,
+  "precision_stricter": 0.75,
+  "wilson95": [
+   0.409,
+   0.929
+  ],
+  "precision_A": 0.75,
+  "precision_B": 0.75,
+  "classes_stricter": {
+   "update": 6,
+   "different": 2
+  },
+  "primary_verdict": "no verdict",
+  "lower_bound_above_50": false
+ },
+ "e1_E1R": {
+  "n": 29,
+  "right_stricter": 13,
+  "precision_stricter": 0.448,
+  "wilson95": [
+   0.284,
+   0.625
+  ],
+  "precision_A": 0.448,
+  "precision_B": 0.448,
+  "classes_stricter": {
+   "update": 13,
+   "different": 12,
+   "contradiction": 2,
+   "addition": 1,
+   "unclear": 1
+  }
+ },
+ "e1_only_E1R_minus_FR": {
+  "n": 21,
+  "right_stricter": 7,
+  "precision_stricter": 0.333,
+  "wilson95": [
+   0.172,
+   0.546
+  ],
+  "precision_A": 0.333,
+  "precision_B": 0.333,
+  "classes_stricter": {
+   "different": 10,
+   "update": 7,
+   "contradiction": 2,
+   "addition": 1,
+   "unclear": 1
+  }
+ },
+ "both_E1R_and_FR": {
+  "n": 8,
+  "right_stricter": 6,
+  "precision_stricter": 0.75,
+  "wilson95": [
+   0.409,
+   0.929
+  ],
+  "precision_A": 0.75,
+  "precision_B": 0.75,
+  "classes_stricter": {
+   "update": 6,
+   "different": 2
+  }
+ },
+ "rest_update_share": {
+  "n": 0
+ },
+ "succession_demoted_E1_picks": {
+  "n": 21,
+  "right_stricter": 7,
+  "precision_stricter": 0.333,
+  "wilson95": [
+   0.172,
+   0.546
+  ],
+  "precision_A": 0.333,
+  "precision_B": 0.333,
+  "classes_stricter": {
+   "different": 10,
+   "update": 7,
+   "contradiction": 2,
+   "addition": 1,
+   "unclear": 1
+  }
+ },
+ "strata_FR": {
+  "ku_adds": {
+   "n": 8,
+   "right_stricter": 6,
+   "precision_stricter": 0.75,
+   "wilson95": [
+    0.409,
+    0.929
+   ],
+   "precision_A": 0.75,
+   "precision_B": 0.75,
+   "classes_stricter": {
+    "update": 6,
+    "different": 2
+   }
+  },
+  "distractor_adds": {
+   "n": 0
+  }
+ },
+ "strata_E1R": {
+  "ku_adds": {
+   "n": 19,
+   "right_stricter": 11,
+   "precision_stricter": 0.579,
+   "wilson95": [
+    0.363,
+    0.769
+   ],
+   "precision_A": 0.579,
+   "precision_B": 0.579,
+   "classes_stricter": {
+    "update": 11,
+    "different": 6,
+    "contradiction": 2
+   }
+  },
+  "distractor_adds": {
+   "n": 10,
+   "right_stricter": 2,
+   "precision_stricter": 0.2,
+   "wilson95": [
+    0.057,
+    0.51
+   ],
+   "precision_A": 0.2,
+   "precision_B": 0.2,
+   "classes_stricter": {
+    "different": 6,
+    "update": 2,
+    "addition": 1,
+    "unclear": 1
+   }
+  }
+ },
+ "share_of_E1_right_kept_by_frozen": {
+  "right_E1R": 13,
+  "kept": 6,
+  "note": "exact when E1R was fully labelled"
+ },
+ "items": {
+  "E001": {
+   "stratum": "control",
+   "known_label": "different",
+   "source": "blind2:Q002",
+   "A": "unclear",
+   "B": "different"
+  },
+  "E002": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-13",
+   "a": "mem0001",
+   "b": "mem0008",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E003": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-10",
+   "a": "mem0004",
+   "b": "mem0012",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E004": {
+   "stratum": "control",
+   "known_label": "addition",
+   "source": "blind:P029",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E005": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-8",
+   "a": "mem0024",
+   "b": "mem0041",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E006": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-22",
+   "a": "mem0016",
+   "b": "mem0018",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E007": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-6",
+   "a": "mem0009",
+   "b": "mem0015",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E008": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-8",
+   "a": "mem0004",
+   "b": "mem0007",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E009": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-7",
+   "a": "mem0028",
+   "b": "mem0040",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E010": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-32",
+   "a": "mem0006",
+   "b": "mem0007",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "contradiction",
+   "B": "contradiction"
+  },
+  "E011": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-26",
+   "a": "mem0008",
+   "b": "mem0011",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "contradiction",
+   "B": "unclear"
+  },
+  "E012": {
+   "stratum": "control",
+   "known_label": "restatement",
+   "source": "blind:P027",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E013": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-19",
+   "a": "mem0009",
+   "b": "mem0036",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E014": {
+   "stratum": "control",
+   "known_label": "update",
+   "source": "blind:P035",
+   "A": "update",
+   "B": "update"
+  },
+  "E015": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-9",
+   "a": "mem0039",
+   "b": "mem0040",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "addition",
+   "B": "addition"
+  },
+  "E016": {
+   "stratum": "control",
+   "known_label": "different",
+   "source": "blind:P015",
+   "A": "different",
+   "B": "different"
+  },
+  "E017": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-9",
+   "a": "mem0029",
+   "b": "mem0052",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E018": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-32",
+   "a": "mem0020",
+   "b": "mem0021",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "unclear",
+   "B": "unclear"
+  },
+  "E019": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-2",
+   "a": "mem0049",
+   "b": "mem0068",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E020": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-17",
+   "a": "mem0004",
+   "b": "mem0005",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E021": {
+   "stratum": "control",
+   "known_label": "update",
+   "source": "blind2:Q011",
+   "A": "update",
+   "B": "update"
+  },
+  "E022": {
+   "stratum": "control",
+   "known_label": "update",
+   "source": "blind:P026",
+   "A": "update",
+   "B": "update"
+  },
+  "E023": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-28",
+   "a": "mem0004",
+   "b": "mem0015",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E024": {
+   "stratum": "control",
+   "known_label": "update",
+   "source": "blind:P021",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E025": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-7",
+   "a": "mem0027",
+   "b": "mem0039",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E026": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-1",
+   "a": "mem0010",
+   "b": "mem0017",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E027": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-3",
+   "a": "mem0023",
+   "b": "mem0028",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E028": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-19",
+   "a": "mem0001",
+   "b": "mem0009",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E029": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-22",
+   "a": "mem0005",
+   "b": "mem0007",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E030": {
+   "stratum": "control",
+   "known_label": "restatement",
+   "source": "blind2:Q003",
+   "A": "restatement",
+   "B": "restatement"
+  },
+  "E031": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-24",
+   "a": "mem0011",
+   "b": "mem0020",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "update",
+   "B": "update"
+  },
+  "E032": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-8",
+   "a": "mem0001",
+   "b": "mem0011",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E033": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-27",
+   "a": "mem0002",
+   "b": "mem0003",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E034": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-9",
+   "a": "mem0016",
+   "b": "mem0029",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E035": {
+   "stratum": "control",
+   "known_label": "addition",
+   "source": "blind:P019",
+   "A": "addition",
+   "B": "addition"
+  },
+  "E036": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-15",
+   "a": "mem0016",
+   "b": "mem0021",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": true,
+   "rest": false,
+   "succession": false,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  },
+  "E037": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-9",
+   "a": "mem0033",
+   "b": "mem0044",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "different",
+   "B": "different"
+  },
+  "E038": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-22",
+   "a": "mem0003",
+   "b": "mem0005",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": false,
+   "A": "different",
+   "B": "different"
+  },
+  "E039": {
+   "stratum": "pair",
+   "user": "beam_1m:conv-29",
+   "a": "mem0004",
+   "b": "mem0005",
+   "rule": "D-quantity",
+   "in_e1": true,
+   "in_fr": false,
+   "rest": false,
+   "succession": true,
+   "ku": true,
+   "A": "update",
+   "B": "update"
+  }
+ }
+}

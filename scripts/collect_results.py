@@ -196,6 +196,12 @@ def main() -> int:
     for src, name in d2:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    e2c = [("e2c/e2c_table.md", "e2c_table.md"), ("e2c/metrics.json", "e2c_metrics.json"),
+           ("e2c/blind/scores.json", "e2c_blind.json"), ("e2c/prereg.json", "e2c_prereg.json"),
+           ("e2c/exclusions.json", "e2c_exclusions.json"), ("e2c/yield_calibration.json", "e2c_yield_calibration.json")]
+    for src, name in e2c:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

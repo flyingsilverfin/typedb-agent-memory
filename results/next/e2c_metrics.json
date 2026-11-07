@@ -1,0 +1,228 @@
+{
+ "frozen_rule": {
+  "form": "change",
+  "base": "cue",
+  "excl": "yes"
+ },
+ "sample": {
+  "n_users": 35,
+  "adds": 479,
+  "model_calls_cached": 479,
+  "prompt_tokens": 2138398,
+  "completion_tokens": 182395,
+  "mac_model_minutes_busy_union": 119.0,
+  "first_call": "2026-11-07T01:14:46",
+  "last_call": "2026-11-07T03:18:48"
+ },
+ "blind": {
+  "population": {
+   "users": 35,
+   "E1R": 29,
+   "FR": 8,
+   "FR_and_E1R": 8,
+   "E1R_minus_FR": 21,
+   "REST": 0,
+   "sampled_e1_only": false,
+   "sampled_rest": false,
+   "items": 29,
+   "controls": 10
+  },
+  "n_items": 39,
+  "agreement": {
+   "same_label": 37,
+   "kappa": 0.926,
+   "same_right_wrong_decision_on_pairs": 29,
+   "pairs": 29
+  },
+  "controls": {
+   "n": 10,
+   "matched": {
+    "A": 7,
+    "B": 8
+   },
+   "both_annotators_same_label": 9
+  },
+  "frozen_FR": {
+   "n": 8,
+   "right_stricter": 6,
+   "precision_stricter": 0.75,
+   "wilson95": [
+    0.409,
+    0.929
+   ],
+   "precision_A": 0.75,
+   "precision_B": 0.75,
+   "classes_stricter": {
+    "update": 6,
+    "different": 2
+   },
+   "primary_verdict": "no verdict",
+   "lower_bound_above_50": false
+  },
+  "e1_E1R": {
+   "n": 29,
+   "right_stricter": 13,
+   "precision_stricter": 0.448,
+   "wilson95": [
+    0.284,
+    0.625
+   ],
+   "precision_A": 0.448,
+   "precision_B": 0.448,
+   "classes_stricter": {
+    "update": 13,
+    "different": 12,
+    "contradiction": 2,
+    "addition": 1,
+    "unclear": 1
+   }
+  },
+  "e1_only_E1R_minus_FR": {
+   "n": 21,
+   "right_stricter": 7,
+   "precision_stricter": 0.333,
+   "wilson95": [
+    0.172,
+    0.546
+   ],
+   "precision_A": 0.333,
+   "precision_B": 0.333,
+   "classes_stricter": {
+    "different": 10,
+    "update": 7,
+    "contradiction": 2,
+    "addition": 1,
+    "unclear": 1
+   }
+  },
+  "both_E1R_and_FR": {
+   "n": 8,
+   "right_stricter": 6,
+   "precision_stricter": 0.75,
+   "wilson95": [
+    0.409,
+    0.929
+   ],
+   "precision_A": 0.75,
+   "precision_B": 0.75,
+   "classes_stricter": {
+    "update": 6,
+    "different": 2
+   }
+  },
+  "rest_update_share": {
+   "n": 0
+  },
+  "succession_demoted_E1_picks": {
+   "n": 21,
+   "right_stricter": 7,
+   "precision_stricter": 0.333,
+   "wilson95": [
+    0.172,
+    0.546
+   ],
+   "precision_A": 0.333,
+   "precision_B": 0.333,
+   "classes_stricter": {
+    "different": 10,
+    "update": 7,
+    "contradiction": 2,
+    "addition": 1,
+    "unclear": 1
+   }
+  },
+  "strata_FR": {
+   "ku_adds": {
+    "n": 8,
+    "right_stricter": 6,
+    "precision_stricter": 0.75,
+    "wilson95": [
+     0.409,
+     0.929
+    ],
+    "precision_A": 0.75,
+    "precision_B": 0.75,
+    "classes_stricter": {
+     "update": 6,
+     "different": 2
+    }
+   },
+   "distractor_adds": {
+    "n": 0
+   }
+  },
+  "strata_E1R": {
+   "ku_adds": {
+    "n": 19,
+    "right_stricter": 11,
+    "precision_stricter": 0.579,
+    "wilson95": [
+     0.363,
+     0.769
+    ],
+    "precision_A": 0.579,
+    "precision_B": 0.579,
+    "classes_stricter": {
+     "update": 11,
+     "different": 6,
+     "contradiction": 2
+    }
+   },
+   "distractor_adds": {
+    "n": 10,
+    "right_stricter": 2,
+    "precision_stricter": 0.2,
+    "wilson95": [
+     0.057,
+     0.51
+    ],
+    "precision_A": 0.2,
+    "precision_B": 0.2,
+    "classes_stricter": {
+     "different": 6,
+     "update": 2,
+     "addition": 1,
+     "unclear": 1
+    }
+   }
+  },
+  "share_of_E1_right_kept_by_frozen": {
+   "right_E1R": 13,
+   "kept": 6,
+   "note": "exact when E1R was fully labelled"
+  }
+ },
+ "true_updates": {
+  "questions": 64,
+  "e1": {
+   "covered": 43,
+   "one_memory_holds_both": 6,
+   "retired": 11,
+   "linked": 11,
+   "retired_and_covered": 11
+  },
+  "change": {
+   "covered": 43,
+   "one_memory_holds_both": 6,
+   "retired": 7,
+   "linked": 11,
+   "retired_and_covered": 7
+  }
+ },
+ "context_e2b_cross_fitted": {
+  "right": 13,
+  "n": 18,
+  "wilson95": [
+   0.491,
+   0.875
+  ]
+ },
+ "context_pooled_with_e2b_not_independent": {
+  "right": 19,
+  "n": 26,
+  "wilson95": [
+   0.539,
+   0.863
+  ]
+ }
+}

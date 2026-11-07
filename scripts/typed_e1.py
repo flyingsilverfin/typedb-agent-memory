@@ -51,6 +51,28 @@ def dataset_of(user_id: str) -> str:
     return user_id.split(":", 1)[0]
 
 
+# E2c: {user_id: [request_id, ...]} = the Adds of a user to process, in processing (time) order. None (E1's runs, every
+# earlier phase) = every Add of the user in platform order. Set by `--adds-select` (a JSON file, see select_adds).
+ADDS_SELECT: dict | None = None
+
+
+# E2c: while this file exists no model call starts (a watcher writes it when another job needs the model). Unset in
+# every earlier phase.
+PAUSE_FILE = os.environ.get("TAM_PAUSE_FILE")
+
+
+def wait_unpaused() -> None:
+    while PAUSE_FILE and os.path.exists(PAUSE_FILE):
+        time.sleep(10)
+
+
+def select_adds(path) -> dict:
+    """Read a selection file: {"users": {user_id: {"adds": [request_id, ...]}}} (or {user_id: [request_id, ...]})."""
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    d = d.get("users", d)
+    return {u: (v["adds"] if isinstance(v, dict) else v) for u, v in d.items()}
+
+
 def load_adds(user_id: str) -> list[dict]:
     path = config.DATA_DIR / "prepared" / dataset_of(user_id) / "adds.jsonl"
     tag = '"user_id": "%s"' % user_id
@@ -61,6 +83,12 @@ def load_adds(user_id: str) -> list[dict]:
                 a = json.loads(line)
                 if a["user_id"] == user_id:
                     out.append(a)
+    if ADDS_SELECT is not None and user_id in ADDS_SELECT:
+        by = {a["request_id"]: a for a in out}
+        missing = [r for r in ADDS_SELECT[user_id] if r not in by]
+        if missing:
+            raise ValueError(f"{user_id}: {len(missing)} selected Adds are not in the prepared data: {missing[:3]}")
+        out = [by[r] for r in ADDS_SELECT[user_id]]
     return out
 
 
@@ -202,6 +230,7 @@ def run_user(user_id: str, a, out: Path, extractor, budget: Budget, db: TypeDB, 
             menu = reg.menu(user_id, me.sid, chunk_user, qvecs)
             lines, mapping = menu_lines(menu, reg.subjects[user_id], store, user_id, qvecs)
             prompt = render_chunk(msgs, lines, name)
+            wait_unpaused()
             if not budget.take():
                 stats["stopped_at"] = ai
                 break
@@ -438,7 +467,11 @@ def main(argv) -> int:
     ap.add_argument("--adopt", type=float, help=f"slot adoption cosine (default {ADOPT})")
     ap.add_argument("--claim", action="store_true", help="skip users another process has claimed (shared out dir)")
     ap.add_argument("--tag", help="summary_<tag>.json instead of summary.json")
+    ap.add_argument("--adds-select", help="JSON file naming the Adds to process per user (E2c); default: every Add")
     a = ap.parse_args(argv)
+    if a.adds_select:
+        global ADDS_SELECT
+        ADDS_SELECT = select_adds(a.adds_select)
     out = Path(a.out)
     if not out.is_absolute():
         out = ROOT / out

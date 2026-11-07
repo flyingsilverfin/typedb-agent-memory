@@ -1,0 +1,40 @@
+{
+ "source": "runs/e2b/stores/e1 (policy-e1 replay of E1's 20 BEAM 100K users; spent), frozen rule {\"form\": \"change\", \"base\": \"cue\", \"excl\": \"yes\"}",
+ "counts": {
+  "ku_questions": 40,
+  "adds_ku": 80,
+  "adds_other": 1000,
+  "cand_other": 79,
+  "e1_other": 76,
+  "cand_ku": 19,
+  "e1_ku": 17,
+  "frozen_ku": 7,
+  "frozen_other": 9
+ },
+ "rates": {
+  "frozen_per_ku_add": 0.0875,
+  "frozen_per_ku_question": 0.175,
+  "frozen_per_other_add": 0.009,
+  "e1_candidates_per_ku_add": 0.2375,
+  "frozen_share_of_candidates_ku": 0.368
+ },
+ "projection": {
+  "sample": {
+   "users": 35,
+   "adds": 479,
+   "ku_adds": 199,
+   "distractor_adds": 280,
+   "ku_questions": 64,
+   "ku_questions_skipped": 6
+  },
+  "expected_retired_add_based": 19.9,
+  "expected_retired_question_based": 13.7,
+  "expected_retired_mid": 16.8,
+  "poisson95_of_mid_rounded": [
+   9.9,
+   27.2
+  ],
+  "ku_adds_needed_for_30": 343,
+  "natural_stream_adds_needed_for_30": 3333
+ }
+}
