@@ -4,6 +4,10 @@ Metrics-only outputs collected from local runs by `scripts/collect_results.py`. 
 model answers and anything quoting dataset text stay out of the repository. See the main README for
 the summary and docs/ for methods. Git history records when each file changed.
 
+- `next/co1_context_diagnostics.json`
+- `next/co1_metrics.json`
+- `next/co1_prereg.json`
+- `next/co1_report.md`
 - `next/d0_forget_baseline.json`
 - `next/d0_forget_baseline.md`
 - `next/d1_forget_heldout.json`
@@ -73,6 +77,14 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/r2_prereg.json`
 - `next/r2_results.json`
 - `next/r2_results.md`
+- `next/rd1_a_diagnosis.json`
+- `next/rd1_a_metrics.json`
+- `next/rd1_a_report.md`
+- `next/rd1_b_metrics.json`
+- `next/rd1_b_report.md`
+- `next/rd1_c_choice.json`
+- `next/rd1_c_metrics.json`
+- `next/rd1_prereg.json`
 - `next/s0_analysis_32768.json`
 - `next/s0_analysis_8192.json`
 - `next/s0_latency.json`

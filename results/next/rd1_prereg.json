@@ -1,0 +1,31 @@
+{
+ "experiment": "RD1",
+ "frozen_section": "docs/RD1.md section 1 (copy: runs/rd1/prereg_section1.md)",
+ "sha256": "98dd39a7b107fbb807dada0a2c189b882f0aff39e1bbb2c89ab47daeacfbef7e",
+ "time_utc": "2026-11-07T01:43:20Z",
+ "answers_read_before": false,
+ "rows_files_present": false,
+ "artifacts_sha256": {
+  "var/rd1/a/questions.jsonl": "93aacea2de1fb33498485211140e499d88532ad2e9e5a8ef69631156eec47287",
+  "var/rd1/a/prompts.jsonl": "83b4c1303bc755a7ee127ab75b806ed973cd8376b172ab571b6251067fc148c1",
+  "var/rd1/a/plan.jsonl": "06028b67b359749464c8c2dcca216332510a43cddf0b5891a655cccdd85056d4",
+  "runs/rd1/a_build.json": "021fedd969b94940af2d4543edacaef04def0bcc8ddeda9b0279b735db442491",
+  "runs/rd1/b_sample.json": "808d2122b27cacce835442f1c26002a548f6e648da7c1d57eb99b33fe06b947b",
+  "runs/rd1/b_order.json": "73fa515a3228e5186378a047dd6281bac84931707d4bf13e64c5e6e7aa761f6d",
+  "runs/rd1/b_static.json": "7e829357b4a373beba605e75b4140bf4f04cbd93b3d7936260e93fe2b460e735",
+  "var/rd1/b/contexts.jsonl": "ade0973b2956eb6d9747bfee4af8f4746dd6a75d2e750ace6ee47698a40322f6",
+  "runs/rd1/c_folds.json": "2f642647a1dae84ac54777566ac824fb15be7075817677a4c2d9e7fa9f1f8d45",
+  "runs/rd1/c_baselines.json": "e6562d170211a913713b267ce77979147d3808ef0d8c20ccc5b266bb6d24cb48",
+  "var/rd1/c/prompts.jsonl": "3bbd59a8016bab0bed8d842ac8b15c4a8bdc73350dcb869a915b16f44c929a45",
+  "scripts/rd1_a.py": "186d0cf928f486afc534754979038bf05e421e2cf6e72113c5fe1d806ba119bc",
+  "scripts/rd1_b.py": "c41dcfc940571e32270651a835cdf04bf97492a94e641eba46ad7be806ea99ae",
+  "scripts/rd1_c.py": "ff4b395dc1763a7fde437f18af7b09225757b0c81b729df633bbaf8ef0e3ab1a",
+  "tam/rd1/fc.py": "114e734f9d9af2e15831498eeff62f17f83297649a97ace32e0daed7786768bf",
+  "tam/rd1/render_links.py": "20ba95811b392164881a51578ee25c297aeed87715ecf7919b17219d539df8d8",
+  "tam/rd1/b_design.py": "a7a7189e280ca99a05d9fad20471dc38605ee0f7cb811259f5b6472d4fd0049f",
+  "tam/rd1/b_run.py": "b4beeb830afae2318498e37f0404196efdcb7d2b23ffc0355f1c41234b40ce81",
+  "tam/rd1/b_static.py": "64fea52a5f1ee731fd3557263635fdc71d317e6c44f6ca6d8cc33e596cf9353f",
+  "tam/rd1/select.py": "764068772c8e2700953b4f7039f8739cbbe42dac8cf82396e42867dc06a529d1",
+  "data/rd1_mab/Conflict_Resolution.parquet": "24d5c3f09ce0ce15625cb9f8a98f44f0d864ca6c94d7b4ad04eb697ca3a5ff45"
+ }
+}

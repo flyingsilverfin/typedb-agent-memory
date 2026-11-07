@@ -1,0 +1,2138 @@
+{
+ "variant": "V2",
+ "choice": {
+  "variant": "V2",
+  "dev_exactly_latest": {
+   "V1": {
+    "k": 11,
+    "n": 40,
+    "rate": 0.275
+   },
+   "V2": {
+    "k": 17,
+    "n": 40,
+    "rate": 0.425
+   }
+  },
+  "rule": "higher DEV exactly-latest; tie -> V1"
+ },
+ "reader": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "chat_calls_at_search_time": 1,
+ "dev": {
+  "n_pairs": 40,
+  "n_users": 10,
+  "exactly_latest": {
+   "all": {
+    "method": {
+     "k": 17,
+     "n": 40,
+     "rate": 0.425
+    },
+    "b1": {
+     "k": 11,
+     "n": 40,
+     "rate": 0.275
+    },
+    "b2": {
+     "k": 11,
+     "n": 40,
+     "rate": 0.275
+    },
+    "latest15": {
+     "k": 0,
+     "n": 40,
+     "rate": 0.0
+    },
+    "top1": {
+     "k": 12,
+     "n": 40,
+     "rate": 0.3
+    },
+    "oracle15": {
+     "k": 35,
+     "n": 40,
+     "rate": 0.875
+    }
+   },
+   "knowledge_update": {
+    "method": {
+     "k": 7,
+     "n": 20,
+     "rate": 0.35
+    },
+    "b1": {
+     "k": 6,
+     "n": 20,
+     "rate": 0.3
+    },
+    "b2": {
+     "k": 7,
+     "n": 20,
+     "rate": 0.35
+    },
+    "latest15": {
+     "k": 0,
+     "n": 20,
+     "rate": 0.0
+    },
+    "top1": {
+     "k": 6,
+     "n": 20,
+     "rate": 0.3
+    },
+    "oracle15": {
+     "k": 18,
+     "n": 20,
+     "rate": 0.9
+    }
+   },
+   "contradiction": {
+    "method": {
+     "k": 10,
+     "n": 20,
+     "rate": 0.5
+    },
+    "b1": {
+     "k": 5,
+     "n": 20,
+     "rate": 0.25
+    },
+    "b2": {
+     "k": 4,
+     "n": 20,
+     "rate": 0.2
+    },
+    "latest15": {
+     "k": 0,
+     "n": 20,
+     "rate": 0.0
+    },
+    "top1": {
+     "k": 6,
+     "n": 20,
+     "rate": 0.3
+    },
+    "oracle15": {
+     "k": 17,
+     "n": 20,
+     "rate": 0.85
+    }
+   }
+  },
+  "any_selected_cites_side_b": {
+   "all": {
+    "any_selected_cites_b": {
+     "k": 22,
+     "n": 40,
+     "rate": 0.55
+    }
+   },
+   "knowledge_update": {
+    "any_selected_cites_b": {
+     "k": 10,
+     "n": 20,
+     "rate": 0.5
+    }
+   },
+   "contradiction": {
+    "any_selected_cites_b": {
+     "k": 12,
+     "n": 20,
+     "rate": 0.6
+    }
+   }
+  },
+  "selection": {
+   "mean_set_size": 1.7,
+   "empty_fallback": 3,
+   "size_by_kind": {
+    "knowledge_update": 1.55,
+    "contradiction": 1.85
+   },
+   "length_cut_replies": 0
+  },
+  "exactly_latest_ordered_pairs_only": {
+   "method": {
+    "k": 15,
+    "n": 37,
+    "rate": 0.4054
+   },
+   "b1": {
+    "k": 9,
+    "n": 37,
+    "rate": 0.2432
+   },
+   "b2": {
+    "k": 9,
+    "n": 37,
+    "rate": 0.2432
+   },
+   "latest15": {
+    "k": 0,
+    "n": 37,
+    "rate": 0.0
+   },
+   "note": "descriptive: pairs whose side_b has a later stream message than side_a (drops same-message, side_b-earlier, empty-side_b pairs)",
+   "n_pairs": 37
+  },
+  "better_baseline_on_this_fold": "b1",
+  "paired_difference_method_minus": {
+   "better_baseline": {
+    "users": {
+     "diff": 0.15,
+     "ci95": [
+      0.0,
+      0.3
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": 0.15,
+     "ci95": [
+      0.0,
+      0.3
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   },
+   "b1": {
+    "users": {
+     "diff": 0.15,
+     "ci95": [
+      0.0,
+      0.3
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": 0.15,
+     "ci95": [
+      0.0,
+      0.3
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   },
+   "b2": {
+    "users": {
+     "diff": 0.15,
+     "ci95": [
+      -0.025,
+      0.35
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": 0.15,
+     "ci95": [
+      -0.025,
+      0.325
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   },
+   "latest15": {
+    "users": {
+     "diff": 0.425,
+     "ci95": [
+      0.275,
+      0.55
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": 0.425,
+     "ci95": [
+      0.275,
+      0.575
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   }
+  },
+  "paired_difference_by_kind": {
+   "knowledge_update": {
+    "better_baseline": {
+     "users": {
+      "diff": 0.05,
+      "ci95": [
+       -0.15,
+       0.25
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.05,
+      "ci95": [
+       -0.2,
+       0.3
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b1": {
+     "users": {
+      "diff": 0.05,
+      "ci95": [
+       -0.15,
+       0.25
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.05,
+      "ci95": [
+       -0.2,
+       0.3
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b2": {
+     "users": {
+      "diff": 0.0,
+      "ci95": [
+       -0.25,
+       0.3
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.0,
+      "ci95": [
+       -0.25,
+       0.25
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    }
+   },
+   "contradiction": {
+    "better_baseline": {
+     "users": {
+      "diff": 0.25,
+      "ci95": [
+       0.1,
+       0.4
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.25,
+      "ci95": [
+       0.1,
+       0.45
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b1": {
+     "users": {
+      "diff": 0.25,
+      "ci95": [
+       0.1,
+       0.4
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.25,
+      "ci95": [
+       0.1,
+       0.45
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b2": {
+     "users": {
+      "diff": 0.3,
+      "ci95": [
+       0.1,
+       0.5
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.3,
+      "ci95": [
+       0.05,
+       0.55
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    }
+   }
+  },
+  "bar": {
+   "rule": "method >= better baseline + 15 points",
+   "method": 0.425,
+   "better_baseline_rate": 0.275,
+   "margin": 0.15,
+   "met": true
+  },
+  "note": "the fold the variant was chosen on: optimistic for the method"
+ },
+ "dev_both_variants": {
+  "V1": {
+   "all": {
+    "method": {
+     "k": 11,
+     "n": 40,
+     "rate": 0.275
+    }
+   },
+   "knowledge_update": {
+    "method": {
+     "k": 5,
+     "n": 20,
+     "rate": 0.25
+    }
+   },
+   "contradiction": {
+    "method": {
+     "k": 6,
+     "n": 20,
+     "rate": 0.3
+    }
+   }
+  },
+  "V2": {
+   "all": {
+    "method": {
+     "k": 17,
+     "n": 40,
+     "rate": 0.425
+    }
+   },
+   "knowledge_update": {
+    "method": {
+     "k": 7,
+     "n": 20,
+     "rate": 0.35
+    }
+   },
+   "contradiction": {
+    "method": {
+     "k": 10,
+     "n": 20,
+     "rate": 0.5
+    }
+   }
+  }
+ },
+ "report": {
+  "n_pairs": 40,
+  "n_users": 10,
+  "exactly_latest": {
+   "all": {
+    "method": {
+     "k": 13,
+     "n": 40,
+     "rate": 0.325
+    },
+    "b1": {
+     "k": 15,
+     "n": 40,
+     "rate": 0.375
+    },
+    "b2": {
+     "k": 15,
+     "n": 40,
+     "rate": 0.375
+    },
+    "latest15": {
+     "k": 2,
+     "n": 40,
+     "rate": 0.05
+    },
+    "top1": {
+     "k": 15,
+     "n": 40,
+     "rate": 0.375
+    },
+    "oracle15": {
+     "k": 34,
+     "n": 40,
+     "rate": 0.85
+    }
+   },
+   "knowledge_update": {
+    "method": {
+     "k": 5,
+     "n": 20,
+     "rate": 0.25
+    },
+    "b1": {
+     "k": 6,
+     "n": 20,
+     "rate": 0.3
+    },
+    "b2": {
+     "k": 7,
+     "n": 20,
+     "rate": 0.35
+    },
+    "latest15": {
+     "k": 2,
+     "n": 20,
+     "rate": 0.1
+    },
+    "top1": {
+     "k": 6,
+     "n": 20,
+     "rate": 0.3
+    },
+    "oracle15": {
+     "k": 17,
+     "n": 20,
+     "rate": 0.85
+    }
+   },
+   "contradiction": {
+    "method": {
+     "k": 8,
+     "n": 20,
+     "rate": 0.4
+    },
+    "b1": {
+     "k": 9,
+     "n": 20,
+     "rate": 0.45
+    },
+    "b2": {
+     "k": 8,
+     "n": 20,
+     "rate": 0.4
+    },
+    "latest15": {
+     "k": 0,
+     "n": 20,
+     "rate": 0.0
+    },
+    "top1": {
+     "k": 9,
+     "n": 20,
+     "rate": 0.45
+    },
+    "oracle15": {
+     "k": 17,
+     "n": 20,
+     "rate": 0.85
+    }
+   }
+  },
+  "any_selected_cites_side_b": {
+   "all": {
+    "any_selected_cites_b": {
+     "k": 16,
+     "n": 40,
+     "rate": 0.4
+    }
+   },
+   "knowledge_update": {
+    "any_selected_cites_b": {
+     "k": 7,
+     "n": 20,
+     "rate": 0.35
+    }
+   },
+   "contradiction": {
+    "any_selected_cites_b": {
+     "k": 9,
+     "n": 20,
+     "rate": 0.45
+    }
+   }
+  },
+  "selection": {
+   "mean_set_size": 2.0,
+   "empty_fallback": 4,
+   "size_by_kind": {
+    "knowledge_update": 1.75,
+    "contradiction": 2.25
+   },
+   "length_cut_replies": 0
+  },
+  "exactly_latest_ordered_pairs_only": {
+   "method": {
+    "k": 13,
+    "n": 35,
+    "rate": 0.3714
+   },
+   "b1": {
+    "k": 12,
+    "n": 35,
+    "rate": 0.3429
+   },
+   "b2": {
+    "k": 13,
+    "n": 35,
+    "rate": 0.3714
+   },
+   "latest15": {
+    "k": 2,
+    "n": 35,
+    "rate": 0.0571
+   },
+   "note": "descriptive: pairs whose side_b has a later stream message than side_a (drops same-message, side_b-earlier, empty-side_b pairs)",
+   "n_pairs": 35
+  },
+  "better_baseline_on_this_fold": "b1",
+  "paired_difference_method_minus": {
+   "better_baseline": {
+    "users": {
+     "diff": -0.05,
+     "ci95": [
+      -0.3,
+      0.2
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": -0.05,
+     "ci95": [
+      -0.275,
+      0.175
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   },
+   "b1": {
+    "users": {
+     "diff": -0.05,
+     "ci95": [
+      -0.3,
+      0.2
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": -0.05,
+     "ci95": [
+      -0.275,
+      0.175
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   },
+   "b2": {
+    "users": {
+     "diff": -0.05,
+     "ci95": [
+      -0.275,
+      0.15
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": -0.05,
+     "ci95": [
+      -0.25,
+      0.15
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   },
+   "latest15": {
+    "users": {
+     "diff": 0.275,
+     "ci95": [
+      0.125,
+      0.45
+     ],
+     "resamples": 10000,
+     "by": "users",
+     "seed": 0
+    },
+    "pairs": {
+     "diff": 0.275,
+     "ci95": [
+      0.125,
+      0.425
+     ],
+     "resamples": 10000,
+     "by": "pairs",
+     "seed": 0
+    }
+   }
+  },
+  "paired_difference_by_kind": {
+   "knowledge_update": {
+    "better_baseline": {
+     "users": {
+      "diff": -0.05,
+      "ci95": [
+       -0.25,
+       0.15
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": -0.05,
+      "ci95": [
+       -0.3,
+       0.2
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b1": {
+     "users": {
+      "diff": -0.05,
+      "ci95": [
+       -0.25,
+       0.15
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": -0.05,
+      "ci95": [
+       -0.3,
+       0.2
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b2": {
+     "users": {
+      "diff": -0.1,
+      "ci95": [
+       -0.3,
+       0.15
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": -0.1,
+      "ci95": [
+       -0.35,
+       0.15
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    }
+   },
+   "contradiction": {
+    "better_baseline": {
+     "users": {
+      "diff": -0.05,
+      "ci95": [
+       -0.5,
+       0.4
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": -0.05,
+      "ci95": [
+       -0.4,
+       0.3
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b1": {
+     "users": {
+      "diff": -0.05,
+      "ci95": [
+       -0.5,
+       0.4
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": -0.05,
+      "ci95": [
+       -0.4,
+       0.3
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    },
+    "b2": {
+     "users": {
+      "diff": 0.0,
+      "ci95": [
+       -0.4,
+       0.4
+      ],
+      "resamples": 10000,
+      "by": "users",
+      "seed": 0
+     },
+     "pairs": {
+      "diff": 0.0,
+      "ci95": [
+       -0.3,
+       0.3
+      ],
+      "resamples": 10000,
+      "by": "pairs",
+      "seed": 0
+     }
+    }
+   }
+  },
+  "bar": {
+   "rule": "method >= better baseline + 15 points",
+   "method": 0.325,
+   "better_baseline_rate": 0.375,
+   "margin": -0.05,
+   "met": false
+  },
+  "by_user_group": {
+   "clean": {
+    "n_pairs": 12,
+    "share_of_report_pairs": 0.3,
+    "exactly_latest": {
+     "method": {
+      "k": 3,
+      "n": 12,
+      "rate": 0.25
+     },
+     "b1": {
+      "k": 8,
+      "n": 12,
+      "rate": 0.6667
+     },
+     "b2": {
+      "k": 6,
+      "n": 12,
+      "rate": 0.5
+     },
+     "latest15": {
+      "k": 0,
+      "n": 12,
+      "rate": 0.0
+     },
+     "oracle15": {
+      "k": 12,
+      "n": 12,
+      "rate": 1.0
+     }
+    },
+    "users": [
+     4,
+     9,
+     10
+    ]
+   },
+   "excluded": {
+    "n_pairs": 28,
+    "share_of_report_pairs": 0.7,
+    "exactly_latest": {
+     "method": {
+      "k": 10,
+      "n": 28,
+      "rate": 0.3571
+     },
+     "b1": {
+      "k": 7,
+      "n": 28,
+      "rate": 0.25
+     },
+     "b2": {
+      "k": 9,
+      "n": 28,
+      "rate": 0.3214
+     },
+     "latest15": {
+      "k": 2,
+      "n": 28,
+      "rate": 0.0714
+     },
+     "oracle15": {
+      "k": 22,
+      "n": 28,
+      "rate": 0.7857
+     }
+    },
+    "users": [
+     1,
+     3,
+     5,
+     11,
+     15,
+     17,
+     19
+    ]
+   }
+  }
+ },
+ "pairs": [
+  {
+   "qa_id": "beam_100k:conv-2:knowledge_update:0",
+   "user": "beam_100k:conv-2",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0029"
+  },
+  {
+   "qa_id": "beam_100k:conv-2:knowledge_update:1",
+   "user": "beam_100k:conv-2",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0122"
+  },
+  {
+   "qa_id": "beam_100k:conv-2:contradiction_resolution:0",
+   "user": "beam_100k:conv-2",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0052"
+  },
+  {
+   "qa_id": "beam_100k:conv-2:contradiction_resolution:1",
+   "user": "beam_100k:conv-2",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 4,
+   "empty_fallback": false,
+   "returned_mid": "mem0146"
+  },
+  {
+   "qa_id": "beam_100k:conv-6:knowledge_update:0",
+   "user": "beam_100k:conv-6",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0066"
+  },
+  {
+   "qa_id": "beam_100k:conv-6:knowledge_update:1",
+   "user": "beam_100k:conv-6",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0141"
+  },
+  {
+   "qa_id": "beam_100k:conv-6:contradiction_resolution:0",
+   "user": "beam_100k:conv-6",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 4,
+   "empty_fallback": false,
+   "returned_mid": "mem0069"
+  },
+  {
+   "qa_id": "beam_100k:conv-6:contradiction_resolution:1",
+   "user": "beam_100k:conv-6",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0069"
+  },
+  {
+   "qa_id": "beam_100k:conv-7:knowledge_update:0",
+   "user": "beam_100k:conv-7",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0060"
+  },
+  {
+   "qa_id": "beam_100k:conv-7:knowledge_update:1",
+   "user": "beam_100k:conv-7",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0120"
+  },
+  {
+   "qa_id": "beam_100k:conv-7:contradiction_resolution:0",
+   "user": "beam_100k:conv-7",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 4,
+   "empty_fallback": false,
+   "returned_mid": "mem0101"
+  },
+  {
+   "qa_id": "beam_100k:conv-7:contradiction_resolution:1",
+   "user": "beam_100k:conv-7",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0097"
+  },
+  {
+   "qa_id": "beam_100k:conv-8:knowledge_update:0",
+   "user": "beam_100k:conv-8",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0072"
+  },
+  {
+   "qa_id": "beam_100k:conv-8:knowledge_update:1",
+   "user": "beam_100k:conv-8",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0160"
+  },
+  {
+   "qa_id": "beam_100k:conv-8:contradiction_resolution:0",
+   "user": "beam_100k:conv-8",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0047"
+  },
+  {
+   "qa_id": "beam_100k:conv-8:contradiction_resolution:1",
+   "user": "beam_100k:conv-8",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0088"
+  },
+  {
+   "qa_id": "beam_100k:conv-12:knowledge_update:0",
+   "user": "beam_100k:conv-12",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0223"
+  },
+  {
+   "qa_id": "beam_100k:conv-12:knowledge_update:1",
+   "user": "beam_100k:conv-12",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0169"
+  },
+  {
+   "qa_id": "beam_100k:conv-12:contradiction_resolution:0",
+   "user": "beam_100k:conv-12",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0059"
+  },
+  {
+   "qa_id": "beam_100k:conv-12:contradiction_resolution:1",
+   "user": "beam_100k:conv-12",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0119"
+  },
+  {
+   "qa_id": "beam_100k:conv-13:knowledge_update:0",
+   "user": "beam_100k:conv-13",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0191"
+  },
+  {
+   "qa_id": "beam_100k:conv-13:knowledge_update:1",
+   "user": "beam_100k:conv-13",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 4,
+   "empty_fallback": false,
+   "returned_mid": "mem0216"
+  },
+  {
+   "qa_id": "beam_100k:conv-13:contradiction_resolution:0",
+   "user": "beam_100k:conv-13",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0040"
+  },
+  {
+   "qa_id": "beam_100k:conv-13:contradiction_resolution:1",
+   "user": "beam_100k:conv-13",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0076"
+  },
+  {
+   "qa_id": "beam_100k:conv-14:knowledge_update:0",
+   "user": "beam_100k:conv-14",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0140"
+  },
+  {
+   "qa_id": "beam_100k:conv-14:knowledge_update:1",
+   "user": "beam_100k:conv-14",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0159"
+  },
+  {
+   "qa_id": "beam_100k:conv-14:contradiction_resolution:0",
+   "user": "beam_100k:conv-14",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0032"
+  },
+  {
+   "qa_id": "beam_100k:conv-14:contradiction_resolution:1",
+   "user": "beam_100k:conv-14",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0116"
+  },
+  {
+   "qa_id": "beam_100k:conv-16:knowledge_update:0",
+   "user": "beam_100k:conv-16",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0181"
+  },
+  {
+   "qa_id": "beam_100k:conv-16:knowledge_update:1",
+   "user": "beam_100k:conv-16",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0212"
+  },
+  {
+   "qa_id": "beam_100k:conv-16:contradiction_resolution:0",
+   "user": "beam_100k:conv-16",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0011"
+  },
+  {
+   "qa_id": "beam_100k:conv-16:contradiction_resolution:1",
+   "user": "beam_100k:conv-16",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0096"
+  },
+  {
+   "qa_id": "beam_100k:conv-18:knowledge_update:0",
+   "user": "beam_100k:conv-18",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0149"
+  },
+  {
+   "qa_id": "beam_100k:conv-18:knowledge_update:1",
+   "user": "beam_100k:conv-18",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0169"
+  },
+  {
+   "qa_id": "beam_100k:conv-18:contradiction_resolution:0",
+   "user": "beam_100k:conv-18",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0300"
+  },
+  {
+   "qa_id": "beam_100k:conv-18:contradiction_resolution:1",
+   "user": "beam_100k:conv-18",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0143"
+  },
+  {
+   "qa_id": "beam_100k:conv-20:knowledge_update:0",
+   "user": "beam_100k:conv-20",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0043"
+  },
+  {
+   "qa_id": "beam_100k:conv-20:knowledge_update:1",
+   "user": "beam_100k:conv-20",
+   "kind": "knowledge_update",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0043"
+  },
+  {
+   "qa_id": "beam_100k:conv-20:contradiction_resolution:0",
+   "user": "beam_100k:conv-20",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0045"
+  },
+  {
+   "qa_id": "beam_100k:conv-20:contradiction_resolution:1",
+   "user": "beam_100k:conv-20",
+   "kind": "contradiction",
+   "fold": "dev",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0166"
+  },
+  {
+   "qa_id": "beam_100k:conv-1:knowledge_update:0",
+   "user": "beam_100k:conv-1",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 4,
+   "empty_fallback": false,
+   "returned_mid": "mem0190"
+  },
+  {
+   "qa_id": "beam_100k:conv-1:knowledge_update:1",
+   "user": "beam_100k:conv-1",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": true,
+   "b1": true,
+   "b2": true,
+   "latest15": true,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0188"
+  },
+  {
+   "qa_id": "beam_100k:conv-1:contradiction_resolution:0",
+   "user": "beam_100k:conv-1",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0080"
+  },
+  {
+   "qa_id": "beam_100k:conv-1:contradiction_resolution:1",
+   "user": "beam_100k:conv-1",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0111"
+  },
+  {
+   "qa_id": "beam_100k:conv-3:knowledge_update:0",
+   "user": "beam_100k:conv-3",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0010"
+  },
+  {
+   "qa_id": "beam_100k:conv-3:knowledge_update:1",
+   "user": "beam_100k:conv-3",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": true,
+   "latest15": true,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0019"
+  },
+  {
+   "qa_id": "beam_100k:conv-3:contradiction_resolution:0",
+   "user": "beam_100k:conv-3",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 9,
+   "empty_fallback": false,
+   "returned_mid": "mem0104"
+  },
+  {
+   "qa_id": "beam_100k:conv-3:contradiction_resolution:1",
+   "user": "beam_100k:conv-3",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0111"
+  },
+  {
+   "qa_id": "beam_100k:conv-4:knowledge_update:0",
+   "user": "beam_100k:conv-4",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0052"
+  },
+  {
+   "qa_id": "beam_100k:conv-4:knowledge_update:1",
+   "user": "beam_100k:conv-4",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": true,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0038"
+  },
+  {
+   "qa_id": "beam_100k:conv-4:contradiction_resolution:0",
+   "user": "beam_100k:conv-4",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 6,
+   "empty_fallback": false,
+   "returned_mid": "mem0034"
+  },
+  {
+   "qa_id": "beam_100k:conv-4:contradiction_resolution:1",
+   "user": "beam_100k:conv-4",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0086"
+  },
+  {
+   "qa_id": "beam_100k:conv-5:knowledge_update:0",
+   "user": "beam_100k:conv-5",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 4,
+   "empty_fallback": false,
+   "returned_mid": "mem0117"
+  },
+  {
+   "qa_id": "beam_100k:conv-5:knowledge_update:1",
+   "user": "beam_100k:conv-5",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0105"
+  },
+  {
+   "qa_id": "beam_100k:conv-5:contradiction_resolution:0",
+   "user": "beam_100k:conv-5",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0057"
+  },
+  {
+   "qa_id": "beam_100k:conv-5:contradiction_resolution:1",
+   "user": "beam_100k:conv-5",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0080"
+  },
+  {
+   "qa_id": "beam_100k:conv-9:knowledge_update:0",
+   "user": "beam_100k:conv-9",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0041"
+  },
+  {
+   "qa_id": "beam_100k:conv-9:knowledge_update:1",
+   "user": "beam_100k:conv-9",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0117"
+  },
+  {
+   "qa_id": "beam_100k:conv-9:contradiction_resolution:0",
+   "user": "beam_100k:conv-9",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0043"
+  },
+  {
+   "qa_id": "beam_100k:conv-9:contradiction_resolution:1",
+   "user": "beam_100k:conv-9",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 8,
+   "empty_fallback": false,
+   "returned_mid": "mem0156"
+  },
+  {
+   "qa_id": "beam_100k:conv-10:knowledge_update:0",
+   "user": "beam_100k:conv-10",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 3,
+   "empty_fallback": false,
+   "returned_mid": "mem0175"
+  },
+  {
+   "qa_id": "beam_100k:conv-10:knowledge_update:1",
+   "user": "beam_100k:conv-10",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0066"
+  },
+  {
+   "qa_id": "beam_100k:conv-10:contradiction_resolution:0",
+   "user": "beam_100k:conv-10",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0239"
+  },
+  {
+   "qa_id": "beam_100k:conv-10:contradiction_resolution:1",
+   "user": "beam_100k:conv-10",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0059"
+  },
+  {
+   "qa_id": "beam_100k:conv-11:knowledge_update:0",
+   "user": "beam_100k:conv-11",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0052"
+  },
+  {
+   "qa_id": "beam_100k:conv-11:knowledge_update:1",
+   "user": "beam_100k:conv-11",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0234"
+  },
+  {
+   "qa_id": "beam_100k:conv-11:contradiction_resolution:0",
+   "user": "beam_100k:conv-11",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0141"
+  },
+  {
+   "qa_id": "beam_100k:conv-11:contradiction_resolution:1",
+   "user": "beam_100k:conv-11",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0134"
+  },
+  {
+   "qa_id": "beam_100k:conv-15:knowledge_update:0",
+   "user": "beam_100k:conv-15",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0035"
+  },
+  {
+   "qa_id": "beam_100k:conv-15:knowledge_update:1",
+   "user": "beam_100k:conv-15",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": true,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0136"
+  },
+  {
+   "qa_id": "beam_100k:conv-15:contradiction_resolution:0",
+   "user": "beam_100k:conv-15",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0039"
+  },
+  {
+   "qa_id": "beam_100k:conv-15:contradiction_resolution:1",
+   "user": "beam_100k:conv-15",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0062"
+  },
+  {
+   "qa_id": "beam_100k:conv-17:knowledge_update:0",
+   "user": "beam_100k:conv-17",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0111"
+  },
+  {
+   "qa_id": "beam_100k:conv-17:knowledge_update:1",
+   "user": "beam_100k:conv-17",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0153"
+  },
+  {
+   "qa_id": "beam_100k:conv-17:contradiction_resolution:0",
+   "user": "beam_100k:conv-17",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0078"
+  },
+  {
+   "qa_id": "beam_100k:conv-17:contradiction_resolution:1",
+   "user": "beam_100k:conv-17",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0125"
+  },
+  {
+   "qa_id": "beam_100k:conv-19:knowledge_update:0",
+   "user": "beam_100k:conv-19",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": false,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0094"
+  },
+  {
+   "qa_id": "beam_100k:conv-19:knowledge_update:1",
+   "user": "beam_100k:conv-19",
+   "kind": "knowledge_update",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": true,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 2,
+   "empty_fallback": false,
+   "returned_mid": "mem0055"
+  },
+  {
+   "qa_id": "beam_100k:conv-19:contradiction_resolution:0",
+   "user": "beam_100k:conv-19",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": false,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": false,
+   "any_selected_cites_b": false,
+   "set_size": 0,
+   "empty_fallback": true,
+   "returned_mid": "mem0117"
+  },
+  {
+   "qa_id": "beam_100k:conv-19:contradiction_resolution:1",
+   "user": "beam_100k:conv-19",
+   "kind": "contradiction",
+   "fold": "report",
+   "method": true,
+   "b1": false,
+   "b2": false,
+   "latest15": false,
+   "oracle15": true,
+   "any_selected_cites_b": true,
+   "set_size": 1,
+   "empty_fallback": false,
+   "returned_mid": "mem0103"
+  }
+ ]
+}

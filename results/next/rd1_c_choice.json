@@ -1,0 +1,40 @@
+{
+ "variant": "V2",
+ "dev_exactly_latest": {
+  "V1": {
+   "k": 11,
+   "n": 40,
+   "rate": 0.275
+  },
+  "V2": {
+   "k": 17,
+   "n": 40,
+   "rate": 0.425
+  }
+ },
+ "rule": "higher DEV exactly-latest; tie -> V1",
+ "n_dev_pairs": 40,
+ "folds_file": "c_folds.json",
+ "reader": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "dev_extra": {
+  "V1": {
+   "any_selected_cites_b": {
+    "k": 23,
+    "n": 40,
+    "rate": 0.575
+   },
+   "mean_set_size": 2.575,
+   "empty_fallback": 2
+  },
+  "V2": {
+   "any_selected_cites_b": {
+    "k": 22,
+    "n": 40,
+    "rate": 0.55
+   },
+   "mean_set_size": 1.7,
+   "empty_fallback": 3
+  }
+ },
+ "chosen_at": "2026-11-07T09:22:40Z"
+}

@@ -231,6 +231,13 @@ def main() -> int:
     for src, name in co1:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    rd1 = [("rd1/a_report.md", "rd1_a_report.md"), ("rd1/a_metrics.json", "rd1_a_metrics.json"),
+           ("rd1/a_diagnosis.json", "rd1_a_diagnosis.json"), ("rd1/b_report.md", "rd1_b_report.md"),
+           ("rd1/b_metrics.json", "rd1_b_metrics.json"), ("rd1/c_metrics.json", "rd1_c_metrics.json"),
+           ("rd1/c_choice.json", "rd1_c_choice.json"), ("rd1/prereg.json", "rd1_prereg.json")]
+    for src, name in rd1:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

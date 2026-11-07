@@ -238,6 +238,15 @@ session headers, did not move answers on a 66-question paired sample (chrono +2.
 10. The sample can only see effects of about 7 points, so small effects remain possible; the service keeps rank order.
 See [docs/CO1.md](docs/CO1.md) and [the report](results/next/co1_report.md).
 
+**Showing updates (RD1, 7 November): timelines, never resolved-only.** On MemoryAgentBench FactConsolidation with exact
+keys, showing every version of a changing fact with the newest marked answers current-value questions at 99.5 against
+90.9 for showing only the newest (and 44.9 for flat facts), and "what was it before" questions at 100 against 1. With
+links corrupted to 90, 72 and 52% precision (ours are 36 to 52%), timelines lead resolved-only by +11, +19 and +32 points;
+the two never cross. On BEAM, marking demoted links as "related, not replaced" could not be shown to help (-0.6, -3.8
+to +1.3; only 26 of 80 targets differ), and letting the reader pick the current memory at read time failed its bar (13
+of 40 against 15 of 40). Local stand-in reader, so directional. See [docs/RD1.md](docs/RD1.md) and
+[part A](results/next/rd1_a_report.md).
+
 ## Layout
 
 ```
