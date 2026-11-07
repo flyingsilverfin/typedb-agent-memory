@@ -1,0 +1,55 @@
+{
+ "experiment": "DT1",
+ "registered_at_utc": "2026-11-07T01:35:31Z",
+ "registered_before": "any model answer (no reader or judge call has been made; var/dt1/rows does not exist)",
+ "sha256": "8ffaaa9fd622022541aa3021568cb4f5f8a7f614ee6195ff77f07366784d2feb",
+ "covers": "docs/DT1.md sections 1 to 3 (snapshot of the whole file at that time)",
+ "file_sha256": {
+  "runs/dt1/DT1_preregistration_snapshot.md": "8ffaaa9fd622022541aa3021568cb4f5f8a7f614ee6195ff77f07366784d2feb",
+  "runs/dt1/sample.json": "71d46944e8ce6d5d442fcd5554c83e829fd9b051d49fa8bc229b93458dd18923",
+  "runs/dt1/plan.json": "dd445e331096149614e6cbefde4df184c6ffe00271321e055244fddab6425d76",
+  "runs/dt1/zero_model.json": "d4ce338e9c898a7422fa79df61ec26517c96df8615b4cff08e70d658bc1832e0",
+  "tam/dt1/resolver.py": "ad2422713677ab144a1183f821af89c0ce77d0c2b4f41cf40efd6287056ca7a2",
+  "tam/dt1/dates.py": "1ac5ce305a6fe5635acfef3012d28c71c30ede1a5019c50c2287f9027a93ed87",
+  "scripts/dt1_answers.py": "d7fafdc1cfefffd656ea63754b88277d971a2c0cfce96b0c56bf174e0814c646",
+  "scripts/dt1_check.py": "2734dc9bedca76d1de152e02073dc15fc974f41b8365ade41a573c2bf729ed0d"
+ },
+ "seed": 20261107,
+ "arms": [
+  "off",
+  "on"
+ ],
+ "reader": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "judge": "qwen3:14b-q8_0",
+ "reader_budget_o200k": 8192,
+ "sizes": {
+  "T_locomo_refined": 53,
+  "T_longmemeval_s": 34,
+  "T_beam_100k": 26,
+  "C_locomo_refined": 15,
+  "C_beam_100k": 11,
+  "C_longmemeval_s": 11
+ },
+ "bars": {
+  "support": "pooled temporal diff >= +5.0 with 95% user-clustered lower end > 0, controls diff >= -1.0, no dataset temporal stratum below -3.0",
+  "extend": "pooled temporal diff > 0 but short of support",
+  "reject": "pooled temporal diff <= 0 with upper end < +5, or point estimate <= -2.0"
+ },
+ "kill_rule_zero_model": {
+  "rule": "pooled gold-date presence gain < +10 points",
+  "observed": 44.98,
+  "killed": false
+ },
+ "amendments": [
+  {
+   "at_utc": "2026-11-07T01:36:10Z",
+   "what": "scripts/dt1_answers.py report() gained a descriptive metric (gold_date_in_reader_prefix: share of date-gold temporal questions whose gold date is readable in the 8,192-token prefix the reader saw, off vs on). sample, plan, read and judge code unchanged; no answer existed yet.",
+   "scripts/dt1_answers.py sha256 after": "a48e287848df41ac25af587120bea86da528d3bb39fc744f3a6530a6fba38135"
+  },
+  {
+   "at_utc": "2026-11-07T01:38:08Z",
+   "what": "scripts/dt1_answers.py report() also prints evidence-in-prompt shares, mean items kept and error counts per arm (descriptive only). plan, sample, read and judge code unchanged; no answer existed yet.",
+   "scripts/dt1_answers.py sha256 after": "c08e85d4cdc4e012741d7447002d34481e3a54f1954a043bcb0809068588be80"
+  }
+ ]
+}

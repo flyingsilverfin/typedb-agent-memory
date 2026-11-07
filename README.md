@@ -194,6 +194,22 @@ top-100 holds only 70.9% of the evidence and the top-200 77.9%, so reordering ca
 Topic segments gave the only consistent small gain (+1.95 at 32k on BEAM 100K, LoCoMo +1.60). See
 [docs/R1.md](docs/R1.md) and [the results](results/next/r1_results.md).
 
+**Resolved dates (DT1, 7 November): the first answer-level gain, on LoCoMo.** A rule-based resolver appends the
+absolute date to returned messages that say "yesterday", "last Saturday" or "two weeks ago", anchored on the
+message's own session timestamp (no model at Add or Search). Gold-date presence in the returned text rose from 46.5% to
+91.5%. Local answer runs (reader Qwen3-30B-A3B on the first 8,192 tokens, judge Qwen3-14B), pre-registered:
+
+| Group | n | off | on | difference (95%, users resampled) |
+|---|---:|---:|---:|---|
+| temporal, pooled | 113 | 27.0 | 43.8 | +16.8 (+5.3 to +25.8) |
+| LoCoMo temporal | 53 | 32.1 | 69.8 | +37.7 |
+| LongMemEval-S temporal | 34 | 35.3 | 32.4 | −2.9 |
+| BEAM 100K temporal | 26 | 6.0 | 5.9 | −0.1 |
+| controls | 37 | 53.4 | 53.4 | 0.0 |
+
+The gain is a LoCoMo effect, the resolver's conventions were set with LoCoMo gold in view, and gpt-4o-mini already
+scored 46% on LoCoMo temporal questions, so the real gain should be smaller. See [docs/DT1.md](docs/DT1.md).
+
 ## Layout
 
 ```

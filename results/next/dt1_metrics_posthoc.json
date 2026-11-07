@@ -1,0 +1,33 @@
+{
+ "temporal_excluding_locomo": {
+  "n": 60,
+  "off": 22.59,
+  "on": 20.88,
+  "diff": -1.71,
+  "ci": [
+   -5.36,
+   0.19
+  ]
+ },
+ "locomo_date_gold": {
+  "n": 42,
+  "off": 26.19,
+  "on": 71.43,
+  "diff": 45.24,
+  "ci": [
+   24.99,
+   61.36
+  ]
+ },
+ "locomo_no_date_gold": {
+  "n": 11,
+  "off": 54.55,
+  "on": 63.64,
+  "diff": 9.09,
+  "ci": [
+   0.0,
+   37.5
+  ]
+ },
+ "label": "post-hoc, not pre-registered"
+}

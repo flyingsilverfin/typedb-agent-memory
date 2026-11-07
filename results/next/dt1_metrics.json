@@ -1,0 +1,375 @@
+{
+ "pairs": 150,
+ "temporal": {
+  "name": "temporal",
+  "n": 113,
+  "users": 62,
+  "off": 27.04,
+  "on": 43.83,
+  "diff": 16.79,
+  "ci95_user_clustered": [
+   5.33,
+   25.84
+  ],
+  "on_better": 23,
+  "off_better": 4,
+  "p_sign_exact": 0.0003,
+  "prompt_changed": 85,
+  "diff_on_changed_prompts_only": 22.32
+ },
+ "controls": {
+  "name": "controls",
+  "n": 37,
+  "users": 27,
+  "off": 53.38,
+  "on": 53.38,
+  "diff": 0.0,
+  "ci95_user_clustered": [
+   0.0,
+   0.0
+  ],
+  "on_better": 0,
+  "off_better": 0,
+  "p_sign_exact": 1.0,
+  "prompt_changed": 21,
+  "diff_on_changed_prompts_only": 0.0
+ },
+ "evidence_in_prompt_pct": {
+  "temporal_off": 88.65,
+  "temporal_on": 88.48,
+  "controls_off": 88.49,
+  "controls_on": 88.49
+ },
+ "mean_items_kept": {
+  "off": 29.6,
+  "on": 28.0
+ },
+ "errors": {
+  "off": 1,
+  "on": 1
+ },
+ "by_dataset": {
+  "locomo_refined": {
+   "temporal": {
+    "name": "locomo_refined temporal",
+    "n": 53,
+    "users": 10,
+    "off": 32.08,
+    "on": 69.81,
+    "diff": 37.74,
+    "ci95_user_clustered": [
+     22.22,
+     48.98
+    ],
+    "on_better": 22,
+    "off_better": 2,
+    "p_sign_exact": 0.0,
+    "prompt_changed": 53,
+    "diff_on_changed_prompts_only": 37.74
+   },
+   "controls": {
+    "name": "locomo_refined controls",
+    "n": 15,
+    "users": 7,
+    "off": 73.33,
+    "on": 73.33,
+    "diff": 0.0,
+    "ci95_user_clustered": [
+     0.0,
+     0.0
+    ],
+    "on_better": 0,
+    "off_better": 0,
+    "p_sign_exact": 1.0,
+    "prompt_changed": 15,
+    "diff_on_changed_prompts_only": 0.0
+   }
+  },
+  "longmemeval_s": {
+   "temporal": {
+    "name": "longmemeval_s temporal",
+    "n": 34,
+    "users": 34,
+    "off": 35.29,
+    "on": 32.35,
+    "diff": -2.94,
+    "ci95_user_clustered": [
+     -8.82,
+     0.0
+    ],
+    "on_better": 0,
+    "off_better": 1,
+    "p_sign_exact": 1.0,
+    "prompt_changed": 22,
+    "diff_on_changed_prompts_only": -4.55
+   },
+   "controls": {
+    "name": "longmemeval_s controls",
+    "n": 11,
+    "users": 11,
+    "off": 54.55,
+    "on": 54.55,
+    "diff": 0.0,
+    "ci95_user_clustered": [
+     0.0,
+     0.0
+    ],
+    "on_better": 0,
+    "off_better": 0,
+    "p_sign_exact": 1.0,
+    "prompt_changed": 4,
+    "diff_on_changed_prompts_only": 0.0
+   }
+  },
+  "beam_100k": {
+   "temporal": {
+    "name": "beam_100k temporal",
+    "n": 26,
+    "users": 18,
+    "off": 5.97,
+    "on": 5.87,
+    "diff": -0.1,
+    "ci95_user_clustered": [
+     -0.92,
+     0.66
+    ],
+    "on_better": 1,
+    "off_better": 1,
+    "p_sign_exact": 1.0,
+    "prompt_changed": 10,
+    "diff_on_changed_prompts_only": -0.26
+   },
+   "controls": {
+    "name": "beam_100k controls",
+    "n": 11,
+    "users": 9,
+    "off": 25.0,
+    "on": 25.0,
+    "diff": 0.0,
+    "ci95_user_clustered": [
+     0.0,
+     0.0
+    ],
+    "on_better": 0,
+    "off_better": 0,
+    "p_sign_exact": 1.0,
+    "prompt_changed": 2,
+    "diff_on_changed_prompts_only": 0.0
+   }
+  }
+ },
+ "locomo_temporal_by_gold_kind": {
+  "anchored-only": {
+   "name": "anchored-only",
+   "n": 2,
+   "users": 2,
+   "off": 0.0,
+   "on": 50.0,
+   "diff": 50.0,
+   "ci95_user_clustered": [
+    0.0,
+    100.0
+   ],
+   "on_better": 1,
+   "off_better": 0,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 2,
+   "diff_on_changed_prompts_only": 50.0
+  },
+  "day": {
+   "name": "day",
+   "n": 10,
+   "users": 6,
+   "off": 50.0,
+   "on": 90.0,
+   "diff": 40.0,
+   "ci95_user_clustered": [
+    14.29,
+    85.71
+   ],
+   "on_better": 4,
+   "off_better": 0,
+   "p_sign_exact": 0.125,
+   "prompt_changed": 10,
+   "diff_on_changed_prompts_only": 40.0
+  },
+  "day+anchored": {
+   "name": "day+anchored",
+   "n": 8,
+   "users": 6,
+   "off": 62.5,
+   "on": 75.0,
+   "diff": 12.5,
+   "ci95_user_clustered": [
+    -25.0,
+    57.14
+   ],
+   "on_better": 2,
+   "off_better": 1,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 8,
+   "diff_on_changed_prompts_only": 12.5
+  },
+  "month": {
+   "name": "month",
+   "n": 6,
+   "users": 4,
+   "off": 0.0,
+   "on": 83.33,
+   "diff": 83.33,
+   "ci95_user_clustered": [
+    57.14,
+    100.0
+   ],
+   "on_better": 5,
+   "off_better": 0,
+   "p_sign_exact": 0.0625,
+   "prompt_changed": 6,
+   "diff_on_changed_prompts_only": 83.33
+  },
+  "month+anchored": {
+   "name": "month+anchored",
+   "n": 1,
+   "users": 1,
+   "off": 0.0,
+   "on": 0.0,
+   "diff": 0.0,
+   "ci95_user_clustered": [
+    0.0,
+    0.0
+   ],
+   "on_better": 0,
+   "off_better": 0,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 1,
+   "diff_on_changed_prompts_only": 0.0
+  },
+  "other": {
+   "name": "other",
+   "n": 9,
+   "users": 6,
+   "off": 66.67,
+   "on": 66.67,
+   "diff": 0.0,
+   "ci95_user_clustered": [
+    -23.08,
+    42.86
+   ],
+   "on_better": 1,
+   "off_better": 1,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 9,
+   "diff_on_changed_prompts_only": 0.0
+  },
+  "range": {
+   "name": "range",
+   "n": 1,
+   "users": 1,
+   "off": 0.0,
+   "on": 0.0,
+   "diff": 0.0,
+   "ci95_user_clustered": [
+    0.0,
+    0.0
+   ],
+   "on_better": 0,
+   "off_better": 0,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 1,
+   "diff_on_changed_prompts_only": 0.0
+  },
+  "range+anchored": {
+   "name": "range+anchored",
+   "n": 7,
+   "users": 3,
+   "off": 0.0,
+   "on": 42.86,
+   "diff": 42.86,
+   "ci95_user_clustered": [
+    0.0,
+    50.0
+   ],
+   "on_better": 3,
+   "off_better": 0,
+   "p_sign_exact": 0.25,
+   "prompt_changed": 7,
+   "diff_on_changed_prompts_only": 42.86
+  },
+  "year": {
+   "name": "year",
+   "n": 9,
+   "users": 5,
+   "off": 11.11,
+   "on": 77.78,
+   "diff": 66.67,
+   "ci95_user_clustered": [
+    37.5,
+    88.89
+   ],
+   "on_better": 6,
+   "off_better": 0,
+   "p_sign_exact": 0.0312,
+   "prompt_changed": 9,
+   "diff_on_changed_prompts_only": 66.67
+  }
+ },
+ "beam_temporal_by_category": {
+  "event_ordering": {
+   "name": "event_ordering",
+   "n": 13,
+   "users": 11,
+   "off": 11.94,
+   "on": 11.74,
+   "diff": -0.2,
+   "ci95_user_clustered": [
+    -1.65,
+    1.42
+   ],
+   "on_better": 1,
+   "off_better": 1,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 5,
+   "diff_on_changed_prompts_only": -0.51
+  },
+  "temporal_reasoning": {
+   "name": "temporal_reasoning",
+   "n": 13,
+   "users": 10,
+   "off": 0.0,
+   "on": 0.0,
+   "diff": 0.0,
+   "ci95_user_clustered": [
+    0.0,
+    0.0
+   ],
+   "on_better": 0,
+   "off_better": 0,
+   "p_sign_exact": 1.0,
+   "prompt_changed": 5,
+   "diff_on_changed_prompts_only": 0.0
+  }
+ },
+ "token_overhead_mean": -5.3,
+ "gold_date_in_reader_prefix": {
+  "locomo_refined": {
+   "n": 42,
+   "off_pct": 31.0,
+   "on_pct": 88.1
+  },
+  "pooled": {
+   "n": 55,
+   "off_pct": 45.5,
+   "on_pct": 89.1
+  },
+  "beam_100k": {
+   "n": 13,
+   "off_pct": 92.3,
+   "on_pct": 92.3
+  }
+ },
+ "verdict": {
+  "temporal_diff_at_least_5_and_ci_above_0": true,
+  "controls_loss_at_most_1": true,
+  "temporal_harm_point_estimate_below_minus_2": false
+ }
+}

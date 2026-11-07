@@ -16,6 +16,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/d2_personamem_evidence_status.json`
 - `next/d2_plan.json`
 - `next/d2_report.md`
+- `next/dt1_event_time_check.md`
+- `next/dt1_metrics.json`
+- `next/dt1_metrics_posthoc.json`
+- `next/dt1_prereg.json`
+- `next/dt1_report.md`
+- `next/dt1_zero_model.json`
 - `next/e1_ablation_adopt.json`
 - `next/e1_ablation_classify.json`
 - `next/e1_ablation_elements.json`
