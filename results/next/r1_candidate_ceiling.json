@@ -1,0 +1,12 @@
+{
+ "beam_1m": {
+  "n": 609,
+  "evidence_in_vector_top100": 70.88,
+  "evidence_in_vector_top200": 77.88
+ },
+ "beam_100k": {
+  "n": 355,
+  "evidence_in_vector_top100": 89.85,
+  "evidence_in_vector_top200": 96.8
+ }
+}

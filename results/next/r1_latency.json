@@ -1,0 +1,31 @@
+{
+ "dataset": "beam_1m",
+ "model": "BAAI/bge-reranker-base",
+ "max_length": 128,
+ "dtype": "fp16",
+ "batch": 32,
+ "torch_threads": 10,
+ "candidates_per_search": 100,
+ "measured_at": "2026-11-07T03:52:51Z",
+ "concurrency_1": {
+  "n": 4,
+  "p50_s": 18.221,
+  "p99_s": 27.897,
+  "max_s": 27.897,
+  "mean_s": 21.957
+ },
+ "concurrency_16": {
+  "n": 32,
+  "p50_s": 92.506,
+  "p99_s": 122.11,
+  "max_s": 122.11,
+  "mean_s": 95.067
+ },
+ "wall_s_for_concurrent_run": 205.1,
+ "gate": {
+  "p99_s": 122.11,
+  "budget_s": 2.0,
+  "concurrency": 16,
+  "pass": false
+ }
+}

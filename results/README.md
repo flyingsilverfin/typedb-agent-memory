@@ -51,6 +51,11 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/e2c_prereg.json`
 - `next/e2c_table.md`
 - `next/e2c_yield_calibration.json`
+- `next/r1_candidate_ceiling.json`
+- `next/r1_latency.json`
+- `next/r1_prereg.json`
+- `next/r1_results.json`
+- `next/r1_results.md`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

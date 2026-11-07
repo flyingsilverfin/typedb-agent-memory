@@ -1,0 +1,60 @@
+{
+ "frozen_at_utc": "2026-11-07T01:32:10Z",
+ "preregistration": {
+  "file": "runs/r1/prereg_R1.md",
+  "docs_copy": "docs/R1.md (frozen part: up to and including the line '--- end of pre-registration ---')",
+  "sha256": "7a931abe7c34ab2b805d2ff03910ede7b6b21aadac54a26ae2bffc9f435a037d"
+ },
+ "code_sha256": {
+  "tam/r1/__init__.py": "0bc59a161ed1aa84184f502565fa0603d737ddab632a8ebdd81f86898f02178a",
+  "tam/r1/arms.py": "f55a573907f070f222ff48a72bae86c4403945f9a21e4f0a6aed27ea18c683c5",
+  "tam/r1/ctx.py": "66caf37f08f7d3e2bca42e75885897941e5f5d015bd6db7e2d1804892034e53f",
+  "tam/r1/grids.py": "3e64c98d379345cb49e022aba70f2af4df9f8dbb08f255d65fad1eb143a192bc",
+  "scripts/r1_bench_ce.py": "deb655876f1df01a1f0443c00be1ffec83a6e085b680acad5c2d7a7ef9a3289f",
+  "scripts/r1_candidates.py": "9ad5115f6e0242d7b1405ff117b3ed17aa4282e2cd7ee561f79595142ff73464",
+  "scripts/r1_latency.py": "60506f1cfbf2bf2d5a2d03d01f26d58e1786c033b04bd95bf8365a48f2910c89",
+  "scripts/r1_report.py": "bc5f0a29d5ae96fa164d724b6cf842b7af01044a7dc407def5e3f1a7127c3d19",
+  "scripts/r1_rerank.py": "ebaee4d64dfc6ee0ba39aef243056e90461f07cdc84736dcc5d5f87f3bdc2182",
+  "scripts/r1_run.py": "abd0922a201f1c7cbcf3a62b2e18fc45f2c46f9819338e1167e3f7ed0c0141b5",
+  "scripts/r1_subsample.py": "5afbd4697443ec7c6410136e8708e95febd6ac3b11b0caf0ea93a299d6611e2b",
+  "tests/test_r1.py": "7c0eae3fd0812a092aafd05be19838666487237259fa549f39305844be03a717"
+ },
+ "subsample": {
+  "file": "runs/r1/subsample.json",
+  "sha256": "54cd5c15e6f88a8f7db748a547463eefd54da59b7ee75d3a5f8665f48d727ad4",
+  "seed": 20261107,
+  "quota": {
+   "beam_1m": 609,
+   "beam_100k": 200,
+   "locomo_refined": 200,
+   "longmemeval_s": 100
+  }
+ },
+ "scored_before_freeze": {
+  "baselines_fitw0_and_fitw0+userturn": {
+   "runs/r1/rows/beam_100k/_meta.json": "b8044be7b978a4a3da62c921575d8f00d0924623e0b6f2caba1fe241989f1335",
+   "runs/r1/rows/beam_100k/fitw0+userturn.json": "bbbdeadaa5941573dd0ae9cc23398aa96fab7d6b68b94b5b7bcb33cb19520dcf",
+   "runs/r1/rows/beam_100k/fitw0.json": "6cfa331ca76d9376c52cb37856df2b4ee632160c976685d27727aa450a89d7cf",
+   "runs/r1/rows/beam_1m/_meta.json": "07299b9064a5d5526da01b30429a2287f54ab358b7bf1a72ea8b52628075ada4",
+   "runs/r1/rows/beam_1m/fitw0+userturn.json": "41e692c2a6db921df59a60f2c3414e276bfab4464c1f64e3b91cae9866500a37",
+   "runs/r1/rows/beam_1m/fitw0.json": "0c7072eec8df1749293ed2f627c993c38c1568afb5302047e8e4f3823170e269",
+   "runs/r1/rows/locomo_refined/_meta.json": "180cd9f30c89d0e3510c0bea1a5ad05e5d02dad59e0935350f26185b3cd798d0",
+   "runs/r1/rows/locomo_refined/fitw0+userturn.json": "3979018a5b20bc6ef73b65cc8838b1d059ed56bd929a582227b338ec93447aa2",
+   "runs/r1/rows/locomo_refined/fitw0.json": "5fc4664cb84758e366f71ff3187c2b6bd5f12d348a6e02f26ec8a8ef6c47263c",
+   "runs/r1/rows/longmemeval_s/_meta.json": "b3039bb3160fbd35ca1095fb3b1dd45c56e0d1c670b588adf6db6d831e553341",
+   "runs/r1/rows/longmemeval_s/fitw0+userturn.json": "646ebc5d3c1b47486b8af6cd625ac4fd99f9191fa63378ca83dd48f866774467",
+   "runs/r1/rows/longmemeval_s/fitw0.json": "fc1f5ca2ac4bd93b7ff21bc3e13aff582b01cd9ccc2b2a2834a79334e8d4d133"
+  },
+  "arms": [],
+  "note": "A arms ran on 6 BEAM 100K questions as a crash test with no metric printed or saved; the report script was exercised on synthetic noise rows only (deleted)."
+ },
+ "cross_encoder": {
+  "model": "BAAI/bge-reranker-base",
+  "dtype": "fp16",
+  "max_length": 128,
+  "batch": 32,
+  "processes": 5,
+  "threads_per_process": 2
+ },
+ "amendment": "primary rule at 32k on BEAM 1M and the 16-concurrent latency gate (2.0 s p99) were received from the coordinating session and are incorporated before the freeze"
+}

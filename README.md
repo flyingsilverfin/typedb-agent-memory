@@ -186,6 +186,14 @@ times (45%). The frozen rule avoids 14 of E1's 16 wrong retirements but keeps 6 
 policy from here: never retire on every candidate; retire only on an explicit change cue (unconfirmed), and show
 other candidates as related, not replaced. This closes the extraction track for now. See [docs/E2C.md](docs/E2C.md).
 
+**Ranking (R1, 7 November): no arm passes; candidate recall is the limit.** Against `fitw0` plus the user-turn prior,
+at 32k on BEAM 1M (the pre-registered primary): a session prior +0.98, topic segments as the expansion unit +1.16,
+a centroid cluster tree −0.13, and a CPU cross-encoder (bge-reranker-base) −0.06, all below the +2.0 bar. The
+reranker also failed the latency gate (Search p99 122 s with 16 in flight, against 2 s). On BEAM 1M the vector
+top-100 holds only 70.9% of the evidence and the top-200 77.9%, so reordering cannot recover what is not retrieved.
+Topic segments gave the only consistent small gain (+1.95 at 32k on BEAM 100K, LoCoMo +1.60). See
+[docs/R1.md](docs/R1.md) and [the results](results/next/r1_results.md).
+
 ## Layout
 
 ```
