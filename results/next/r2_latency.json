@@ -1,0 +1,174 @@
+{
+ "protocol": "docs/R2.md, Latency protocol: blocks today, arm, today, arm; p50/p99 pooled over the two blocks",
+ "questions": 142,
+ "arms": {
+  "P-pack": {
+   "name": "pk400",
+   "compared_with": "today",
+   "c1": {
+    "n": 284,
+    "p50": 380.0,
+    "p99": 571.0
+   },
+   "p99_ratio_c1": 1.45,
+   "p50_ratio_c1": 1.374,
+   "c16": {
+    "n": 284,
+    "p50": 1236.3,
+    "p99": 1836.2
+   },
+   "p99_ratio_c16": 1.339,
+   "p50_ratio_c16": 1.7,
+   "blocks": 2,
+   "load_avg": {
+    "1": [
+     20.7,
+     18.4
+    ],
+    "16": [
+     18.4,
+     20.8
+    ]
+   },
+   "search_config": {
+    "assembly": "fit",
+    "keyword_weight": 0.0,
+    "recall_n": 400,
+    "keyword_n": 200,
+    "rrf_k": 60,
+    "answer_budget": 32768,
+    "framing_tokens": 4,
+    "fit_ladder": [
+     100,
+     50,
+     20,
+     10,
+     5,
+     0
+    ]
+   },
+   "note": "latency gate measured on the served pool-400 form (the pool-200 form is the separate entry P-pack@200); the cross-fit's own pools 300 and 500 were not served"
+  },
+  "P-pack@200": {
+   "name": "pk200",
+   "compared_with": "today2",
+   "c1": {
+    "n": 284,
+    "p50": 317.5,
+    "p99": 452.4
+   },
+   "p99_ratio_c1": 1.224,
+   "p50_ratio_c1": 1.136,
+   "c16": {
+    "n": 284,
+    "p50": 958.6,
+    "p99": 1723.5
+   },
+   "p99_ratio_c16": 1.233,
+   "p50_ratio_c16": 1.146,
+   "blocks": 2,
+   "load_avg": {
+    "1": [
+     20.9,
+     19.2
+    ],
+    "16": [
+     19.2,
+     22.6
+    ]
+   },
+   "search_config": {
+    "assembly": "fit",
+    "keyword_weight": 0.0,
+    "recall_n": 200,
+    "keyword_n": 200,
+    "rrf_k": 60,
+    "answer_budget": 32768,
+    "framing_tokens": 4,
+    "fit_ladder": [
+     100,
+     50,
+     20,
+     10,
+     5,
+     0
+    ]
+   }
+  },
+  "P": {
+   "name": "p400",
+   "compared_with": "today",
+   "c1": {
+    "n": 142,
+    "p50": 327.6,
+    "p99": 411.8
+   },
+   "p99_ratio_c1": 1.046,
+   "p50_ratio_c1": 1.185,
+   "c16": {
+    "n": 142,
+    "p50": 847.9,
+    "p99": 1546.4
+   },
+   "p99_ratio_c16": 1.128,
+   "p50_ratio_c16": 1.166,
+   "blocks": 1,
+   "load_avg": {
+    "1": [
+     23.4,
+     22.1
+    ],
+    "16": [
+     22.1,
+     22.9
+    ]
+   },
+   "search_config": {
+    "assembly": "fit",
+    "keyword_weight": 0.0,
+    "recall_n": 400,
+    "keyword_n": 200,
+    "rrf_k": 60,
+    "answer_budget": 32768,
+    "framing_tokens": 4,
+    "fit_ladder": [
+     100,
+     50,
+     20,
+     10,
+     5,
+     0
+    ]
+   }
+  }
+ },
+ "today": {
+  "c1": {
+   "n": 284,
+   "p50": 276.5,
+   "p99": 393.9
+  },
+  "c16": {
+   "n": 284,
+   "p50": 727.3,
+   "p99": 1371.2
+  },
+  "search_config": {
+   "assembly": "fit",
+   "keyword_weight": 0.0,
+   "recall_n": 200,
+   "keyword_n": 200,
+   "rrf_k": 60,
+   "answer_budget": 32768,
+   "framing_tokens": 4,
+   "fit_ladder": [
+    100,
+    50,
+    20,
+    10,
+    5,
+    0
+   ]
+  }
+ }
+}

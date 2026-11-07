@@ -1,0 +1,25 @@
+{
+ "frozen_at_utc": "2026-11-07T04:16:07Z",
+ "preregistration": {
+  "file": "runs/r2/prereg_R2.md",
+  "docs_copy": "docs/R2.md (frozen part: up to and including the line '--- end of pre-registration ---')",
+  "sha256": "5a01a807f218f946437a6367f198cdfabddec3249c2eadb059e070cb34fcc4b2"
+ },
+ "state_at_freeze": "no R2 code written to disk or run; no baseline and no arm scored; project Python processes paused by the battery guard",
+ "code_sha256": {
+  "tam/r2/__init__.py": "0451dc4e22b9be07a6001efcf81ab8a30d3f6b12aee84991e9e3f37f9c09b9b5",
+  "tam/r2/arms.py": "3d3d49703e9ea083c131f8dd823ca7076667635e6ad8aefb8bff0705e334a27e",
+  "tam/r2/choose.py": "be43e739840853012b581334e4c12a6112fb08eb2ca6fa558c8a90c43ee262b6",
+  "tam/r2/ctx.py": "492535b2de57d88be1b01da82836fac186e00ba711060c5c1eb42bcf798e22f9",
+  "tam/r2/grids.py": "3232b2511b561ba62670b4333f82868cd9986af70de640e9b62bbd7865ea1dae",
+  "scripts/r2_run.py": "efd021ccca033b21d54dc9e3094f01c6548f843d5345733f9d9293732509a7ab",
+  "scripts/r2_report.py": "c48ace3ab3f963b13d079756b426cf8b0e35f75201d4360bd6f0533ed5a45e17",
+  "scripts/r2_ceiling.py": "36bcaa7038084d9d5cbf23cb79eced298c51ea12b4657ca2e0e2d3e0f607dda8",
+  "scripts/r2_e1.py": "8af9106e4e8e9c1af36e7b77f424c31417facebbc3d02d7be480799d4fed9572",
+  "scripts/r2_latency.py": "e39fdfb5f4cadce85a0acac9e7fb33cf114651ad339d911b164c9a02c924df2c",
+  "scripts/r2_prereg.py": "057c70a0af5caf505ebb805852f3f19085906fed18df641dd77649296fef4176",
+  "tests/test_r2.py": "2e9dcccbd7c7193df37e7ed7f6394d4a54fcac67a0f62938a33e43b4035e0f7f"
+ },
+ "code_frozen_at_utc": "2026-11-07T05:05:30Z",
+ "state_at_code_freeze": "crash tests and unit tests run; no baseline and no arm scored; no metric printed or saved by any crash test"
+}

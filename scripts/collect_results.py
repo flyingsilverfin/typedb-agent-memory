@@ -213,6 +213,11 @@ def main() -> int:
     for src, name in dt1:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    r2 = [("r2/results.md", "r2_results.md"), ("r2/results.json", "r2_results.json"), ("r2/latency.json", "r2_latency.json"),
+          ("r2/candidate_ceiling.json", "r2_candidate_ceiling.json"), ("r2/prereg.json", "r2_prereg.json")]
+    for src, name in r2:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

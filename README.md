@@ -210,6 +210,13 @@ message's own session timestamp (no model at Add or Search). Gold-date presence 
 The gain is a LoCoMo effect, the resolver's conventions were set with LoCoMo gold in view, and gpt-4o-mini already
 scored 46% on LoCoMo temporal questions, so the real gain should be smaller. See [docs/DT1.md](docs/DT1.md).
 
+**Candidate recall (R2, 7 November): use the whole budget.** A bigger candidate pool did nothing (it changes the
+returned list for 3 or 4 of 609 BEAM 1M questions), and a BM25 channel added +0.63 (not significant). What wins is the
+**tail pack**: today's assembly leaves a median 5.5k of the 32k tokens unused on BEAM 1M, and filling it with the
+next-ranked candidates raises evidence recall at 32k by **+3.31 (+2.53 to +4.16)** on BEAM 1M, with no dataset down
+at 32k or 8k. At pool 200 it gives +3.10 with Search p99 at 1.22 times today's. It reads about 20% more tokens, so it
+ships behind a default-off flag until a reader check confirms it helps answers. See [docs/R2.md](docs/R2.md).
+
 ## Layout
 
 ```
