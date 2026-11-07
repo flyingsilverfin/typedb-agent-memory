@@ -1,0 +1,30 @@
+{
+ "n_with_evidence": 144,
+ "evidence_fully_in_context": 100,
+ "by_arm": {
+  "today": {
+   "n": 127,
+   "mean_relative_position_of_evidence_items": 0.225,
+   "share_with_last_evidence_item_in_final_quarter": 0.079,
+   "share_with_first_evidence_item_in_first_quarter": 0.866
+  },
+  "chrono": {
+   "n": 127,
+   "mean_relative_position_of_evidence_items": 0.434,
+   "share_with_last_evidence_item_in_final_quarter": 0.299,
+   "share_with_first_evidence_item_in_first_quarter": 0.504
+  },
+  "session": {
+   "n": 127,
+   "mean_relative_position_of_evidence_items": 0.445,
+   "share_with_last_evidence_item_in_final_quarter": 0.276,
+   "share_with_first_evidence_item_in_first_quarter": 0.425
+  },
+  "mm": {
+   "n": 127,
+   "mean_relative_position_of_evidence_items": 0.403,
+   "share_with_last_evidence_item_in_final_quarter": 0.228,
+   "share_with_first_evidence_item_in_first_quarter": 0.543
+  }
+ }
+}

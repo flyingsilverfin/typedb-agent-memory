@@ -1,0 +1,96 @@
+{
+ "experiment": "CO1 order and format of the returned context",
+ "frozen_utc": "2026-11-07T01:27:08Z",
+ "prereg_doc": "docs/CO1.md at the freeze; exact copy in runs/co1/prereg_doc.md",
+ "prereg_doc_sha256": "b2765debcec80533bdb31c603b6d25f94b057c1e412adb46a324b499eabfa8cc",
+ "answers_read_before_freeze": false,
+ "model_calls_before_freeze": "none to the chat models; the embedder served one uncached text during the Search capture",
+ "seed": 20261107,
+ "bootstrap_resamples": 10000,
+ "reader": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+ "judge": "qwen3:14b-q8_0",
+ "reader_budget_o200k": 8192,
+ "primary_arms": [
+  "today",
+  "chrono",
+  "session"
+ ],
+ "exploratory_arm": "mm",
+ "primary_model_seconds_cap": 5700,
+ "total_model_seconds_cap": 6900,
+ "chunk": 6,
+ "bars": {
+  "overall_min_diff": 3,
+  "temporal_min_diff": 8,
+  "interval": "95% user-clustered bootstrap, lower end above 0",
+  "harm": "no gated stratum (n>=8, datasets, T, R) down by more than 2"
+ },
+ "file_sha256": {
+  "runs/co1/sample.json": "41466888883ba34fcb159e42f0e72cdb6491d0fc86b3c51141ab96352b4c1087",
+  "runs/co1/capture_meta.json": "59ca68f982527e765ea3863731fee83402150753b4b545758dcc337b9eb94242",
+  "runs/co1/items_meta.json": "6646a1b4213ec7998dea9dd5ddeca0d299eed73f815e4a56a180b040bc754bdb",
+  "scripts/co1_sample.py": "ae15d7548b3057049bb389d3590a6db9264358a25ea42e8c6054804831164556",
+  "scripts/co1_capture.py": "dae66e1fe8dddce2446929bfb443e63e6e1780dec82c6bb9b4db131062f32caf",
+  "scripts/co1_build_items.py": "b17eefc67522db548ef339028ea4ed1a51a5e588b967be8dbad4bc053f99c72d",
+  "scripts/co1_run.py": "e973818fd9748f48ec49362f71b0b5e08ec8e64f2349af34d8b9736e3222d77b",
+  "scripts/co1_analyse.py": "f9d8b59df4e33abcc21aa9ff548813053cbfbdaf7fc96861a734ce2961a0fa3b",
+  "tam/co1/render.py": "ffc1090a8d313dcc5d611913cab161c56d82150a6168923930346572a95c2af2",
+  "tests/test_co1.py": "e9b55ae9c235d22dff586c305ca5f6d33f640ee597fa063a52fb39acaf65c994",
+  "tam/tier1/prompts.py": "5019cbdf59bf33309ab693dff7aac87f8b83a160386d86db0cbd8aaac5c3fbe5",
+  "tam/tier1/judge.py": "470ec2bf4c21305898bf0e7f1ae059a850da35757e2a1f9db0fec2a22338047d",
+  "tam/tier1/reader.py": "26fd5b6cc32b3e6a8df1687e353d2155538f7c46ed2175a781dabedb6c538aec",
+  "tam/tier1/run.py": "43d7fb690fe817dc68b08f4846e9b1dab7678c1d13a1f4e27d53cc0d6f9c8d96",
+  "tam/tier1/backends.py": "a701b0d6d327b42a327f5e3014f3393fb3d26a4967beb913df27e567a5587efd",
+  "var/co1/work/search.jsonl": "61956c1db3fd7805b120138e39a3c957c28f9e5d8f3d76d8e47ce7f87ce144e7",
+  "var/co1/work/items/today.jsonl": "d58bb1afd0c1dcb6a1080675648627716bd661eff5aa36c745e23dacfce6d0d0",
+  "var/co1/work/items/chrono.jsonl": "434343798627a6a65fc3930c5dc0a561b02b8816cd3d54075860621360ed86be",
+  "var/co1/work/items/session.jsonl": "342e3b1ef8780fb1c3756f1d59a2020df4d4737f8cdda903d67073eba5440773",
+  "var/co1/work/items/mm.jsonl": "825a4576779eaa5e2f9add8757321fa92cf1a106ea4daa6e398e0d4400050640"
+ },
+ "amendments": [
+  {
+   "id": 1,
+   "utc": "2026-11-07T04:08:35Z",
+   "answers_read_before": false,
+   "what": "model-time cap accounted in compute seconds (load+prompt_eval+eval) instead of the sum of server total_duration, which double counts queueing at concurrency 2; caps 5400 primary / 6900 total; a second job continues the nested order; analysis set = whole chunks finished; fallback deadline 2026-11-07T12:00Z for the second job to get the lock",
+   "evidence": "first 5 chunks: counted 4432 s server-total, 2360 s compute; chunk wall time 450-510 s",
+   "docs_section": "docs/CO1.md 2.8a",
+   "docs_sha256_after_amendment": "3f9a5402f4158d199b43da9bca1c8b8622030be4058503300627d1e69cf119d4",
+   "co1_run_py_sha256_after_amendment": "477d50b7bd2594583e3afac245dceb5635593cdb7b3cdd08ac37bd3e1780a583",
+   "co1_run_py_sha256_at_freeze": "e973818fd9748f48ec49362f71b0b5e08ec8e64f2349af34d8b9736e3222d77b"
+  }
+ ],
+ "commands": {
+  "first_driver_job": "flock var/mac_chat.lock .venv/bin/python scripts/co1_run.py --primary-seconds 5700 --total-seconds 6900",
+  "continuation_job_amendment_1": "flock var/mac_chat.lock .venv/bin/python scripts/co1_run.py --account compute --primary-seconds 5400 --total-seconds 6900"
+ },
+ "post_freeze_artifacts": {
+  "scripts/co1_diag.py": {
+   "mtime_utc": "2026-11-07T01:27:33Z",
+   "sha256": "1dc804a262ce8bef6b2ce182ce618aed37d07a8d49ff4d9dfe4c5eada9d12df0",
+   "note": "descriptive evidence-position diagnostics, computed before any answer existed (25 s after the freeze)"
+  },
+  "runs/co1/context_diagnostics.json": {
+   "mtime_utc": "2026-11-07T01:27:34Z",
+   "sha256": "1e15f826466a402c3576f482533e66390d1df932a461c2e6165b453ed08efc20",
+   "note": "output of co1_diag.py"
+  },
+  "scripts/co1_report.py": {
+   "mtime_utc": "2026-11-07T09:38:23Z",
+   "sha256": "3c170aa12752bd73a52b07108ad70fad274ea962950762abaf9e0b8b20767f86",
+   "note": "report formatting, written after the single analysis run; adds the observed-SE projection"
+  },
+  "scripts/co1_offline_parity.py": {
+   "mtime_utc": "2026-11-07T09:38:05Z",
+   "sha256": "ad75dfb9e14db38978cf73185d739affae39258838a313a9b5a3798f6f293b61",
+   "note": "saved form of an ad hoc parity check of the capture against the offline items"
+  },
+  "runs/co1/offline_parity.json": {
+   "mtime_utc": "2026-11-07T09:38:06Z",
+   "sha256": "d027248410bf4c6381c06c2d95187c9d4a459119e3b4b47a0c5a171c3c36b76d",
+   "note": "output of co1_offline_parity.py"
+  }
+ },
+ "analysis_run_utc": "2026-11-07T09:22:59Z (once; runs/co1/metrics.json)",
+ "review": "one read-only Fable review after the analysis; findings addressed in docs/CO1.md"
+}

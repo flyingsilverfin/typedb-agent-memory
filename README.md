@@ -232,6 +232,12 @@ prompt 94.9% of the time (D1: 75.0%; a leaner setting 98.1%). But answers still 
 probes, as under D1, and a little leakage returns on explicit-forget probes. 6 of 15 pre-registered bars met. See
 [docs/FV2.md](docs/FV2.md) and [the report](results/next/fv2_report.md).
 
+**Context order (CO1, 7 November): no change.** Putting the returned messages in time order, or grouping them under
+session headers, did not move answers on a 66-question paired sample (chrono +2.3, -3.0 to +7.1; session headers -2.7,
+-7.9 to +1.2; local reader at 8k). Reordering changed the answer text on 43 of 66 prompts but the judged score on only
+10. The sample can only see effects of about 7 points, so small effects remain possible; the service keeps rank order.
+See [docs/CO1.md](docs/CO1.md) and [the report](results/next/co1_report.md).
+
 ## Layout
 
 ```
