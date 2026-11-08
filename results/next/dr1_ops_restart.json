@@ -1,0 +1,44 @@
+{
+ "started_utc": "2026-11-08T03:12:05Z",
+ "resources_before": {
+  "t_utc": "2026-11-08T03:12:05Z",
+  "typedb_pid": 1184,
+  "typedb_rss_mb": 2415.6,
+  "service_rss_mb": null,
+  "typedb_data_mb": 3889.4,
+  "sidecar_mb": 776.4
+ },
+ "typedb_restart": {
+  "rc": 0,
+  "ctl_seconds": 6.2
+ },
+ "service_start": {
+  "rc": 0,
+  "seconds_to_health": 5.1
+ },
+ "resources_after_restart": {
+  "t_utc": "2026-11-08T03:12:16Z",
+  "typedb_pid": 14244,
+  "typedb_rss_mb": 1384.3,
+  "service_rss_mb": 118.2,
+  "typedb_data_mb": 3888.4,
+  "sidecar_mb": 776.4
+ },
+ "first_search_ms": 629.1,
+ "searches_after_restart": {
+  "n": 35,
+  "identical_to_earlier_capture": 35,
+  "different": [],
+  "p50_ms": 348.005,
+  "p99_ms": 629.0672,
+  "max_ms": 629.1
+ },
+ "resources_after_searches": {
+  "t_utc": "2026-11-08T03:12:29Z",
+  "typedb_pid": 14244,
+  "typedb_rss_mb": 1461.6,
+  "service_rss_mb": 124.6,
+  "typedb_data_mb": 3888.4,
+  "sidecar_mb": 776.4
+ }
+}

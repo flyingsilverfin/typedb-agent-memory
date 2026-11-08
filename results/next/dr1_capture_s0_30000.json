@@ -1,0 +1,131 @@
+{
+ "name": "s0_30000",
+ "url": "http://127.0.0.1:8320",
+ "scope": "full",
+ "concurrency": 1,
+ "started_utc": "2026-11-07T12:39:20Z",
+ "wall_s": 231.6,
+ "searches": 700,
+ "overall": {
+  "p50_ms": 327.7,
+  "p95_ms": 399.0,
+  "p99_ms": 420.1,
+  "max_ms": 450.3
+ },
+ "per_dataset": {
+  "beam_1m": {
+   "questions": 700,
+   "ok": 700,
+   "failed": 0,
+   "retried": 0,
+   "wall_s": 231.5,
+   "p50_ms": 327.7,
+   "p95_ms": 399.0,
+   "p99_ms": 420.1,
+   "max_ms": 450.3,
+   "mean_items": 100.0
+  }
+ },
+ "startup": {
+  "database": "dr1",
+  "created_schema": false,
+  "templates": {
+   "analyzed": 98,
+   "dry_run": 106,
+   "seconds": 3.634
+  },
+  "search": {
+   "assembly": "fit",
+   "keyword_weight": 0.0,
+   "recall_n": 200,
+   "keyword_n": 200,
+   "rrf_k": 60,
+   "answer_budget": 30000,
+   "framing_tokens": 4,
+   "fit_ladder": [
+    100,
+    50,
+    20,
+    10,
+    5,
+    0
+   ]
+  },
+  "forget": {
+   "enabled": true,
+   "notice": true,
+   "rule": {
+    "tau": 0.65,
+    "k": 8,
+    "delta": 0.3,
+    "floor": 0.4,
+    "lam": 0.04,
+    "max_hits": 3,
+    "use_reply": true,
+    "soft_k": 20,
+    "soft_delta": 0.25,
+    "soft_floor": 0.3,
+    "dup_hard": 0.9,
+    "dup_soft": 2.0,
+    "dup_seeds": 5,
+    "nb_turns": 1,
+    "nb_delta": 0.3,
+    "z_min": -9.0,
+    "soft_z_min": -9.0
+   },
+   "engagement": {
+    "rank": 5,
+    "scope_cos": 0.65,
+    "notice_rank": 200,
+    "notice_cos": 0.5,
+    "max_items": 3
+   },
+   "fast_path": true
+  },
+  "userturn": {
+   "enabled": true,
+   "active": true,
+   "w": 0.5,
+   "cap": 100,
+   "cap_frac": 1.0
+  },
+  "tail_pack": {
+   "enabled": false,
+   "active": false
+  },
+  "dates": {
+   "enabled": false,
+   "active": false
+  },
+  "sidecar": {
+   "typedb_messages": 333587,
+   "sidecar_rows": 333587
+  },
+  "seconds": 4.79
+ },
+ "counters_before": {},
+ "counters_after": {
+  "search_fit_rung_10": 416,
+  "search_userturn": 700,
+  "search_fit_rung_5": 173,
+  "search_fit_rung_0": 109,
+  "search_over_budget": 44,
+  "search_fit_rung_20": 2
+ },
+ "resources_before": {
+  "t_utc": "2026-11-07T12:39:20Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 2669.5,
+  "service_rss_mb": 118.4,
+  "typedb_data_mb": 3864.2,
+  "sidecar_mb": 776.2
+ },
+ "resources_after": {
+  "t_utc": "2026-11-07T12:43:12Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 2675.9,
+  "service_rss_mb": 140.3,
+  "typedb_data_mb": 3864.2,
+  "sidecar_mb": 776.2
+ }
+}

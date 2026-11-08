@@ -1,0 +1,165 @@
+{
+  "url": "http://127.0.0.1:8321",
+  "run_tag": "cc-71704ce6",
+  "started_at": "2026-11-07T13:06:27Z",
+  "auth": "bearer",
+  "results": [
+    {
+      "name": "health_unauthenticated",
+      "status": "PASS",
+      "detail": "GET /health -> 200",
+      "ms": 14.8
+    },
+    {
+      "name": "admin_endpoints",
+      "status": "PASS",
+      "detail": "user_stats and owner answer for unknown user / id",
+      "ms": 86.6
+    },
+    {
+      "name": "auth_enforced",
+      "status": "PASS",
+      "detail": "401/403 without or with a wrong token; Bearer, Token and X-Api-Key accepted",
+      "ms": 314.0
+    },
+    {
+      "name": "add_echo_basic",
+      "status": "PASS",
+      "detail": "64 ms; user_stats match (2 messages, digest form concat)",
+      "ms": 109.9
+    },
+    {
+      "name": "add_echo_odd_ids",
+      "status": "PASS",
+      "detail": "8 odd id sets echoed byte for byte, stored and isolated",
+      "ms": 2359.9
+    },
+    {
+      "name": "immediately_searchable",
+      "status": "PASS",
+      "detail": "3/3 found right after Add returned (search 104 ms max)",
+      "ms": 585.6
+    },
+    {
+      "name": "search_result_shape",
+      "status": "PASS",
+      "detail": "1 items, ids unique, scores descending",
+      "ms": 148.0
+    },
+    {
+      "name": "content_carries_date_and_speaker",
+      "status": "PASS",
+      "detail": "'[2023-05-08 13:56] Caroline: I went to the LGBTQ support group yesterday [= 7 Ma'",
+      "ms": 99.8
+    },
+    {
+      "name": "user_isolation",
+      "status": "PASS",
+      "detail": "near-identical users kept apart (2 ids resolved to their owner)",
+      "ms": 500.8
+    },
+    {
+      "name": "idempotent_retry",
+      "status": "PASS",
+      "detail": "sequential and concurrent re-sends answered 200; user_stats match (4 messages, digest form concat)",
+      "ms": 210.5
+    },
+    {
+      "name": "request_id_conflict",
+      "status": "PASS",
+      "detail": "409 on both attempts; original kept",
+      "ms": 194.1
+    },
+    {
+      "name": "top_k_respected",
+      "status": "PASS",
+      "detail": "top_k=1 -> 1, top_k=5 -> 5, top_k=100 -> 1 (120 records)",
+      "ms": 3145.0
+    },
+    {
+      "name": "unknown_user_empty",
+      "status": "PASS",
+      "detail": "200 {\"data\": []}",
+      "ms": 46.6
+    },
+    {
+      "name": "options_accepted",
+      "status": "PASS",
+      "detail": "options[] accepted",
+      "ms": 101.5
+    },
+    {
+      "name": "malformed_add_rejected",
+      "status": "PASS",
+      "detail": "15 malformed Adds -> 400, nothing stored",
+      "ms": 698.1
+    },
+    {
+      "name": "malformed_search_rejected",
+      "status": "PASS",
+      "detail": "9 malformed Searches -> 400",
+      "ms": 387.8
+    },
+    {
+      "name": "chunk_20_messages",
+      "status": "PASS",
+      "detail": "91 ms; user_stats match (20 messages, digest form concat)",
+      "ms": 141.2
+    },
+    {
+      "name": "chunk_2000_words",
+      "status": "PASS",
+      "detail": "2001 words in 464 ms; user_stats match (4 messages, digest form concat)",
+      "ms": 625.8
+    },
+    {
+      "name": "message_8000_chars",
+      "status": "PASS",
+      "detail": "8,000 chars stored verbatim (user_stats match (1 messages, digest form concat)); returned item 8019 chars",
+      "ms": 365.8
+    },
+    {
+      "name": "no_timestamp",
+      "status": "PASS",
+      "detail": "user_stats match (2 messages, digest form concat)",
+      "ms": 264.1
+    },
+    {
+      "name": "query_32k_tokens",
+      "status": "PASS",
+      "detail": "32509 tokens (o200k_base), 230472 chars: 200 in 2.8s",
+      "ms": 3075.2
+    },
+    {
+      "name": "unicode_roundtrip",
+      "status": "PASS",
+      "detail": "user_stats match (7 messages, digest form concat); all 7 returned verbatim",
+      "ms": 157.5
+    },
+    {
+      "name": "concurrent_adds_same_session",
+      "status": "PASS",
+      "detail": "8 concurrent Adds to one session, max 89 ms; user_stats match (24 messages, digest form concat)",
+      "ms": 138.3
+    },
+    {
+      "name": "aborted_add_then_retry",
+      "status": "PASS",
+      "detail": "2/4 first attempts aborted client-side, all retries 200; checked after 1.0s and 2.0s: user_stats match (8 messages, digest form concat)",
+      "ms": 2417.1
+    },
+    {
+      "name": "ids_stable",
+      "status": "PASS",
+      "detail": "1 ids identical across two identical Searches",
+      "ms": 201.5
+    }
+  ],
+  "summary": {
+    "PASS": 25,
+    "FAIL": 0,
+    "WARN": 0,
+    "SKIP": 0
+  },
+  "pass": true
+}

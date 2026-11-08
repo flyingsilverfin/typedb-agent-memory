@@ -230,6 +230,15 @@ turns) and none differ otherwise; with the flags off all 1,674 replies are byte-
 recall at 32k +1.56 (BEAM 1M +3.41, BEAM 100K +2.05), at 8k +0.73; the dates change no retrieval and cost 2 to 35 ms. Whether
 the reader answers better is still the open Tier 1 question. See [docs/SH1.md](docs/SH1.md).
 
+**Local dress rehearsal (DR1, 8 November): runs clean; neither flag turns on yet.** The full four corpora went in over
+HTTP (565 users, 333,587 messages, 49,575 Adds) in 19 minutes with no failures or retries, all 25 contract checks pass,
+Search p99 over HTTP is 420 ms at 30k on BEAM 1M, and a restart returns identical replies. On 136 paired questions
+(local reader and judge, 7.8 h of model time), resolved dates raised LoCoMo temporal answers by +29.6 (+7.1 to +51.9)
+but the overall temporal group only to +15.2 (0.0 to +29.4); the tail pack showed no answer gain (BEAM 1M -1.4, -8.0 to
++5.0), and both flags together dipped on LongMemEval-S (-12.9) and abstention (-14.3). By the pre-registered rule both
+flags stay off. Against InvMem's code under the same models we are -3.2 (-8.3 to +2.1), unresolved; the sample resolves
+about 11 points overall. See [docs/DR1.md](docs/DR1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

@@ -1,0 +1,45 @@
+{
+ "dataset": "locomo_refined",
+ "users": 10,
+ "adds": 399,
+ "messages": 5882,
+ "adds_ok": 399,
+ "wall_s": 11.3,
+ "adds_per_s": 35.43,
+ "messages_per_s": 522.3,
+ "users_in_flight": 8,
+ "add_latency_s": {
+  "p50": 0.1921,
+  "p95": 0.2978,
+  "p99": 0.3379,
+  "max": 0.385
+ },
+ "attempts_histogram": {
+  "1": 399
+ },
+ "retried_adds": 0,
+ "non_200_attempt_statuses": {},
+ "failures": [],
+ "verify": {
+  "users_checked": 10,
+  "mismatches": [],
+  "seconds": 0.2
+ },
+ "resources_before": {
+  "t_utc": "2026-11-07T12:14:11Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 82.5,
+  "service_rss_mb": 118.5,
+  "typedb_data_mb": 40.7,
+  "sidecar_mb": 0.1
+ },
+ "resources_after": {
+  "t_utc": "2026-11-07T12:14:22Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 157.4,
+  "service_rss_mb": 156.6,
+  "typedb_data_mb": 67.3,
+  "sidecar_mb": 6.9
+ },
+ "started_utc": "2026-11-07T12:14:11Z"
+}

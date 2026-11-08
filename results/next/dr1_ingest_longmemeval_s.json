@@ -1,0 +1,45 @@
+{
+ "dataset": "longmemeval_s",
+ "users": 500,
+ "adds": 33785,
+ "messages": 246957,
+ "adds_ok": 33785,
+ "wall_s": 898.9,
+ "adds_per_s": 37.59,
+ "messages_per_s": 274.7,
+ "users_in_flight": 8,
+ "add_latency_s": {
+  "p50": 0.192,
+  "p95": 0.3098,
+  "p99": 0.3957,
+  "max": 6.938
+ },
+ "attempts_histogram": {
+  "1": 33785
+ },
+ "retried_adds": 0,
+ "non_200_attempt_statuses": {},
+ "failures": [],
+ "verify": {
+  "users_checked": 500,
+  "mismatches": [],
+  "seconds": 7.8
+ },
+ "resources_before": {
+  "t_utc": "2026-11-07T12:18:35Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 1038.4,
+  "service_rss_mb": 390.4,
+  "typedb_data_mb": 1203.6,
+  "sidecar_mb": 293.2
+ },
+ "resources_after": {
+  "t_utc": "2026-11-07T12:33:34Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 2229.7,
+  "service_rss_mb": 350.4,
+  "typedb_data_mb": 3664.5,
+  "sidecar_mb": 786.2
+ },
+ "started_utc": "2026-11-07T12:18:35Z"
+}

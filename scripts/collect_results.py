@@ -244,6 +244,14 @@ def main() -> int:
     for src, name in sh1:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    dr1 = [("dr1/metrics.json", "dr1_metrics.json"), ("dr1/prereg.json", "dr1_prereg.json"),
+           ("dr1/ops_restart.json", "dr1_ops_restart.json"), ("dr1/contract_both.json", "dr1_contract_both.json"),
+           ("dr1/capture_both_30000.json", "dr1_capture_both_30000.json"), ("dr1/capture_s0_30000.json", "dr1_capture_s0_30000.json")]
+    dr1 += [(f"dr1/ingest_{d}.json", f"dr1_ingest_{d}.json")
+            for d in ("locomo_refined", "longmemeval_s", "beam_100k", "beam_1m")]
+    for src, name in dr1:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

@@ -1,0 +1,53 @@
+{
+ "experiment": "DR1 local dress rehearsal",
+ "frozen_utc": "2026-11-07T19:30:26Z",
+ "prereg_doc": "docs/DR1.md between PREREG-START and PREREG-END; exact copy in runs/dr1/prereg_doc.md",
+ "prereg_doc_sha256": "ed5fd67fea2fb3049fdf6439792827d3c608fc1ec4a54056df0b9a429ae606a4",
+ "answers_read_before_freeze": false,
+ "answer_state_at_freeze": {
+  "answer_rows_in_main_answers_dir": 0,
+  "metrics_json_exists": false,
+  "answers_read": false
+ },
+ "file_sha256": {
+  "scripts/dr1_ingest.py": "08dd2a7b7ddbe7e855340b2cc63f400020cafaf540df6af8df793a37f718b8b5",
+  "scripts/dr1_sample.py": "32877632c7f7e18078a6e6183d3b94ec6e4c775d56a68e7af86968d4dc3bd2be",
+  "scripts/dr1_a1.py": "6ecd608b055e7d8fb3a20958f8a8323ca547c1a3ea56ec026454dfc4a4c32c35",
+  "scripts/dr1_capture.py": "7fa39b0f14cb346f90716347ba4e41b577b0fd9ef843727d85b5e638193fc80a",
+  "scripts/dr1_items.py": "fbe97033de870022dd3429f390eb3ea4c19df88e38a86cbbf51554af3896335c",
+  "scripts/dr1_run.py": "285c1d3f671fc27bdaa448df0197935830943ea7b0fa72ad3bbf09c577995ac6",
+  "scripts/dr1_analyse.py": "5b4575c890d4a0be0302d2f4cc50855e91cfa95d9536818e39abc20bb75ca754",
+  "scripts/dr1_serve.sh": "659eebc226637517d6e828e3aa42a9b7f32f3578353687a0cb1593d474e67703",
+  "scripts/dr1_ops.py": "c9fae4a2d1b1d7f289d2d4cc927625757881fd335eb0c58539c040176ac6b914",
+  "scripts/dr1_prereg.py": "1b6362896f2c856801122fdca9c7ff63acf25315dcac8355268af1b4dc0999c5",
+  "tam/tier1/prompts.py": "5019cbdf59bf33309ab693dff7aac87f8b83a160386d86db0cbd8aaac5c3fbe5",
+  "tam/tier1/judge.py": "470ec2bf4c21305898bf0e7f1ae059a850da35757e2a1f9db0fec2a22338047d",
+  "tam/tier1/reader.py": "26fd5b6cc32b3e6a8df1687e353d2155538f7c46ed2175a781dabedb6c538aec",
+  "tam/tier1/run.py": "43d7fb690fe817dc68b08f4846e9b1dab7678c1d13a1f4e27d53cc0d6f9c8d96",
+  "tam/service/core.py": "3cec1e097f48f709c6ad1b84671f432299e77e470e8e024330b4291dbd530504",
+  "tam/service/prior.py": "1fb65d782239cd64fcac732f7c45d93ef05aebbfd1bdabf42227217a3d46ce65",
+  "tam/service/dates.py": "832a363043b89209f8d59bfc316fb647fe1d5648aad8fca98004032346f70c4a",
+  "tam/service/assemble.py": "147a8aae6707dd2cbcf16950ec3683898bbcac36243460a9709c10053442f5b2",
+  "runs/dr1/sample.json": "9da9c23b658fd5392864777316cb25099d4f6448a3338a0eab59b1c904dfa125",
+  "runs/dr1/items_meta.json": "77df39da60972e29194b9e2572b7c4b465ee17ca610f368c0243f421e57ed157",
+  "runs/dr1/a1_meta.json": "38c8c4c9742358b6f5df3a2307606c10d31f200e88671cb6308e6af14c57fa1a",
+  "var/dr1/items/S0.jsonl": "531933b46dbf1d5ba930a229f0607291a730fe9e9e1e25e1af0bfbabfd1b294d",
+  "var/dr1/items/BOTH.jsonl": "c3d7bd0495d0bde0cdaad738e6eaae5f135114b833b1f804067e8d77eae21c1f",
+  "var/dr1/items/PACK.jsonl": "37549ce838dfea3c6ce1251b08754451462a4972dbdc7d408cc183d2a170eebe",
+  "var/dr1/items/DATES.jsonl": "0e95053122a5e6a4437bdfc69c353665aa1df90514a8de8f0badbb3a5a891b54",
+  "var/dr1/items/CTRL.jsonl": "c5d21c4e3849090b887ac73e89de48a17b8a1c538a80f51951afeefdcfb1063d",
+  "var/dr1/items/A1.jsonl": "f60b06cb247fc8da672b0d1425a2aebc88edac15534185ffab77375ef7021fd8"
+ },
+ "amendments": [
+  {
+   "utc": "2026-11-07T19:30:31Z",
+   "text": "Session interrupted ~13:28 UTC, resumed 19:00 UTC (cause: session end, not disk). Freeze happened after the resume, at 19:30 UTC; the interruption is therefore described in section 1.0 rather than as a post-freeze change. No answers read. Partial/null-padded captures were deleted and redone.",
+   "answers_had_been_read": false,
+   "answer_state": {
+    "answer_rows_in_main_answers_dir": 0,
+    "metrics_json_exists": false,
+    "answers_read": false
+   }
+  }
+ ]
+}

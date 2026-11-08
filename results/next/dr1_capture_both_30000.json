@@ -1,0 +1,146 @@
+{
+ "name": "both_30000",
+ "url": "http://127.0.0.1:8320",
+ "scope": "full",
+ "concurrency": 1,
+ "started_utc": "2026-11-07T12:33:55Z",
+ "wall_s": 258.2,
+ "searches": 700,
+ "overall": {
+  "p50_ms": 370.7,
+  "p95_ms": 442.9,
+  "p99_ms": 472.8,
+  "max_ms": 667.4
+ },
+ "per_dataset": {
+  "beam_1m": {
+   "questions": 700,
+   "ok": 700,
+   "failed": 0,
+   "retried": 0,
+   "wall_s": 258.2,
+   "p50_ms": 370.7,
+   "p95_ms": 442.9,
+   "p99_ms": 472.8,
+   "max_ms": 667.4,
+   "mean_items": 100.0
+  }
+ },
+ "startup": {
+  "database": "dr1",
+  "created_schema": true,
+  "templates": {
+   "analyzed": 98,
+   "dry_run": 106,
+   "seconds": 0.756
+  },
+  "search": {
+   "assembly": "fit",
+   "keyword_weight": 0.0,
+   "recall_n": 200,
+   "keyword_n": 200,
+   "rrf_k": 60,
+   "answer_budget": 30000,
+   "framing_tokens": 4,
+   "fit_ladder": [
+    100,
+    50,
+    20,
+    10,
+    5,
+    0
+   ]
+  },
+  "forget": {
+   "enabled": true,
+   "notice": true,
+   "rule": {
+    "tau": 0.65,
+    "k": 8,
+    "delta": 0.3,
+    "floor": 0.4,
+    "lam": 0.04,
+    "max_hits": 3,
+    "use_reply": true,
+    "soft_k": 20,
+    "soft_delta": 0.25,
+    "soft_floor": 0.3,
+    "dup_hard": 0.9,
+    "dup_soft": 2.0,
+    "dup_seeds": 5,
+    "nb_turns": 1,
+    "nb_delta": 0.3,
+    "z_min": -9.0,
+    "soft_z_min": -9.0
+   },
+   "engagement": {
+    "rank": 5,
+    "scope_cos": 0.65,
+    "notice_rank": 200,
+    "notice_cos": 0.5,
+    "max_items": 3
+   },
+   "fast_path": true
+  },
+  "userturn": {
+   "enabled": true,
+   "active": true,
+   "w": 0.5,
+   "cap": 100,
+   "cap_frac": 1.0
+  },
+  "tail_pack": {
+   "enabled": true,
+   "active": true
+  },
+  "dates": {
+   "enabled": true,
+   "active": true,
+   "rules": "relative",
+   "kinds": 21
+  },
+  "sidecar": {
+   "typedb_messages": 0,
+   "sidecar_rows": 0
+  },
+  "seconds": 1.25
+ },
+ "counters_before": {
+  "add_written": 49575,
+  "slot_waits_write": 15612,
+  "commit_conflicts": 7,
+  "forget_detected_forget": 2,
+  "forget_retractions": 2
+ },
+ "counters_after": {
+  "add_written": 49575,
+  "slot_waits_write": 15612,
+  "commit_conflicts": 7,
+  "forget_detected_forget": 2,
+  "forget_retractions": 2,
+  "search_fit_rung_10": 416,
+  "search_userturn": 700,
+  "search_tail_pack": 655,
+  "search_dates": 700,
+  "search_fit_rung_5": 173,
+  "search_fit_rung_0": 109,
+  "search_over_budget": 44,
+  "search_fit_rung_20": 2
+ },
+ "resources_before": {
+  "t_utc": "2026-11-07T12:33:55Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 2468.4,
+  "service_rss_mb": 351.1,
+  "typedb_data_mb": 4948.4,
+  "sidecar_mb": 786.2
+ },
+ "resources_after": {
+  "t_utc": "2026-11-07T12:38:14Z",
+  "typedb_pid": 42100,
+  "typedb_rss_mb": 2577.5,
+  "service_rss_mb": 361.7,
+  "typedb_data_mb": 3864.2,
+  "sidecar_mb": 786.2
+ }
+}
