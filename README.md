@@ -239,6 +239,13 @@ but the overall temporal group only to +15.2 (0.0 to +29.4); the tail pack showe
 flags stay off. Against InvMem's code under the same models we are -3.2 (-8.3 to +2.1), unresolved; the sample resolves
 about 11 points overall. See [docs/DR1.md](docs/DR1.md).
 
+**Entity lookup for long-story questions (EL1, 9 November): no effect.** Matching the question's words against the
+user's extracted subjects and putting one dated line per linked message first did not add evidence to the reader's
+budget on BEAM ordering, summary and multi-session questions (+0.36 at 8k, 0.00 at 32k, 964 questions; bar +3). The
+lexical match found no subject for most questions (538 of 609 on BEAM 1M), and where it fired its messages were
+already in today's list. A control filling the same slice with compact next-ranked lines gained +5.8 at 8k on these
+questions but cost other questions, so compact rendering is not ruled out. Retrieval only. See [docs/EL1.md](docs/EL1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

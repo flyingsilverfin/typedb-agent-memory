@@ -252,6 +252,9 @@ def main() -> int:
     for src, name in dr1:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    for src, name in [("el1/results.json", "el1_results.json"), ("el1/prereg.json", "el1_prereg.json")]:
+        p = OUT / "next" / name
+        note(copy(RUNS / src, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

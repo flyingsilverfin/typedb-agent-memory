@@ -71,6 +71,8 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/e2c_prereg.json`
 - `next/e2c_table.md`
 - `next/e2c_yield_calibration.json`
+- `next/el1_prereg.json`
+- `next/el1_results.json`
 - `next/fv2_answers.json`
 - `next/fv2_audit_counts.json`
 - `next/fv2_detect_test.json`
