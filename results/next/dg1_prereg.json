@@ -1,0 +1,19 @@
+{
+ "design_text": "/home/user/typedb-agent-memory/runs/dg1/DG1_preregistration_snapshot.md",
+ "sha256": "7563044ab41e2d8071c2682a95e2b8e5f9517cff7f30069cc397326115c37042",
+ "frozen_utc": "2026-11-09T22:04:48+00:00",
+ "bars": [
+  "B1 >=90% day-overlap agreement",
+  "B2 oracle >=60% duration",
+  "B3 >=6/13 G4",
+  "B4 >=90% agreement S0-correct duration",
+  "B5 TypeQL parity >=20 q"
+ ],
+ "results": {
+  "B1": "PASS 94.7% day-overlap (95/104 parsed)",
+  "B2": "FAIL 87/182 = 47.8% (+-1 unit)",
+  "B3": "FAIL real 3 of 13 (1 not a duration/ordering question)",
+  "B4": "FAIL 0 of 5 S0-correct duration questions",
+  "B5": "PASS 60/60"
+ }
+}

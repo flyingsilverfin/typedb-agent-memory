@@ -1,0 +1,38 @@
+{
+ "locomo_refined/temporal": {
+  "point": 236,
+  "duration": 14,
+  "other": 27,
+  "range": 17,
+  "ordering": 5,
+  "n": 299
+ },
+ "longmemeval_s/temporal-reasoning": {
+  "duration": 63,
+  "ordering": 43,
+  "range": 20,
+  "other": 5,
+  "point": 2,
+  "n": 133
+ },
+ "beam_100k/event_ordering": {
+  "ordering": 39,
+  "other": 1,
+  "n": 40
+ },
+ "beam_100k/temporal_reasoning": {
+  "duration": 38,
+  "ordering": 1,
+  "other": 1,
+  "n": 40
+ },
+ "beam_1m/event_ordering": {
+  "ordering": 70,
+  "n": 70
+ },
+ "beam_1m/temporal_reasoning": {
+  "duration": 67,
+  "ordering": 3,
+  "n": 70
+ }
+}

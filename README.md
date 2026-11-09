@@ -246,6 +246,16 @@ lexical match found no subject for most questions (538 of 609 on BEAM 1M), and w
 already in today's list. A control filling the same slice with compact next-ranked lines gained +5.8 at 8k on these
 questions but cost other questions, so compact rendering is not ruled out. Retrieval only. See [docs/EL1.md](docs/EL1.md).
 
+**Date grammar (DG1, 9 November): the grammar works; computed answers don't yet.** An executable grammar turns time
+phrases into intervals of midnight datetimes ("yesterday" = anchor - P1D) and agrees with a blind annotator on 94.7% of
+parsed expressions (coverage 91.3%, against 58.7% for DT1's resolver). Computing duration answers from those intervals
+was right on 47.8% of 182 duration questions even given the gold evidence (bar 60%), and on 3 of the 13 date-sum
+failures from real search results (bar 6): matching the question's two events to messages, not the arithmetic, is
+what fails. TypeQL findings: datetime +/- duration works (month ends clamp), date +/- duration is rejected,
+datetime - datetime returns a calendar duration rather than days, and comparing durations of mixed units returns no
+rows, so day counts need a stored ordinal. AML gives no question date: the latest-message stand-in matched
+LongMemEval's question date for only 15% of relative questions. See [docs/DG1.md](docs/DG1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

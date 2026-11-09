@@ -1,0 +1,32 @@
+add P1D -> [{"x": "2024-02-01T00:00:00.000000000"}]
+add P7D -> [{"x": "2024-02-07T00:00:00.000000000"}]
+add P1M jan31 -> [{"x": "2024-02-29T00:00:00.000000000"}]
+add P1M jan30 leap -> [{"x": "2024-02-29T00:00:00.000000000"}]
+add P1M feb29 -> [{"x": "2024-03-29T00:00:00.000000000"}]
+add P1Y feb29 -> [{"x": "2025-02-28T00:00:00.000000000"}]
+add P1Y -> [{"x": "2024-03-05T00:00:00.000000000"}]
+sub P1D -> [{"x": "2024-02-29T00:00:00.000000000"}]
+sub P1M mar31 -> [{"x": "2024-02-29T00:00:00.000000000"}]
+sub P1Y feb29 -> [{"x": "2023-02-28T00:00:00.000000000"}]
+sub P14D -> [{"x": "2024-02-25T00:00:00.000000000"}]
+date + P1D (expect error) -> ERR HTTP 400 /v1/query CEX6: [CEX6] Expression operation '+' cannot be used with left type 'date' and right type 'duration'. [QUA3] Error inferring correct expression types. [QEX8] Error analysing query. Near 1:16 ----- --> match let $x = 2024-01-31 + P1D; select 
+datetime - datetime -> [{"x": "P2M"}]
+datetime - datetime reversed -> ERR HTTP 400 /v1/query EEV9: [EEV9] Attempting to subtract later datetime from earlier: 2024-01-01 00:00:00 - 2024-03-01 00:00:00 [REX5] Error evaluating expression. [PEX7] Error executing a read pattern. [TSV16] Pipeline execution failed. [HSR16] Transaction erro
+compare < -> ERR HTTP 400 /v1/query TQL0: [TQL0] [TQL03] TypeQL Error: There is a syntax error parsing error: expected type_constraint_base, thing_constraint, relation, comparator, list_index, IS, PLUS, MINUS, TIMES, DIVIDE, POWER, or MODULO Near 1:9: --> match $a = 2024-01-01
+duration compare -> []
+duration literal sum -> [{"d": "P1M3D"}]
+div duration/days? -> ERR HTTP 400 /v1/query CEX6: [CEX6] Expression operation '/' cannot be used with left type 'duration' and right type 'duration'. [QUA3] Error inferring correct expression types. [QEX8] Error analysing query. Near 1:16 ----- --> match let $d = (2024-03-01T00:00:00 
+stored diff -> [{"d": "P2M"}, {"d": "P2M1D"}]
+stored + P1M -> [{"x": "2024-04-01T00:00:00.000000000"}]
+duration cmp P2M > P30D -> []
+duration cmp P2M < P90D -> []
+duration cmp P10D<P1M -> []
+dt diff days 40 -> [{"d": "P1M9D"}]
+dt diff 400 days -> [{"d": "P1Y1M3D"}]
+dt diff 45d -> [{"d": "P1M14D"}]
+dt + diff = roundtrip -> [{"x": "2024-02-15T00:00:00.000000000"}]
+var<var datetime -> [{"a": "2024-03-01T00:00:00.000000000", "b": "2024-04-01T00:00:00.000000000"}, {"a": "2024-03-01T00:00:00.000000000", "b": "2024-03-10T00:00:00.000000000"}, {"a": "2024-03-01T00:00:00.000000000", "b": "2024-03-11T00:00:00.000000000"}, {"a": "2024-03-01T00:00:00.000000000", "b": "2024-05-01T00:00:00.000000000"}, {"a": "2024-03-01T00:00:00.000000000", "b": "2024-05-02T00:00:00.000000000"}, {"a": "20
+overlap [2024-03-05,2024-03-20) -> [{"e": "2024-04-01T00:00:00.000000000", "r": "0x1f00000000000000000000", "s": "2024-03-01T00:00:00.000000000"}, {"e": "2024-03-11T00:00:00.000000000", "r": "0x1f00000000000000000001", "s": "2024-03-10T00:00:00.000000000"}]
+shift: s + P1M inside compare -> [{"e": "2024-04-01T00:00:00.000000000", "s": "2024-03-01T00:00:00.000000000"}]
+integer diff (dn) -> [{"d": 50}]
+dt as day: datetime / ?? -> [{"x": "2024-03-01T00:00:00.000000000"}]

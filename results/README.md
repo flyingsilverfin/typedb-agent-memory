@@ -20,6 +20,13 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/d2_personamem_evidence_status.json`
 - `next/d2_plan.json`
 - `next/d2_report.md`
+- `next/dg1_anchor_check.json`
+- `next/dg1_computed.json`
+- `next/dg1_grammar_eval.json`
+- `next/dg1_prereg.json`
+- `next/dg1_probe_output.txt`
+- `next/dg1_question_mix.json`
+- `next/dg1_typeql_parity.json`
 - `next/dr1_capture_both_30000.json`
 - `next/dr1_capture_s0_30000.json`
 - `next/dr1_contract_both.json`

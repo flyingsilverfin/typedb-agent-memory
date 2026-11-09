@@ -255,6 +255,10 @@ def main() -> int:
     for src, name in [("el1/results.json", "el1_results.json"), ("el1/prereg.json", "el1_prereg.json")]:
         p = OUT / "next" / name
         note(copy(RUNS / src, p), p)
+    for name in ("prereg.json", "probe_output.txt", "question_mix.json", "anchor_check.json", "grammar_eval.json",
+                 "computed.json", "typeql_parity.json"):
+        p = OUT / "next" / ("dg1_" + name)
+        note(copy(RUNS / "dg1" / name, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

@@ -1,0 +1,10 @@
+{
+ "questions": 60,
+ "tql_rows": 60,
+ "parity_equal": 60,
+ "mismatches": [],
+ "range_in_may2023": 7,
+ "overlap_may2023": 7,
+ "minus_P1Y_sample": [],
+ "note": "day difference computed as integer subtraction of day_ord in TypeQL; datetime - datetime yields calendar durations (P1M9D), not day counts"
+}

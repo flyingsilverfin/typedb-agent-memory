@@ -1,0 +1,134 @@
+{
+ "n_sampled": 139,
+ "n_annotator_resolvable": 104,
+ "grammar": {
+  "all": {
+   "resolvable": 104,
+   "parsed": 95,
+   "coverage": 0.9134615384615384,
+   "exact": 0.9368421052631579,
+   "day_overlap": 0.9473684210526315,
+   "exact_of_resolvable": 0.8557692307692307,
+   "parsed_but_annotator_unresolvable": 5
+  },
+  "beam_100k": {
+   "resolvable": 27,
+   "parsed": 23,
+   "coverage": 0.8518518518518519,
+   "exact": 0.9130434782608695,
+   "day_overlap": 0.9130434782608695,
+   "exact_of_resolvable": 0.7777777777777778,
+   "parsed_but_annotator_unresolvable": 0
+  },
+  "beam_1m": {
+   "resolvable": 28,
+   "parsed": 26,
+   "coverage": 0.9285714285714286,
+   "exact": 0.9615384615384616,
+   "day_overlap": 0.9615384615384616,
+   "exact_of_resolvable": 0.8928571428571429,
+   "parsed_but_annotator_unresolvable": 2
+  },
+  "locomo_refined": {
+   "resolvable": 21,
+   "parsed": 20,
+   "coverage": 0.9523809523809523,
+   "exact": 0.95,
+   "day_overlap": 0.95,
+   "exact_of_resolvable": 0.9047619047619048,
+   "parsed_but_annotator_unresolvable": 1
+  },
+  "longmemeval_s": {
+   "resolvable": 28,
+   "parsed": 26,
+   "coverage": 0.9285714285714286,
+   "exact": 0.9230769230769231,
+   "day_overlap": 0.9615384615384616,
+   "exact_of_resolvable": 0.8571428571428571,
+   "parsed_but_annotator_unresolvable": 2
+  },
+  "kind_rel": {
+   "resolvable": 61,
+   "parsed": 52,
+   "coverage": 0.8524590163934426,
+   "exact": 0.9038461538461539,
+   "day_overlap": 0.9230769230769231,
+   "exact_of_resolvable": 0.7704918032786885,
+   "parsed_but_annotator_unresolvable": 5
+  },
+  "kind_exp": {
+   "resolvable": 43,
+   "parsed": 43,
+   "coverage": 1.0,
+   "exact": 0.9767441860465116,
+   "day_overlap": 0.9767441860465116,
+   "exact_of_resolvable": 0.9767441860465116,
+   "parsed_but_annotator_unresolvable": 0
+  }
+ },
+ "dt1": {
+  "all": {
+   "resolvable": 104,
+   "parsed": 61,
+   "coverage": 0.5865384615384616,
+   "exact": 0.9672131147540983,
+   "day_overlap": 0.9836065573770492,
+   "exact_of_resolvable": 0.5673076923076923,
+   "parsed_but_annotator_unresolvable": 3
+  },
+  "beam_100k": {
+   "resolvable": 27,
+   "parsed": 15,
+   "coverage": 0.5555555555555556,
+   "exact": 1.0,
+   "day_overlap": 1.0,
+   "exact_of_resolvable": 0.5555555555555556,
+   "parsed_but_annotator_unresolvable": 0
+  },
+  "beam_1m": {
+   "resolvable": 28,
+   "parsed": 13,
+   "coverage": 0.4642857142857143,
+   "exact": 1.0,
+   "day_overlap": 1.0,
+   "exact_of_resolvable": 0.4642857142857143,
+   "parsed_but_annotator_unresolvable": 0
+  },
+  "locomo_refined": {
+   "resolvable": 21,
+   "parsed": 16,
+   "coverage": 0.7619047619047619,
+   "exact": 1.0,
+   "day_overlap": 1.0,
+   "exact_of_resolvable": 0.7619047619047619,
+   "parsed_but_annotator_unresolvable": 2
+  },
+  "longmemeval_s": {
+   "resolvable": 28,
+   "parsed": 17,
+   "coverage": 0.6071428571428571,
+   "exact": 0.8823529411764706,
+   "day_overlap": 0.9411764705882353,
+   "exact_of_resolvable": 0.5357142857142857,
+   "parsed_but_annotator_unresolvable": 1
+  },
+  "kind_rel": {
+   "resolvable": 61,
+   "parsed": 34,
+   "coverage": 0.5573770491803278,
+   "exact": 0.9705882352941176,
+   "day_overlap": 1.0,
+   "exact_of_resolvable": 0.5409836065573771,
+   "parsed_but_annotator_unresolvable": 3
+  },
+  "kind_exp": {
+   "resolvable": 43,
+   "parsed": 27,
+   "coverage": 0.627906976744186,
+   "exact": 0.9629629629629629,
+   "day_overlap": 0.9629629629629629,
+   "exact_of_resolvable": 0.6046511627906976,
+   "parsed_but_annotator_unresolvable": 0
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "longmemeval_s_temporal_all": {
+  "n": 133,
+  "within0": 0.45112781954887216,
+  "le1": 0.45112781954887216,
+  "le7": 0.6015037593984962,
+  "median_gap_days": 4,
+  "p90": 35,
+  "min": 0,
+  "max": 188
+ },
+ "longmemeval_s_temporal_relative_wording": {
+  "n": 61,
+  "within0": 0.14754098360655737,
+  "le1": 0.14754098360655737,
+  "le7": 0.4262295081967213,
+  "median_gap_days": 11,
+  "p90": 35,
+  "min": 0,
+  "max": 123
+ },
+ "note": "locomo_refined, beam_100k, beam_1m have question_time=null and after_add_index=null: no question clock to compare; proxy unverifiable there. LME: proxy = latest user message of the haystack (after_add_index null so all messages precede the question)."
+}
