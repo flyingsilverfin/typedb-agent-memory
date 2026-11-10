@@ -1,0 +1,20 @@
+{
+ "all": {
+  "n": 182,
+  "computed": 114,
+  "right": 55,
+  "ceiling_any_pair": 94
+ },
+ "msg_only": {
+  "n": 182,
+  "computed": 70,
+  "right": 30,
+  "ceiling_any_pair": null
+ },
+ "sent_only": {
+  "n": 182,
+  "computed": 86,
+  "right": 75,
+  "ceiling_any_pair": null
+ }
+}

@@ -256,6 +256,13 @@ datetime - datetime returns a calendar duration rather than days, and comparing 
 rows, so day counts need a stored ordinal. AML gives no question date: the latest-message stand-in matched
 LongMemEval's question date for only 15% of relative questions. See [docs/DG1.md](docs/DG1.md).
 
+**Dates as matching constraints (DG2, 10 November): no.** Restricting event candidates to dated sentences, matching
+the question's two event phrases by embedding, dropping pairs that break the implied order or period, and gating on a
+margin made things worse: 33.5% of 182 duration questions right given gold evidence (DG1 47.8%), 4 of the 13 date-sum
+failures from real search results, and the gate never reached 90% precision. Even a perfect chooser among these
+candidate pairs would cap near 52%; pairs of two dated sentences were right 87% of the time but cover only a fifth of
+the questions. Computed date answers need model-based event extraction. See [docs/DG2.md](docs/DG2.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

@@ -1,0 +1,17 @@
+{
+ "design_text": "runs/dg2/DG2_preregistration_snapshot.md",
+ "sha256": "582fe5eaaad040000993ad400231078a11cd1cd4dc440b5543e4db6f7928c17d",
+ "frozen_utc": "2026-11-10T00:28:29+00:00",
+ "bars": [
+  "B1 oracle ungated >=60%",
+  "B2 real >=6/13 G4",
+  "B3 real gated prec>=90% at cov>=40%",
+  "B4 S0-correct silent-or-agree >=90%"
+ ],
+ "results": {
+  "B1": "FAIL 61/182 = 33.5%",
+  "B2": "FAIL real 4 of 13",
+  "B3": "FAIL real gated precision 20% at coverage 56% (full); 67% at 43% even n=7",
+  "B4": "FAIL 80% (4 of 5 silent or agree)"
+ }
+}

@@ -1,0 +1,636 @@
+{
+ "G4_ids": 13,
+ "tau": {
+  "oracle/duration": 0.05,
+  "oracle/ordering": 0.03,
+  "real/duration": 0.0,
+  "real/ordering": 0.08
+ },
+ "oracle/duration": {
+  "ungated": {
+   "all": {
+    "n": 182,
+    "computed": 122,
+    "right": 61,
+    "exact": 54,
+    "rate": 0.335
+   },
+   "beam_100k": {
+    "n": 38,
+    "computed": 29,
+    "right": 13,
+    "exact": 11,
+    "rate": 0.342
+   },
+   "beam_1m": {
+    "n": 67,
+    "computed": 56,
+    "right": 18,
+    "exact": 16,
+    "rate": 0.269
+   },
+   "locomo_refined": {
+    "n": 14,
+    "computed": 5,
+    "right": 5,
+    "exact": 5,
+    "rate": 0.357
+   },
+   "longmemeval_s": {
+    "n": 63,
+    "computed": 32,
+    "right": 25,
+    "exact": 22,
+    "rate": 0.397
+   }
+  },
+  "gated": {
+   "dev": {
+    "n": 90,
+    "emitted": 16,
+    "correct": 13,
+    "coverage": 0.17777777777777778,
+    "precision": 0.8125
+   },
+   "even_heldout": {
+    "n": 92,
+    "emitted": 16,
+    "correct": 10,
+    "coverage": 0.17391304347826086,
+    "precision": 0.625
+   },
+   "full": {
+    "n": 182,
+    "emitted": 32,
+    "correct": 23,
+    "coverage": 0.17582417582417584,
+    "precision": 0.71875
+   },
+   "full/beam_100k": {
+    "n": 38,
+    "emitted": 3,
+    "correct": 2,
+    "coverage": 0.07894736842105263,
+    "precision": 0.6666666666666666
+   },
+   "full/beam_1m": {
+    "n": 67,
+    "emitted": 6,
+    "correct": 1,
+    "coverage": 0.08955223880597014,
+    "precision": 0.16666666666666666
+   },
+   "full/locomo_refined": {
+    "n": 14,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.07142857142857142,
+    "precision": 1.0
+   },
+   "full/longmemeval_s": {
+    "n": 63,
+    "emitted": 22,
+    "correct": 19,
+    "coverage": 0.3492063492063492,
+    "precision": 0.8636363636363636
+   }
+  },
+  "margin_curve_full": {
+   "0.0": {
+    "n": 182,
+    "emitted": 95,
+    "correct": 49,
+    "coverage": 0.521978021978022,
+    "precision": 0.5157894736842106
+   },
+   "0.005": {
+    "n": 182,
+    "emitted": 71,
+    "correct": 37,
+    "coverage": 0.3901098901098901,
+    "precision": 0.5211267605633803
+   },
+   "0.01": {
+    "n": 182,
+    "emitted": 57,
+    "correct": 31,
+    "coverage": 0.3131868131868132,
+    "precision": 0.543859649122807
+   },
+   "0.02": {
+    "n": 182,
+    "emitted": 46,
+    "correct": 27,
+    "coverage": 0.25274725274725274,
+    "precision": 0.5869565217391305
+   },
+   "0.03": {
+    "n": 182,
+    "emitted": 40,
+    "correct": 27,
+    "coverage": 0.21978021978021978,
+    "precision": 0.675
+   },
+   "0.05": {
+    "n": 182,
+    "emitted": 32,
+    "correct": 23,
+    "coverage": 0.17582417582417584,
+    "precision": 0.71875
+   },
+   "0.08": {
+    "n": 182,
+    "emitted": 26,
+    "correct": 18,
+    "coverage": 0.14285714285714285,
+    "precision": 0.6923076923076923
+   }
+  }
+ },
+ "oracle/ordering": {
+  "ungated": {
+   "all": {
+    "n": 161,
+    "computed": 36,
+    "right": 21,
+    "exact": 21,
+    "rate": 0.13
+   },
+   "beam_100k": {
+    "n": 40,
+    "computed": 1,
+    "right": 0,
+    "exact": 0,
+    "rate": 0.0
+   },
+   "beam_1m": {
+    "n": 73,
+    "computed": 2,
+    "right": 0,
+    "exact": 0,
+    "rate": 0.0
+   },
+   "locomo_refined": {
+    "n": 5,
+    "computed": 2,
+    "right": 2,
+    "exact": 2,
+    "rate": 0.4
+   },
+   "longmemeval_s": {
+    "n": 43,
+    "computed": 31,
+    "right": 19,
+    "exact": 19,
+    "rate": 0.442
+   }
+  },
+  "gated": {
+   "dev": {
+    "n": 84,
+    "emitted": 12,
+    "correct": 10,
+    "coverage": 0.14285714285714285,
+    "precision": 0.8333333333333334
+   },
+   "even_heldout": {
+    "n": 77,
+    "emitted": 6,
+    "correct": 3,
+    "coverage": 0.07792207792207792,
+    "precision": 0.5
+   },
+   "full": {
+    "n": 161,
+    "emitted": 18,
+    "correct": 13,
+    "coverage": 0.11180124223602485,
+    "precision": 0.7222222222222222
+   },
+   "full/beam_100k": {
+    "n": 40,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "full/beam_1m": {
+    "n": 73,
+    "emitted": 1,
+    "correct": 0,
+    "coverage": 0.0136986301369863,
+    "precision": 0.0
+   },
+   "full/locomo_refined": {
+    "n": 5,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "full/longmemeval_s": {
+    "n": 43,
+    "emitted": 17,
+    "correct": 13,
+    "coverage": 0.3953488372093023,
+    "precision": 0.7647058823529411
+   }
+  },
+  "margin_curve_full": {
+   "0.0": {
+    "n": 161,
+    "emitted": 28,
+    "correct": 17,
+    "coverage": 0.17391304347826086,
+    "precision": 0.6071428571428571
+   },
+   "0.005": {
+    "n": 161,
+    "emitted": 25,
+    "correct": 15,
+    "coverage": 0.15527950310559005,
+    "precision": 0.6
+   },
+   "0.01": {
+    "n": 161,
+    "emitted": 22,
+    "correct": 13,
+    "coverage": 0.13664596273291926,
+    "precision": 0.5909090909090909
+   },
+   "0.02": {
+    "n": 161,
+    "emitted": 19,
+    "correct": 13,
+    "coverage": 0.11801242236024845,
+    "precision": 0.6842105263157895
+   },
+   "0.03": {
+    "n": 161,
+    "emitted": 18,
+    "correct": 13,
+    "coverage": 0.11180124223602485,
+    "precision": 0.7222222222222222
+   },
+   "0.05": {
+    "n": 161,
+    "emitted": 15,
+    "correct": 11,
+    "coverage": 0.09316770186335403,
+    "precision": 0.7333333333333333
+   },
+   "0.08": {
+    "n": 161,
+    "emitted": 11,
+    "correct": 8,
+    "coverage": 0.06832298136645963,
+    "precision": 0.7272727272727273
+   }
+  }
+ },
+ "real/duration": {
+  "ungated": {
+   "all": {
+    "n": 18,
+    "computed": 14,
+    "right": 4,
+    "exact": 3,
+    "rate": 0.222
+   },
+   "beam_100k": {
+    "n": 5,
+    "computed": 4,
+    "right": 1,
+    "exact": 1,
+    "rate": 0.2
+   },
+   "beam_1m": {
+    "n": 4,
+    "computed": 4,
+    "right": 1,
+    "exact": 0,
+    "rate": 0.25
+   },
+   "locomo_refined": {
+    "n": 3,
+    "computed": 1,
+    "right": 0,
+    "exact": 0,
+    "rate": 0.0
+   },
+   "longmemeval_s": {
+    "n": 6,
+    "computed": 5,
+    "right": 2,
+    "exact": 2,
+    "rate": 0.333
+   }
+  },
+  "gated": {
+   "dev": {
+    "n": 11,
+    "emitted": 7,
+    "correct": 0,
+    "coverage": 0.6363636363636364,
+    "precision": 0.0
+   },
+   "even_heldout": {
+    "n": 7,
+    "emitted": 3,
+    "correct": 2,
+    "coverage": 0.42857142857142855,
+    "precision": 0.6666666666666666
+   },
+   "full": {
+    "n": 18,
+    "emitted": 10,
+    "correct": 2,
+    "coverage": 0.5555555555555556,
+    "precision": 0.2
+   },
+   "full/beam_100k": {
+    "n": 5,
+    "emitted": 4,
+    "correct": 1,
+    "coverage": 0.8,
+    "precision": 0.25
+   },
+   "full/beam_1m": {
+    "n": 4,
+    "emitted": 2,
+    "correct": 0,
+    "coverage": 0.5,
+    "precision": 0.0
+   },
+   "full/locomo_refined": {
+    "n": 3,
+    "emitted": 1,
+    "correct": 0,
+    "coverage": 0.3333333333333333,
+    "precision": 0.0
+   },
+   "full/longmemeval_s": {
+    "n": 6,
+    "emitted": 3,
+    "correct": 1,
+    "coverage": 0.5,
+    "precision": 0.3333333333333333
+   }
+  },
+  "margin_curve_full": {
+   "0.0": {
+    "n": 18,
+    "emitted": 10,
+    "correct": 2,
+    "coverage": 0.5555555555555556,
+    "precision": 0.2
+   },
+   "0.005": {
+    "n": 18,
+    "emitted": 7,
+    "correct": 0,
+    "coverage": 0.3888888888888889,
+    "precision": 0.0
+   },
+   "0.01": {
+    "n": 18,
+    "emitted": 5,
+    "correct": 0,
+    "coverage": 0.2777777777777778,
+    "precision": 0.0
+   },
+   "0.02": {
+    "n": 18,
+    "emitted": 3,
+    "correct": 0,
+    "coverage": 0.16666666666666666,
+    "precision": 0.0
+   },
+   "0.03": {
+    "n": 18,
+    "emitted": 2,
+    "correct": 0,
+    "coverage": 0.1111111111111111,
+    "precision": 0.0
+   },
+   "0.05": {
+    "n": 18,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "0.08": {
+    "n": 18,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   }
+  }
+ },
+ "B4/duration": {
+  "s0_correct": 5,
+  "gated_emitted": 1,
+  "agree": 0,
+  "silent": 4,
+  "silent_or_agree": 0.8,
+  "ungated_computed": 2,
+  "ungated_right": 1
+ },
+ "real_s0_on_sample": {
+  "n": 9,
+  "s0_correct": 1
+ },
+ "real/ordering": {
+  "ungated": {
+   "all": {
+    "n": 9,
+    "computed": 1,
+    "right": 1,
+    "exact": 1,
+    "rate": 0.111
+   },
+   "beam_100k": {
+    "n": 4,
+    "computed": 0,
+    "right": 0,
+    "exact": 0,
+    "rate": 0.0
+   },
+   "beam_1m": {
+    "n": 3,
+    "computed": 0,
+    "right": 0,
+    "exact": 0,
+    "rate": 0.0
+   },
+   "longmemeval_s": {
+    "n": 2,
+    "computed": 1,
+    "right": 1,
+    "exact": 1,
+    "rate": 0.5
+   }
+  },
+  "gated": {
+   "dev": {
+    "n": 4,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "even_heldout": {
+    "n": 5,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "full": {
+    "n": 9,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "full/beam_100k": {
+    "n": 4,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "full/beam_1m": {
+    "n": 3,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   },
+   "full/longmemeval_s": {
+    "n": 2,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   }
+  },
+  "margin_curve_full": {
+   "0.0": {
+    "n": 9,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.1111111111111111,
+    "precision": 1.0
+   },
+   "0.005": {
+    "n": 9,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.1111111111111111,
+    "precision": 1.0
+   },
+   "0.01": {
+    "n": 9,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.1111111111111111,
+    "precision": 1.0
+   },
+   "0.02": {
+    "n": 9,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.1111111111111111,
+    "precision": 1.0
+   },
+   "0.03": {
+    "n": 9,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.1111111111111111,
+    "precision": 1.0
+   },
+   "0.05": {
+    "n": 9,
+    "emitted": 1,
+    "correct": 1,
+    "coverage": 0.1111111111111111,
+    "precision": 1.0
+   },
+   "0.08": {
+    "n": 9,
+    "emitted": 0,
+    "correct": 0,
+    "coverage": 0.0,
+    "precision": null
+   }
+  }
+ },
+ "B4/ordering": {
+  "s0_correct": 1,
+  "gated_emitted": 0,
+  "agree": 0,
+  "silent": 1,
+  "silent_or_agree": 1.0,
+  "ungated_computed": 0,
+  "ungated_right": 0
+ },
+ "G4/oracle": {
+  "rows": 12,
+  "computed": 11,
+  "right": 5,
+  "gated_emitted": 3,
+  "gated_right": 2,
+  "ids_right": [
+   "longmemeval_s:q233",
+   "longmemeval_s:q254",
+   "longmemeval_s:q277",
+   "beam_100k:conv-2:temporal_reasoning:1",
+   "beam_100k:conv-17:temporal_reasoning:0"
+  ]
+ },
+ "G4/real": {
+  "rows": 12,
+  "computed": 12,
+  "right": 4,
+  "gated_emitted": 8,
+  "gated_right": 2,
+  "ids_right": [
+   "longmemeval_s:q233",
+   "longmemeval_s:q277",
+   "longmemeval_s:q355",
+   "beam_100k:conv-17:temporal_reasoning:0"
+  ]
+ },
+ "status_counts": {
+  "oracle/duration": {
+   "unparsed": 33,
+   "ok": 122,
+   "nopair": 27
+  },
+  "oracle/ordering": {
+   "unparsed": 123,
+   "ok": 36,
+   "nopair": 2
+  },
+  "real/duration": {
+   "unparsed": 4,
+   "ok": 14
+  },
+  "real/ordering": {
+   "unparsed": 8,
+   "ok": 1
+  }
+ },
+ "src_of_picks_oracle_duration_ok": {
+  "('sent', None)": 7,
+  "('msg', 'sent')": 35,
+  "('msg', 'msg')": 14,
+  "('sent', 'sent')": 38,
+  "('sent', 'msg')": 27,
+  "('msg', None)": 1
+ }
+}

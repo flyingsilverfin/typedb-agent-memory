@@ -1,0 +1,22 @@
+{
+ "oracle/both_sent": {
+  "n": 182,
+  "emitted": 38,
+  "right": 33
+ },
+ "oracle/any_msg": {
+  "n": 182,
+  "emitted": 77,
+  "right": 23
+ },
+ "real/both_sent": {
+  "n": 18,
+  "emitted": 5,
+  "right": 1
+ },
+ "real/any_msg": {
+  "n": 18,
+  "emitted": 8,
+  "right": 3
+ }
+}
