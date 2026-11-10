@@ -272,7 +272,7 @@ timeline with day numbers and resolved dates 60.9 (+3.8 overall, +14.0 on LoCoMo
 points even then). Extracting dated events from today's top 20 with a strong model gave +7.0 (-6.6 to +21.7), short
 of its +8 bar, and below the oracle timeline. Local stand-ins, 136 questions. See [docs/UB1.md](docs/UB1.md).
 
-**Overnight 10-11 November (NIGHT3): four follow-ups, one keeper.** All local stand-ins, pre-registered, 7.3 h of
+**Overnight 10 November (NIGHT3): four follow-ups, one keeper.** All local stand-ins, pre-registered, 7.3 h of
 model time; the Fable reviewer reproduced PR1's and DT3's headline numbers.
 * **Pruning (PR1): no effect.** Cutting today's list to its top 10 items changed nothing (BEAM +1.0, -5.8 to +8.3).
   Letting the model pick relevant items from the top 30 kept only 42% of the evidence and lost 9.6 on BEAM; its
