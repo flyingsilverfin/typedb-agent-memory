@@ -286,6 +286,10 @@ model time; the Fable reviewer reproduced PR1's and DT3's headline numbers.
 * **"Nothing mentions this" note (VF1): stopped before any reader call.** The coverage check's precision was 0.73
   against the pre-registered 0.8. See [docs/VF1.md](docs/VF1.md).
 
+**Resolved dates on by default (10 November).** After DT3 found no harm outside LoCoMo's date questions and the
+LoCoMo gain held in DT1, DR1 and UB1, the service now writes resolved dates after relative time phrases by default
+(`TAM_DATES`; `0` restores the previous Search). The tail pack stays off. Full test suite passes.
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

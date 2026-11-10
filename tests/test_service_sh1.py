@@ -50,9 +50,11 @@ def test_flags_default_off_and_env_on(monkeypatch):
     monkeypatch.delenv("TAM_DATES", raising=False)
     monkeypatch.delenv("TAM_USERTURN", raising=False)
     cfg = ServiceConfig()
-    assert not cfg.tail_pack and not cfg.dates and not cfg.tail_pack_active and not cfg.dates_active
+    # TAM_DATES is on by default since DT3 (docs/DT3.md); the tail pack stays off
+    assert not cfg.tail_pack and not cfg.tail_pack_active
+    assert cfg.dates and cfg.dates_active
     assert cfg.tail_pack_config() == {"enabled": False, "active": False}
-    assert cfg.dates_config() == {"enabled": False, "active": False}
+    assert cfg.dates_config()["enabled"] and cfg.dates_config()["active"]
     for v in ("1", "on", "true", "yes"):
         monkeypatch.setenv("TAM_TAIL_PACK", v)
         monkeypatch.setenv("TAM_DATES", v)

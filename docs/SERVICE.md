@@ -212,7 +212,7 @@ check and the hidden-message check see every message it holds (the id is long: a
 Its `score` and `created_at` are those of the item it extends. Offline definition and the measurement: docs/R2.md (P-pack,
 pool 200); the service reproduces it (docs/SH1.md).
 
-**Resolved dates (SH1, `TAM_DATES`, default off).** `fit` assembly only. After assembly, relative time expressions in the
+**Resolved dates (SH1, `TAM_DATES`, default on since 10 November after DT3; `0` turns it off).** `fit` assembly only. After assembly, relative time expressions in the
 returned items get the resolved date right after the phrase: `"... went hiking yesterday [= 19 May 2023] ..."`
 (DT1, docs/DT1.md: rules only, no model, the 21 relative kinds; the completion rule that dates a bare "May 3" stays off). The
 anchor is the date of the `[YYYY-MM-DD HH:MM]` prefix of the line, which is the UTC date of the stored timestamp (the
@@ -246,7 +246,7 @@ rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/
 | `TAM_USERTURN` | on | `fit` over vectors only (keyword weight 0): rank the user's own turns up before the assembler runs (the "user turns first" prior, docs/S0.md). `0`/`off` restores the Stage 2 Search exactly. Ignored under `msg` and with a keyword weight above 0 |
 | `TAM_USERTURN_W` / `TAM_USERTURN_CAP` | by budget | the prior's RRF weight and new-message cap; default is the offline arm's cross-fitted choice for `TAM_ANSWER_BUDGET` (docs/S0.md) |
 | `TAM_TAIL_PACK` | off | fill the unused part of the reader's budget with the next-ranked candidates, in the last item (R2 P-pack, docs/SH1.md). Needs the prior's path (`TAM_USERTURN` on, `fit`, keyword weight 0); otherwise inactive. `1`/`on`/`true`/`yes` turns it on |
-| `TAM_DATES` | off | write resolved dates after relative time expressions in the returned items, relative rules only, counted in the assembler's budget (DT1, docs/SH1.md). `fit` assembly; ignored under `msg`. `1`/`on`/`true`/`yes` turns it on |
+| `TAM_DATES` | on | write resolved dates after relative time expressions in the returned items, relative rules only, counted in the assembler's budget (DT1, docs/SH1.md). `fit` assembly; ignored under `msg`. `1`/`on`/`true`/`yes` turns it on |
 
 `TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
 effective Search configuration under `startup.search`.

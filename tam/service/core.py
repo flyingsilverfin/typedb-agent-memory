@@ -181,7 +181,7 @@ class ServiceConfig:
     # resolved date after relative time expressions in the returned items, relative rules only, with the assembler
     # counting the added tokens (fit assembly).
     tail_pack: bool = field(default_factory=lambda: _env_onoff("TAM_TAIL_PACK", False))
-    dates: bool = field(default_factory=lambda: _env_onoff("TAM_DATES", False))
+    dates: bool = field(default_factory=lambda: _env_onoff("TAM_DATES", True))
     # D1 deletion (docs/D1.md): detect forget / withhold / undo requests at Add time, record them in TypeDB, and make
     # every Search path skip what they hide. Off = the Stage 2 service exactly (no extension, no detector).
     forget: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET", True))
