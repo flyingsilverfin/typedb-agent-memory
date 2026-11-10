@@ -93,6 +93,9 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/fv2_prereg.json`
 - `next/fv2_report.md`
 - `next/fv2_summary.json`
+- `next/kr1_edge_quality.json`
+- `next/kr1_prereg.json`
+- `next/kr1_results.json`
 - `next/pr1_compute.json`
 - `next/pr1_metrics.json`
 - `next/pr1_prereg.json`

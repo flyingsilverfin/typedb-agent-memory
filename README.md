@@ -290,6 +290,14 @@ model time; the Fable reviewer reproduced PR1's and DT3's headline numbers.
 LoCoMo gain held in DT1, DR1 and UB1, the service now writes resolved dates after relative time phrases by default
 (`TAM_DATES`; `0` restores the previous Search). The tail pack stays off. Full test suite passes.
 
+**Open-vocabulary key registry (KR1, 10 November): no effect.** Each fact's key reuses the user's nearest existing
+key by embedding similarity, or becomes a new key linked to near ones by `maybe_adjacent` (never merged). On the 80
+labelled update and contradiction pairs the best arm (key plus a no-model gloss, one hop, blended with text cosine)
+reached MRR 0.544 against 0.600 for T1's tag blend; embedding keys with their context helped a little over bare keys
+(0.44 to 0.46 against 0.40 without cosine). The adjacency graph collapsed into one component covering 76% to 98% of
+keys, and of 60 blind-judged edges 3% were the same attribute, 75% related and 22% unrelated, so the edges cannot
+find the other side of an update. See [docs/KR1.md](docs/KR1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37
