@@ -1,0 +1,15 @@
+{
+ "experiment": "vf1",
+ "frozen_utc": "2026-11-10T12:04:42Z",
+ "prereg_doc_sha256": "ee21f8bbccf58da0f6bbf773a2ba531c4fb5c9b766781de4bbc0248154304794",
+ "answer_rows_at_freeze": 0,
+ "file_sha256": {
+  "docs/VF1.md": "adfa60cdb1e00bcf7f822dd1bf97ef82a11f0bec54807f450a5b8758c7f09254",
+  "tam/vf1/lib.py": "a7f3325b12890d65223d379d2da67e3f1e32c5684414815084cff24379399f8e",
+  "tam/vf1/data.py": "0b8c90d08fcf428c67ee2fb62cc0553ae5e302fa4fc8d940f81e3b2e5504da2d",
+  "scripts/vf1_sample.py": "3c376248eab13cb21d5f619317e44fb1e64a4aabe67cf951d24f222503d1f7e8",
+  "scripts/vf1_classify.py": "0c604d6a3b533ad8f851c972c6c8d04062a3461e1e908ff5f2e396b752cdb3b1",
+  "scripts/vf1_run.py": "e9edde8bf16c2e0eec78a670d932891e2fca92da9999b65a90ab8bd937e5fdfa",
+  "runs/vf1/sample.json": "00ba92c8209085c764784fb93644bbaf6c4bd75ce179e6855c5dc42579b82a78"
+ }
+}

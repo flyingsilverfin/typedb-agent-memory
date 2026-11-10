@@ -1,0 +1,14 @@
+{
+ "QD_decompose": {
+  "compute_s": 48.1,
+  "wall_s": 49.2,
+  "rows": 54,
+  "error_rows": 0
+ },
+ "QD": {
+  "compute_s": 5016.5,
+  "wall_s": 5036.7,
+  "rows": 48,
+  "error_rows": 0
+ }
+}

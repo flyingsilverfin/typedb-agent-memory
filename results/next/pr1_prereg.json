@@ -1,0 +1,15 @@
+{
+ "experiment": "pr1",
+ "frozen_utc": "2026-11-10T04:35:38Z",
+ "prereg_doc_sha256": "b33433ef87532f0a105744863d210ec84db2a0d56e4ee9a22037340b15178d85",
+ "answer_rows_at_freeze": 0,
+ "file_sha256": {
+  "docs/PR1.md": "7cce6924efb5a258ab6301f8c5f6ebc90fe20951a3bb99af26105b505a5cd6db",
+  "tam/night3/common.py": "95343b1934519084ba539004578c19aa8bb67a48f4d36db20981719e8bab66d1",
+  "tam/pr1/lib.py": "0abc535d8601d07ad4a32a1db1c13b47bf3edf05ec96df9faa0fed012c173580",
+  "scripts/pr1_select.py": "0dbfbdd72b8f2981c1a315e4825cd8ca5b063fd0ad08dfae7a252ff4207b19c5",
+  "scripts/pr1_run.py": "7c6c9c403f008ec49971fafdfecd8e2b6d286cd778e396b537663afb8a88b343",
+  "scripts/night3_prereg.py": "29d7d0d63c7a456c600d419a9f4fa680f0225feb23b1882f700cea3010250304",
+  "var/dr1/items/S0.jsonl": "531933b46dbf1d5ba930a229f0607291a730fe9e9e1e25e1af0bfbabfd1b294d"
+ }
+}

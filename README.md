@@ -272,6 +272,20 @@ timeline with day numbers and resolved dates 60.9 (+3.8 overall, +14.0 on LoCoMo
 points even then). Extracting dated events from today's top 20 with a strong model gave +7.0 (-6.6 to +21.7), short
 of its +8 bar, and below the oracle timeline. Local stand-ins, 136 questions. See [docs/UB1.md](docs/UB1.md).
 
+**Overnight 10-11 November (NIGHT3): four follow-ups, one keeper.** All local stand-ins, pre-registered, 7.3 h of
+model time; the Fable reviewer reproduced PR1's and DT3's headline numbers.
+* **Pruning (PR1): no effect.** Cutting today's list to its top 10 items changed nothing (BEAM +1.0, -5.8 to +8.3).
+  Letting the model pick relevant items from the top 30 kept only 42% of the evidence and lost 9.6 on BEAM; its
+  +35.7 on 14 abstention questions came from withholding evidence. See [docs/PR1.md](docs/PR1.md).
+* **Dates by default (DT3): no harm found.** Resolved dates alone, on 45 questions outside LoCoMo's temporal ones:
+  +2.6 (0.0 to +7.7); no question scored lower and only 2 changed, so the evidence for "no harm" is thin but nothing
+  contradicts it; DR1's LongMemEval dip did not recur. The grammar fallback was not distinguishable from DT1 alone.
+  See [docs/DT3.md](docs/DT3.md).
+* **Question decomposition (QD1): harm.** Splitting the question into sub-searches helped the targeted groups
+  (+11.6, -0.8 to +27.1) but cost the controls 18.8 (-34.0 to -4.4). See [docs/QD1.md](docs/QD1.md).
+* **"Nothing mentions this" note (VF1): stopped before any reader call.** The coverage check's precision was 0.73
+  against the pre-registered 0.8. See [docs/VF1.md](docs/VF1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

@@ -1,0 +1,321 @@
+{
+ "n_finished": 48,
+ "n_sample": 148,
+ "n_users": 46,
+ "means": {
+  "all": {
+   "S0": {
+    "n": 48,
+    "mean": 39.32
+   },
+   "DATES": {
+    "n": 48,
+    "mean": 45.96
+   },
+   "DG": {
+    "n": 48,
+    "mean": 47.66
+   }
+  },
+  "primary(non-LoCoMo-temporal)": {
+   "S0": {
+    "n": 45,
+    "mean": 41.94
+   },
+   "DATES": {
+    "n": 45,
+    "mean": 44.58
+   },
+   "DG": {
+    "n": 45,
+    "mean": 46.39
+   }
+  },
+  "LoCoMo temporal": {
+   "S0": {
+    "n": 3,
+    "mean": 0.0
+   },
+   "DATES": {
+    "n": 3,
+    "mean": 66.67
+   },
+   "DG": {
+    "n": 3,
+    "mean": 66.67
+   }
+  },
+  "abstention": {
+   "S0": {
+    "n": 12,
+    "mean": 8.33
+   },
+   "DATES": {
+    "n": 12,
+    "mean": 8.33
+   },
+   "DG": {
+    "n": 12,
+    "mean": 16.67
+   }
+  },
+  "LongMemEval-S": {
+   "S0": {
+    "n": 20,
+    "mean": 45.0
+   },
+   "DATES": {
+    "n": 20,
+    "mean": 45.0
+   },
+   "DG": {
+    "n": 20,
+    "mean": 50.0
+   }
+  },
+  "LME temporal": {
+   "S0": {
+    "n": 5,
+    "mean": 20.0
+   },
+   "DATES": {
+    "n": 5,
+    "mean": 20.0
+   },
+   "DG": {
+    "n": 5,
+    "mean": 20.0
+   }
+  },
+  "BEAM": {
+   "S0": {
+    "n": 21,
+    "mean": 32.74
+   },
+   "DATES": {
+    "n": 21,
+    "mean": 33.63
+   },
+   "DG": {
+    "n": 21,
+    "mean": 32.74
+   }
+  },
+  "LoCoMo non-temporal": {
+   "S0": {
+    "n": 4,
+    "mean": 75.0
+   },
+   "DATES": {
+    "n": 4,
+    "mean": 100.0
+   },
+   "DG": {
+    "n": 4,
+    "mean": 100.0
+   }
+  },
+  "answerable non-temporal controls": {
+   "S0": {
+    "n": 23,
+    "mean": 71.2
+   },
+   "DATES": {
+    "n": 23,
+    "mean": 76.36
+   },
+   "DG": {
+    "n": 23,
+    "mean": 75.54
+   }
+  }
+ },
+ "contrasts": {
+  "DATES-S0": {
+   "all": {
+    "n": 48,
+    "n_users": 46,
+    "mean": 6.64,
+    "lo": 0.4,
+    "hi": 14.0
+   },
+   "primary(non-LoCoMo-temporal)": {
+    "n": 45,
+    "n_users": 44,
+    "mean": 2.64,
+    "lo": 0.0,
+    "hi": 7.67
+   },
+   "LoCoMo temporal": {
+    "n": 3,
+    "n_users": 3,
+    "mean": 66.67,
+    "lo": 0.0,
+    "hi": 100.0
+   },
+   "abstention": {
+    "n": 12,
+    "n_users": 12,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "LongMemEval-S": {
+    "n": 20,
+    "n_users": 20,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "LME temporal": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "BEAM": {
+    "n": 21,
+    "n_users": 20,
+    "mean": 0.89,
+    "lo": 0.0,
+    "hi": 2.81
+   },
+   "LoCoMo non-temporal": {
+    "n": 4,
+    "n_users": 4,
+    "mean": 25.0,
+    "lo": 0.0,
+    "hi": 75.0
+   },
+   "answerable non-temporal controls": {
+    "n": 23,
+    "n_users": 23,
+    "mean": 5.16,
+    "lo": 0.0,
+    "hi": 14.67
+   },
+   "changed-prompt questions": {
+    "n": 36,
+    "n_users": 35,
+    "mean": 8.85,
+    "lo": 0.54,
+    "hi": 18.42
+   }
+  },
+  "DG-S0": {
+   "all": {
+    "n": 48,
+    "n_users": 46,
+    "mean": 8.33,
+    "lo": 2.08,
+    "hi": 16.67
+   },
+   "primary(non-LoCoMo-temporal)": {
+    "n": 45,
+    "n_users": 44,
+    "mean": 4.44,
+    "lo": 0.0,
+    "hi": 11.36
+   },
+   "LoCoMo temporal": {
+    "n": 3,
+    "n_users": 3,
+    "mean": 66.67,
+    "lo": 0.0,
+    "hi": 100.0
+   },
+   "abstention": {
+    "n": 12,
+    "n_users": 12,
+    "mean": 8.33,
+    "lo": 0.0,
+    "hi": 25.0
+   },
+   "LongMemEval-S": {
+    "n": 20,
+    "n_users": 20,
+    "mean": 5.0,
+    "lo": 0.0,
+    "hi": 15.0
+   },
+   "LME temporal": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "BEAM": {
+    "n": 21,
+    "n_users": 20,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "LoCoMo non-temporal": {
+    "n": 4,
+    "n_users": 4,
+    "mean": 25.0,
+    "lo": 0.0,
+    "hi": 75.0
+   },
+   "answerable non-temporal controls": {
+    "n": 23,
+    "n_users": 23,
+    "mean": 4.35,
+    "lo": 0.0,
+    "hi": 13.04
+   },
+   "changed-prompt questions": {
+    "n": 45,
+    "n_users": 44,
+    "mean": 8.89,
+    "lo": 2.22,
+    "hi": 17.78
+   }
+  }
+ },
+ "changed_prompts": {
+  "DATES": {
+   "prompt_differs_from_S0": 36,
+   "list_differs": 36,
+   "answer_text_differs": 16
+  },
+  "DG": {
+   "prompt_differs_from_S0": 45,
+   "list_differs": 45,
+   "answer_text_differs": 17
+  }
+ },
+ "labels": {
+  "DATES": "WIN (no meaningful harm: lower > -3)",
+  "DG": "WIN (no meaningful harm: lower > -3)"
+ },
+ "compute": {
+  "S0": {
+   "compute_s": 4038.9,
+   "wall_s": 4049.9,
+   "rows": 48,
+   "error_rows": 0
+  },
+  "DATES": {
+   "compute_s": 2637.7,
+   "wall_s": 2641.7,
+   "rows": 48,
+   "error_rows": 0
+  },
+  "DG": {
+   "compute_s": 2772.3,
+   "wall_s": 2778.3,
+   "rows": 48,
+   "error_rows": 0
+  }
+ },
+ "compute_total_s": 9448.9,
+ "errors": {
+  "S0": 0,
+  "DATES": 0,
+  "DG": 0
+ }
+}

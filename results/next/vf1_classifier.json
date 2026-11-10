@@ -1,0 +1,11 @@
+{
+ "n": 66,
+ "flagged": 11,
+ "flagged_abstention": 8,
+ "flagged_controls": 3,
+ "abstention_n": 26,
+ "precision_not_covered": 0.727,
+ "recall_not_covered": 0.308,
+ "unparsed": 0,
+ "proceed": false
+}

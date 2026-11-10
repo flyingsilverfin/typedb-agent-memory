@@ -1,0 +1,81 @@
+{
+ "n": 66,
+ "flagged": 11,
+ "flagged_abstention": 8,
+ "flagged_controls": 3,
+ "abstention_n": 26,
+ "precision_not_covered": 0.727,
+ "recall_not_covered": 0.308,
+ "unparsed": 0,
+ "proceed": false,
+ "per_dataset_flag_rate": {
+  "longmemeval_s:abstention": {
+   "n": 10,
+   "flagged": 7
+  },
+  "longmemeval_s:control": {
+   "n": 16,
+   "flagged": 1
+  },
+  "beam_100k:abstention": {
+   "n": 8,
+   "flagged": 0
+  },
+  "beam_100k:control": {
+   "n": 12,
+   "flagged": 2
+  },
+  "beam_1m:abstention": {
+   "n": 8,
+   "flagged": 1
+  },
+  "beam_1m:control": {
+   "n": 12,
+   "flagged": 0
+  }
+ },
+ "flagged_ran_reader": 0,
+ "flagged_not_run_cap": 11,
+ "contrasts": {
+  "abstention": {
+   "n": 26,
+   "n_users": 24,
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "gained": 0,
+   "lost": 0
+  },
+  "control": {
+   "n": 40,
+   "n_users": 35,
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "gained": 0,
+   "lost": 0
+  }
+ },
+ "means": {
+  "abstention": {
+   "n": 26,
+   "S0": 23.08,
+   "VF": 23.08
+  },
+  "control": {
+   "n": 40,
+   "S0": 54.48,
+   "VF": 54.48
+  }
+ },
+ "label": "STOPPED (classifier precision < 0.8)",
+ "compute": {
+  "VF_classify": {
+   "compute_s": 846.7,
+   "wall_s": 854.0,
+   "rows": 66,
+   "error_rows": 0
+  }
+ },
+ "compute_total_s": 846.7
+}

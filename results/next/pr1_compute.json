@@ -1,0 +1,38 @@
+{
+ "SEL_select": {
+  "compute_s": 689.6,
+  "wall_s": 718.5,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "SEL": {
+  "compute_s": 1852.8,
+  "wall_s": 1882.4,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "SELT": {
+  "compute_s": 1520.6,
+  "wall_s": 1529.3,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "K10": {
+  "compute_s": 3711.6,
+  "wall_s": 3729.2,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "K5": {
+  "compute_s": 2140.1,
+  "wall_s": 2151.4,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "K20": {
+  "compute_s": 1125.1,
+  "wall_s": 1129.9,
+  "rows": 32,
+  "error_rows": 0
+ }
+}

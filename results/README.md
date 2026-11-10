@@ -47,6 +47,9 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/dt1_prereg.json`
 - `next/dt1_report.md`
 - `next/dt1_zero_model.json`
+- `next/dt3_compute.json`
+- `next/dt3_metrics.json`
+- `next/dt3_prereg.json`
 - `next/e1_ablation_adopt.json`
 - `next/e1_ablation_classify.json`
 - `next/e1_ablation_elements.json`
@@ -90,6 +93,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/fv2_prereg.json`
 - `next/fv2_report.md`
 - `next/fv2_summary.json`
+- `next/pr1_compute.json`
+- `next/pr1_metrics.json`
+- `next/pr1_prereg.json`
+- `next/qd1_compute.json`
+- `next/qd1_metrics.json`
+- `next/qd1_prereg.json`
 - `next/r1_candidate_ceiling.json`
 - `next/r1_latency.json`
 - `next/r1_prereg.json`
@@ -122,6 +131,10 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/ub1_metrics.json`
 - `next/ub1_prereg.json`
 - `next/ub1_scores.csv`
+- `next/vf1_classifier.json`
+- `next/vf1_compute.json`
+- `next/vf1_metrics.json`
+- `next/vf1_prereg.json`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

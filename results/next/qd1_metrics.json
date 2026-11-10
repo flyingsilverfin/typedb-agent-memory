@@ -1,0 +1,183 @@
+{
+ "n_finished": 48,
+ "n_sample": 54,
+ "means": {
+  "targeted": {
+   "n": 24,
+   "S0": 7.8,
+   "QD": 19.42
+  },
+  "controls": {
+   "n": 24,
+   "S0": 100.0,
+   "QD": 81.25
+  },
+  "targeted:G4_TCALC": {
+   "n": 11,
+   "S0": 0.0,
+   "QD": 18.18
+  },
+  "targeted:G7_AGG": {
+   "n": 7,
+   "S0": 5.36,
+   "QD": 22.48
+  },
+  "targeted:G2_PARTIAL": {
+   "n": 6,
+   "S0": 24.94,
+   "QD": 18.14
+  },
+  "targeted:locomo_refined": {
+   "n": 3,
+   "S0": 0.0,
+   "QD": 0.0
+  },
+  "targeted:longmemeval_s": {
+   "n": 5,
+   "S0": 0.0,
+   "QD": 60.0
+  },
+  "targeted:beam_100k": {
+   "n": 11,
+   "S0": 15.19,
+   "QD": 12.43
+  },
+  "targeted:beam_1m": {
+   "n": 5,
+   "S0": 4.0,
+   "QD": 5.89
+  }
+ },
+ "contrasts": {
+  "targeted": {
+   "n": 24,
+   "n_users": 21,
+   "mean": 11.63,
+   "lo": -0.77,
+   "hi": 27.07
+  },
+  "controls": {
+   "n": 24,
+   "n_users": 23,
+   "mean": -18.75,
+   "lo": -34.0,
+   "hi": -4.35
+  },
+  "targeted:G4_TCALC": {
+   "n": 11,
+   "n_users": 11,
+   "mean": 18.18,
+   "lo": 0.0,
+   "hi": 45.45
+  },
+  "targeted:G7_AGG": {
+   "n": 7,
+   "n_users": 6,
+   "mean": 17.12,
+   "lo": 0.0,
+   "hi": 50.0
+  },
+  "targeted:G2_PARTIAL": {
+   "n": 6,
+   "n_users": 6,
+   "mean": -6.8,
+   "lo": -18.47,
+   "hi": 3.15
+  },
+  "targeted:locomo_refined": {
+   "n": 3,
+   "n_users": 3,
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "targeted:longmemeval_s": {
+   "n": 5,
+   "n_users": 5,
+   "mean": 60.0,
+   "lo": 20.0,
+   "hi": 100.0
+  },
+  "targeted:beam_100k": {
+   "n": 11,
+   "n_users": 9,
+   "mean": -2.77,
+   "lo": -10.13,
+   "hi": 3.61
+  },
+  "targeted:beam_1m": {
+   "n": 5,
+   "n_users": 4,
+   "mean": 1.89,
+   "lo": 0.0,
+   "hi": 7.09
+  }
+ },
+ "evidence": {
+  "targeted": {
+   "S0": 0.9049,
+   "QD": 0.8118,
+   "n": 24
+  },
+  "controls": {
+   "S0": 1.0,
+   "QD": 1.0,
+   "n": 21
+  },
+  "targeted:G4_TCALC": {
+   "S0": 1.0,
+   "QD": 1.0,
+   "n": 11
+  },
+  "targeted:G7_AGG": {
+   "S0": 1.0,
+   "QD": 0.869,
+   "n": 7
+  },
+  "targeted:G2_PARTIAL": {
+   "S0": 0.6196,
+   "QD": 0.4,
+   "n": 6
+  },
+  "targeted:locomo_refined": {
+   "S0": 1.0,
+   "QD": 1.0,
+   "n": 3
+  },
+  "targeted:longmemeval_s": {
+   "S0": 1.0,
+   "QD": 1.0,
+   "n": 5
+  },
+  "targeted:beam_100k": {
+   "S0": 0.8711,
+   "QD": 0.6959,
+   "n": 11
+  },
+  "targeted:beam_1m": {
+   "S0": 0.8271,
+   "QD": 0.7657,
+   "n": 5
+  }
+ },
+ "subqueries": {
+  "mean_per_question": 2.85,
+  "fallback_to_original": 0
+ },
+ "label": "HARM",
+ "compute": {
+  "QD_decompose": {
+   "compute_s": 48.1,
+   "wall_s": 49.2,
+   "rows": 54,
+   "error_rows": 0
+  },
+  "QD": {
+   "compute_s": 5016.5,
+   "wall_s": 5036.7,
+   "rows": 48,
+   "error_rows": 0
+  }
+ },
+ "compute_total_s": 5064.6
+}

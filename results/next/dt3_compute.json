@@ -1,0 +1,20 @@
+{
+ "S0": {
+  "compute_s": 4038.9,
+  "wall_s": 4049.9,
+  "rows": 48,
+  "error_rows": 0
+ },
+ "DATES": {
+  "compute_s": 2637.7,
+  "wall_s": 2641.7,
+  "rows": 48,
+  "error_rows": 0
+ },
+ "DG": {
+  "compute_s": 2772.3,
+  "wall_s": 2778.3,
+  "rows": 48,
+  "error_rows": 0
+ }
+}

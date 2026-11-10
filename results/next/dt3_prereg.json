@@ -1,0 +1,20 @@
+{
+ "experiment": "dt3",
+ "frozen_utc": "2026-11-10T07:46:52Z",
+ "prereg_doc_sha256": "b90b7f3c6a844e197fec219f7bf5c012a953b13fe0adfde0cbe26073b49fbbe0",
+ "answer_rows_at_freeze": 0,
+ "file_sha256": {
+  "docs/DT3.md": "16f8177d10e3e414ec1736acfc65f8a233cdf3ed987aca669085259154901684",
+  "tam/night3/common.py": "95343b1934519084ba539004578c19aa8bb67a48f4d36db20981719e8bab66d1",
+  "tam/night3/multi.py": "ce50cb8a605f37f16d63502e8398a690375b45e137d6f1d864305642c64052b6",
+  "tam/dt3/render.py": "c33bce1afae7513bcdedfdf1b8175b53570ace506084972442d86291cdfafdfd",
+  "scripts/dt3_sample.py": "e3f0b8ea0742380b247b4b1e719ef34a47c9da2e631e9c08f9b3e389e8a850c0",
+  "scripts/dt3_items.py": "4f37b983eeb38db67aa0cb4633be9b4fc611221ad80b541d0651a1dfbce1b8c4",
+  "scripts/dt3_run.py": "34ee5f9b92eb3dc97b994fbccb05b4488517ee34c7d7f88e6ce3e1f33014fc1f",
+  "scripts/dt3_analyse.py": "5d4f2d8019cb4df7f8a052109cc4fa62f6753b8f95e4e65e527b96c56c6f0550",
+  "runs/dt3/sample.json": "972d78e813b2d7719b8d7f05672c57b6ab29bc8a409cefbe3a9f5218c292c527",
+  "var/dt3/items/S0.jsonl": "30d1bc34c8b00a722a0d2789bce6b54fc57aefda8df30169659025a00e1c955c",
+  "var/dt3/items/DATES.jsonl": "2dd164f98e393ef5e76926bd17497b9a0b86d4bcff2a172b56f5d3c913ccab89",
+  "var/dt3/items/DG.jsonl": "b68f14519c46441f8f18a49b34892012dfd0c20b2c9b724729044eafd0304e9c"
+ }
+}

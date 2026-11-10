@@ -265,6 +265,10 @@ def main() -> int:
     for name in ("prereg.json", "metrics.json", "scores.csv", "compute.json", "extract_stats.json"):
         p = OUT / "next" / ("ub1_" + name)
         note(copy(RUNS / "ub1" / name, p), p)
+    for exp in ("pr1", "dt3", "qd1", "vf1"):
+        for name in ("prereg.json", "metrics.json", "compute.json") + (("classifier.json",) if exp == "vf1" else ()):
+            p = OUT / "next" / (exp + "_" + name)
+            note(copy(RUNS / exp / name, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

@@ -1,0 +1,15 @@
+{
+ "experiment": "qd1",
+ "frozen_utc": "2026-11-10T10:32:05Z",
+ "prereg_doc_sha256": "b1f1fa85bc53cfdc9ec3a620fd76d7f8e8c41cdfef3ace1269a3e84a2c38e809",
+ "answer_rows_at_freeze": 0,
+ "file_sha256": {
+  "docs/QD1.md": "d2b59af14cb2b8525072caeffb5ff87b329966526363553a661a7530a3d7b8b8",
+  "tam/qd1/lib.py": "75583459cd417978a33a26dc3b45a3ba368a2b8e9548f442f7b7f5feb73583bb",
+  "scripts/qd1_sample.py": "f508c1a1bb4ca903320ca23a33ba23f658cafc87a63984be409f568373e35231",
+  "scripts/qd1_decompose.py": "6496f15043a040cdb1623083255fa8ec45c394f1360bb689b74d3ff46a75cc91",
+  "scripts/qd1_items.py": "956380e51a7bc8c273516356036c18a64a6fd8a05091181a3f0563252230d293",
+  "scripts/qd1_run.py": "c17daaedd397c9f70ff4acc3a50fbbdeecd7ae1f5da13167924578d3a01644de",
+  "runs/qd1/sample.json": "e34f8636a9bd7f97e02db9505f06860012d299ed1d5f18554dd4f18c82bb46a6"
+ }
+}

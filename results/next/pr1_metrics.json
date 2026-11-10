@@ -1,0 +1,805 @@
+{
+ "n": 136,
+ "rows": {
+  "S0": 136,
+  "SEL": 136,
+  "SELT": 136,
+  "K5": 136,
+  "K10": 136,
+  "K20": 32,
+  "T8192": 0
+ },
+ "means": {
+  "overall": {
+   "S0": {
+    "n": 136,
+    "mean": 45.27
+   },
+   "SEL": {
+    "n": 136,
+    "mean": 38.69
+   },
+   "SELT": {
+    "n": 136,
+    "mean": 43.57
+   },
+   "K5": {
+    "n": 136,
+    "mean": 42.88
+   },
+   "K10": {
+    "n": 136,
+    "mean": 46.47
+   },
+   "K20": {
+    "n": 32,
+    "mean": 46.76
+   }
+  },
+  "dataset:locomo_refined": {
+   "S0": {
+    "n": 43,
+    "mean": 46.51
+   },
+   "SEL": {
+    "n": 43,
+    "mean": 39.53
+   },
+   "SELT": {
+    "n": 43,
+    "mean": 51.16
+   },
+   "K5": {
+    "n": 43,
+    "mean": 39.53
+   },
+   "K10": {
+    "n": 43,
+    "mean": 48.84
+   },
+   "K20": {
+    "n": 10,
+    "mean": 50.0
+   }
+  },
+  "dataset:longmemeval_s": {
+   "S0": {
+    "n": 31,
+    "mean": 58.06
+   },
+   "SEL": {
+    "n": 31,
+    "mean": 58.06
+   },
+   "SELT": {
+    "n": 31,
+    "mean": 61.29
+   },
+   "K5": {
+    "n": 31,
+    "mean": 61.29
+   },
+   "K10": {
+    "n": 31,
+    "mean": 58.06
+   },
+   "K20": {
+    "n": 6,
+    "mean": 66.67
+   }
+  },
+  "dataset:beam_100k": {
+   "S0": {
+    "n": 30,
+    "mean": 30.03
+   },
+   "SEL": {
+    "n": 30,
+    "mean": 22.26
+   },
+   "SELT": {
+    "n": 30,
+    "mean": 19.73
+   },
+   "K5": {
+    "n": 30,
+    "mean": 27.07
+   },
+   "K10": {
+    "n": 30,
+    "mean": 30.49
+   },
+   "K20": {
+    "n": 6,
+    "mean": 34.33
+   }
+  },
+  "dataset:beam_1m": {
+   "S0": {
+    "n": 32,
+    "mean": 45.5
+   },
+   "SEL": {
+    "n": 32,
+    "mean": 34.17
+   },
+   "SELT": {
+    "n": 32,
+    "mean": 38.57
+   },
+   "K5": {
+    "n": 32,
+    "mean": 44.35
+   },
+   "K10": {
+    "n": 32,
+    "mean": 47.04
+   },
+   "K20": {
+    "n": 10,
+    "mean": 39.05
+   }
+  },
+  "BEAM": {
+   "S0": {
+    "n": 62,
+    "mean": 38.02
+   },
+   "SEL": {
+    "n": 62,
+    "mean": 28.41
+   },
+   "SELT": {
+    "n": 62,
+    "mean": 29.45
+   },
+   "K5": {
+    "n": 62,
+    "mean": 35.99
+   },
+   "K10": {
+    "n": 62,
+    "mean": 39.03
+   },
+   "K20": {
+    "n": 16,
+    "mean": 37.28
+   }
+  },
+  "LoCoMo+LME": {
+   "S0": {
+    "n": 74,
+    "mean": 51.35
+   },
+   "SEL": {
+    "n": 74,
+    "mean": 47.3
+   },
+   "SELT": {
+    "n": 74,
+    "mean": 55.41
+   },
+   "K5": {
+    "n": 74,
+    "mean": 48.65
+   },
+   "K10": {
+    "n": 74,
+    "mean": 52.7
+   },
+   "K20": {
+    "n": 16,
+    "mean": 56.25
+   }
+  },
+  "abstention": {
+   "S0": {
+    "n": 14,
+    "mean": 35.71
+   },
+   "SEL": {
+    "n": 14,
+    "mean": 71.43
+   },
+   "SELT": {
+    "n": 14,
+    "mean": 50.0
+   },
+   "K5": {
+    "n": 14,
+    "mean": 42.86
+   },
+   "K10": {
+    "n": 14,
+    "mean": 42.86
+   },
+   "K20": {
+    "n": 3,
+    "mean": 0.0
+   }
+  },
+  "answerable": {
+   "S0": {
+    "n": 122,
+    "mean": 46.37
+   },
+   "SEL": {
+    "n": 122,
+    "mean": 34.93
+   },
+   "SELT": {
+    "n": 122,
+    "mean": 42.84
+   },
+   "K5": {
+    "n": 122,
+    "mean": 42.88
+   },
+   "K10": {
+    "n": 122,
+    "mean": 46.88
+   },
+   "K20": {
+    "n": 29,
+    "mean": 51.6
+   }
+  },
+  "BEAM_answerable": {
+   "S0": {
+    "n": 54,
+    "mean": 39.95
+   },
+   "SEL": {
+    "n": 54,
+    "mean": 21.5
+   },
+   "SELT": {
+    "n": 54,
+    "mean": 26.41
+   },
+   "K5": {
+    "n": 54,
+    "mean": 37.61
+   },
+   "K10": {
+    "n": 54,
+    "mean": 41.11
+   },
+   "K20": {
+    "n": 14,
+    "mean": 42.61
+   }
+  }
+ },
+ "contrasts": {
+  "SEL-S0": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": -6.59,
+    "lo": -14.53,
+    "hi": 1.49
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": -6.98,
+    "lo": -21.43,
+    "hi": 5.77
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 0.0,
+    "lo": -16.13,
+    "hi": 16.13
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": -7.77,
+    "lo": -24.98,
+    "hi": 7.96
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": -11.34,
+    "lo": -28.7,
+    "hi": 9.08
+   },
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": -9.61,
+    "lo": -21.81,
+    "hi": 3.11
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": -4.05,
+    "lo": -14.47,
+    "hi": 5.88
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 35.71,
+    "lo": 14.29,
+    "hi": 64.29
+   },
+   "answerable": {
+    "n": 122,
+    "n_users": 62,
+    "mean": -11.44,
+    "lo": -19.86,
+    "hi": -3.61
+   },
+   "BEAM_answerable": {
+    "n": 54,
+    "n_users": 27,
+    "mean": -18.44,
+    "lo": -29.77,
+    "hi": -7.3
+   }
+  },
+  "SELT-S0": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": -1.7,
+    "lo": -10.82,
+    "hi": 7.2
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": 4.65,
+    "lo": -10.53,
+    "hi": 17.02
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 3.23,
+    "lo": -16.13,
+    "hi": 22.58
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": -10.3,
+    "lo": -28.14,
+    "hi": 6.65
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": -6.93,
+    "lo": -27.55,
+    "hi": 15.37
+   },
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": -8.56,
+    "lo": -22.46,
+    "hi": 5.27
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": 4.05,
+    "lo": -7.94,
+    "hi": 15.05
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 14.29,
+    "lo": -21.43,
+    "hi": 50.0
+   },
+   "answerable": {
+    "n": 122,
+    "n_users": 62,
+    "mean": -3.53,
+    "lo": -13.27,
+    "hi": 5.35
+   },
+   "BEAM_answerable": {
+    "n": 54,
+    "n_users": 27,
+    "mean": -13.54,
+    "lo": -27.03,
+    "hi": -0.55
+   }
+  },
+  "K5-S0": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": -2.4,
+    "lo": -7.52,
+    "hi": 2.88
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": -6.98,
+    "lo": -17.02,
+    "hi": 4.35
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 3.23,
+    "lo": -6.45,
+    "hi": 12.9
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": -2.96,
+    "lo": -8.17,
+    "hi": 1.88
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": -1.16,
+    "lo": -11.19,
+    "hi": 9.28
+   },
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": -2.03,
+    "lo": -7.88,
+    "hi": 3.94
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": -2.7,
+    "lo": -10.34,
+    "hi": 5.88
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 7.14,
+    "lo": 0.0,
+    "hi": 21.43
+   },
+   "answerable": {
+    "n": 122,
+    "n_users": 62,
+    "mean": -3.49,
+    "lo": -8.79,
+    "hi": 1.94
+   },
+   "BEAM_answerable": {
+    "n": 54,
+    "n_users": 27,
+    "mean": -2.33,
+    "lo": -9.11,
+    "hi": 4.55
+   }
+  },
+  "K10-S0": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": 1.2,
+    "lo": -4.11,
+    "hi": 6.58
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": 2.33,
+    "lo": -7.69,
+    "hi": 12.5
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 0.0,
+    "lo": -12.9,
+    "hi": 12.9
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": 0.45,
+    "lo": -2.39,
+    "hi": 3.89
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": 1.54,
+    "lo": -10.71,
+    "hi": 15.68
+   },
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": 1.01,
+    "lo": -5.8,
+    "hi": 8.29
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": 1.35,
+    "lo": -6.41,
+    "hi": 9.23
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 7.14,
+    "lo": 0.0,
+    "hi": 21.43
+   },
+   "answerable": {
+    "n": 122,
+    "n_users": 62,
+    "mean": 0.52,
+    "lo": -5.16,
+    "hi": 6.24
+   },
+   "BEAM_answerable": {
+    "n": 54,
+    "n_users": 27,
+    "mean": 1.16,
+    "lo": -6.77,
+    "hi": 9.36
+   }
+  },
+  "K20-S0": {
+   "overall": {
+    "n": 32,
+    "n_users": 25,
+    "mean": 2.17,
+    "lo": -7.57,
+    "hi": 11.94
+   },
+   "dataset:locomo_refined": {
+    "n": 10,
+    "n_users": 8,
+    "mean": 10.0,
+    "lo": 0.0,
+    "hi": 33.33
+   },
+   "dataset:longmemeval_s": {
+    "n": 6,
+    "n_users": 6,
+    "mean": -16.67,
+    "lo": -50.0,
+    "hi": 0.0
+   },
+   "dataset:beam_100k": {
+    "n": 6,
+    "n_users": 5,
+    "mean": 5.17,
+    "lo": 0.0,
+    "hi": 15.0
+   },
+   "dataset:beam_1m": {
+    "n": 10,
+    "n_users": 6,
+    "mean": 3.84,
+    "lo": -7.5,
+    "hi": 19.6
+   },
+   "BEAM": {
+    "n": 16,
+    "n_users": 11,
+    "mean": 4.34,
+    "lo": -2.4,
+    "hi": 13.57
+   },
+   "LoCoMo+LME": {
+    "n": 16,
+    "n_users": 14,
+    "mean": 0.0,
+    "lo": -18.75,
+    "hi": 18.75
+   },
+   "abstention": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -33.33,
+    "lo": -100.0,
+    "hi": 0.0
+   },
+   "answerable": {
+    "n": 29,
+    "n_users": 23,
+    "mean": 5.84,
+    "lo": -0.42,
+    "hi": 15.21
+   },
+   "BEAM_answerable": {
+    "n": 14,
+    "n_users": 10,
+    "mean": 4.96,
+    "lo": -2.71,
+    "hi": 15.34
+   }
+  }
+ },
+ "evidence": {
+  "S0": {
+   "mean_evidence_kept": 0.9315,
+   "n": 122,
+   "BEAM": 0.8451,
+   "LoCoMo+LME": 1.0
+  },
+  "SEL": {
+   "mean_evidence_kept": 0.4158,
+   "n": 122,
+   "BEAM": 0.1524,
+   "LoCoMo+LME": 0.625
+  },
+  "SELT": {
+   "mean_evidence_kept": 0.4158,
+   "n": 122,
+   "BEAM": 0.1524,
+   "LoCoMo+LME": 0.625
+  },
+  "K5": {
+   "mean_evidence_kept": 0.6757,
+   "n": 122,
+   "BEAM": 0.471,
+   "LoCoMo+LME": 0.8382
+  },
+  "K10": {
+   "mean_evidence_kept": 0.7446,
+   "n": 122,
+   "BEAM": 0.5495,
+   "LoCoMo+LME": 0.8995
+  },
+  "K20": {
+   "mean_evidence_kept": 0.7526,
+   "n": 29,
+   "BEAM": 0.5591,
+   "LoCoMo+LME": 0.9333
+  },
+  "T8192": {
+   "mean_evidence_kept": null,
+   "n": 0
+  }
+ },
+ "tokens": {
+  "S0": {
+   "mean_folder_tokens": 19731.6
+  },
+  "SEL": {
+   "mean_folder_tokens": 2091.9
+  },
+  "SELT": {
+   "mean_folder_tokens": 2126.3
+  },
+  "K5": {
+   "mean_folder_tokens": 5313.9
+  },
+  "K10": {
+   "mean_folder_tokens": 8431.3
+  },
+  "K20": {
+   "mean_folder_tokens": 11133.8
+  },
+  "T8192": {
+   "mean_folder_tokens": null
+  }
+ },
+ "best_model_free": "K10",
+ "labels": {
+  "K10": {
+   "label": "NO EFFECT",
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": 1.01,
+    "lo": -5.8,
+    "hi": 8.29
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": 1.35,
+    "lo": -6.41,
+    "hi": 9.23
+   },
+   "confirmatory": true
+  },
+  "SEL": {
+   "label": "NO EFFECT",
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": -9.61,
+    "lo": -21.81,
+    "hi": 3.11
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": -4.05,
+    "lo": -14.47,
+    "hi": 5.88
+   },
+   "confirmatory": true
+  },
+  "SELT": {
+   "label": "NO EFFECT",
+   "BEAM": {
+    "n": 62,
+    "n_users": 28,
+    "mean": -8.56,
+    "lo": -22.46,
+    "hi": 5.27
+   },
+   "LoCoMo+LME": {
+    "n": 74,
+    "n_users": 41,
+    "mean": 4.05,
+    "lo": -7.94,
+    "hi": 15.05
+   },
+   "confirmatory": false
+  }
+ },
+ "selection": {
+  "questions": 136,
+  "mean_selected": 3.7,
+  "none_selected_fallback": 11,
+  "evidence_in_top30": 0.8256,
+  "evidence_in_selected": 0.4158,
+  "selection_compute_s": 689.7
+ },
+ "compute": {
+  "SEL_select": {
+   "compute_s": 689.6,
+   "wall_s": 718.5,
+   "rows": 136,
+   "error_rows": 0
+  },
+  "SEL": {
+   "compute_s": 1852.8,
+   "wall_s": 1882.4,
+   "rows": 136,
+   "error_rows": 0
+  },
+  "SELT": {
+   "compute_s": 1520.6,
+   "wall_s": 1529.3,
+   "rows": 136,
+   "error_rows": 0
+  },
+  "K10": {
+   "compute_s": 3711.6,
+   "wall_s": 3729.2,
+   "rows": 136,
+   "error_rows": 0
+  },
+  "K5": {
+   "compute_s": 2140.1,
+   "wall_s": 2151.4,
+   "rows": 136,
+   "error_rows": 0
+  },
+  "K20": {
+   "compute_s": 1125.1,
+   "wall_s": 1129.9,
+   "rows": 32,
+   "error_rows": 0
+  }
+ },
+ "compute_total_s": 11039.8
+}
