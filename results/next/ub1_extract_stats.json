@@ -1,0 +1,12 @@
+{
+ "XS": {
+  "events": 193,
+  "dropped_undated": 3,
+  "questions_with_empty_timeline": 0
+ },
+ "XL": {
+  "events": 191,
+  "dropped_undated": 1,
+  "questions_with_empty_timeline": 0
+ }
+}

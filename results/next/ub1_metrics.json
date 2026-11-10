@@ -1,0 +1,2198 @@
+{
+ "seed": 20261107,
+ "n_boot": 10000,
+ "n_questions": 136,
+ "n_users": 69,
+ "rows_per_rung": {
+  "R0": 136,
+  "R1": 136,
+  "R2": 136,
+  "R3": 136,
+  "R4": 136,
+  "R5": 136,
+  "XS": 30,
+  "XL": 30
+ },
+ "flags": {
+  "R0": {
+   "judge_parse_zero": 1,
+   "error_rows": 0
+  },
+  "R1": {
+   "judge_parse_zero": 1,
+   "error_rows": 0
+  },
+  "R2": {
+   "judge_parse_zero": 1,
+   "error_rows": 0
+  },
+  "R3": {
+   "judge_parse_zero": 1,
+   "error_rows": 0
+  },
+  "R4": {
+   "judge_parse_zero": 0,
+   "error_rows": 0
+  },
+  "R5": {
+   "judge_parse_zero": 2,
+   "error_rows": 0
+  },
+  "XS": {
+   "judge_parse_zero": 1,
+   "error_rows": 0
+  },
+  "XL": {
+   "judge_parse_zero": 1,
+   "error_rows": 0
+  }
+ },
+ "means": {
+  "overall": {
+   "R0": {
+    "n": 136,
+    "mean": 45.27
+   },
+   "R1": {
+    "n": 136,
+    "mean": 62.5
+   },
+   "R2": {
+    "n": 136,
+    "mean": 57.12
+   },
+   "R3": {
+    "n": 136,
+    "mean": 60.88
+   },
+   "R4": {
+    "n": 136,
+    "mean": 60.38
+   },
+   "R5": {
+    "n": 136,
+    "mean": 86.13
+   },
+   "XS": {
+    "n": 30,
+    "mean": 37.14
+   },
+   "XL": {
+    "n": 30,
+    "mean": 32.68
+   }
+  },
+  "dataset:locomo_refined": {
+   "R0": {
+    "n": 43,
+    "mean": 46.51
+   },
+   "R1": {
+    "n": 43,
+    "mean": 55.81
+   },
+   "R2": {
+    "n": 43,
+    "mean": 51.16
+   },
+   "R3": {
+    "n": 43,
+    "mean": 65.12
+   },
+   "R4": {
+    "n": 43,
+    "mean": 65.12
+   },
+   "R5": {
+    "n": 43,
+    "mean": 95.35
+   },
+   "XS": {
+    "n": 3,
+    "mean": 33.33
+   },
+   "XL": {
+    "n": 3,
+    "mean": 33.33
+   }
+  },
+  "dataset:longmemeval_s": {
+   "R0": {
+    "n": 31,
+    "mean": 58.06
+   },
+   "R1": {
+    "n": 31,
+    "mean": 61.29
+   },
+   "R2": {
+    "n": 31,
+    "mean": 61.29
+   },
+   "R3": {
+    "n": 31,
+    "mean": 61.29
+   },
+   "R4": {
+    "n": 31,
+    "mean": 58.06
+   },
+   "R5": {
+    "n": 31,
+    "mean": 87.1
+   },
+   "XS": {
+    "n": 5,
+    "mean": 60.0
+   },
+   "XL": {
+    "n": 5,
+    "mean": 60.0
+   }
+  },
+  "dataset:beam_100k": {
+   "R0": {
+    "n": 30,
+    "mean": 30.03
+   },
+   "R1": {
+    "n": 30,
+    "mean": 64.11
+   },
+   "R2": {
+    "n": 30,
+    "mean": 54.57
+   },
+   "R3": {
+    "n": 30,
+    "mean": 54.29
+   },
+   "R4": {
+    "n": 30,
+    "mean": 55.51
+   },
+   "R5": {
+    "n": 30,
+    "mean": 77.42
+   },
+   "XS": {
+    "n": 12,
+    "mean": 24.35
+   },
+   "XL": {
+    "n": 12,
+    "mean": 22.76
+   }
+  },
+  "dataset:beam_1m": {
+   "R0": {
+    "n": 32,
+    "mean": 45.5
+   },
+   "R1": {
+    "n": 32,
+    "mean": 71.14
+   },
+   "R2": {
+    "n": 32,
+    "mean": 63.47
+   },
+   "R3": {
+    "n": 32,
+    "mean": 60.98
+   },
+   "R4": {
+    "n": 32,
+    "mean": 60.8
+   },
+   "R5": {
+    "n": 32,
+    "mean": 80.99
+   },
+   "XS": {
+    "n": 10,
+    "mean": 42.2
+   },
+   "XL": {
+    "n": 10,
+    "mean": 30.74
+   }
+  },
+  "group:G10_RUBRIC": {
+   "R0": {
+    "n": 3,
+    "mean": 11.11
+   },
+   "R1": {
+    "n": 3,
+    "mean": 61.11
+   },
+   "R2": {
+    "n": 3,
+    "mean": 44.44
+   },
+   "R3": {
+    "n": 3,
+    "mean": 36.11
+   },
+   "R4": {
+    "n": 3,
+    "mean": 36.11
+   },
+   "R5": {
+    "n": 3,
+    "mean": 100.0
+   }
+  },
+  "group:G11_JUDGE": {
+   "R0": {
+    "n": 5,
+    "mean": 35.0
+   },
+   "R1": {
+    "n": 5,
+    "mean": 70.0
+   },
+   "R2": {
+    "n": 5,
+    "mean": 70.0
+   },
+   "R3": {
+    "n": 5,
+    "mean": 70.0
+   },
+   "R4": {
+    "n": 5,
+    "mean": 70.0
+   },
+   "R5": {
+    "n": 5,
+    "mean": 50.0
+   },
+   "XS": {
+    "n": 1,
+    "mean": 50.0
+   },
+   "XL": {
+    "n": 1,
+    "mean": 0.0
+   }
+  },
+  "group:G1_MISS": {
+   "R0": {
+    "n": 6,
+    "mean": 35.19
+   },
+   "R1": {
+    "n": 6,
+    "mean": 87.57
+   },
+   "R2": {
+    "n": 6,
+    "mean": 66.29
+   },
+   "R3": {
+    "n": 6,
+    "mean": 54.94
+   },
+   "R4": {
+    "n": 6,
+    "mean": 54.24
+   },
+   "R5": {
+    "n": 6,
+    "mean": 100.0
+   },
+   "XS": {
+    "n": 5,
+    "mean": 24.41
+   },
+   "XL": {
+    "n": 5,
+    "mean": 21.41
+   }
+  },
+  "group:G2_PARTIAL": {
+   "R0": {
+    "n": 6,
+    "mean": 24.94
+   },
+   "R1": {
+    "n": 6,
+    "mean": 71.98
+   },
+   "R2": {
+    "n": 6,
+    "mean": 45.76
+   },
+   "R3": {
+    "n": 6,
+    "mean": 46.95
+   },
+   "R4": {
+    "n": 6,
+    "mean": 39.26
+   },
+   "R5": {
+    "n": 6,
+    "mean": 96.67
+   },
+   "XS": {
+    "n": 5,
+    "mean": 12.36
+   },
+   "XL": {
+    "n": 5,
+    "mean": 20.77
+   }
+  },
+  "group:G3_TREL": {
+   "R0": {
+    "n": 13,
+    "mean": 0.0
+   },
+   "R1": {
+    "n": 13,
+    "mean": 15.38
+   },
+   "R2": {
+    "n": 13,
+    "mean": 7.69
+   },
+   "R3": {
+    "n": 13,
+    "mean": 46.15
+   },
+   "R4": {
+    "n": 13,
+    "mean": 46.15
+   },
+   "R5": {
+    "n": 13,
+    "mean": 92.31
+   }
+  },
+  "group:G4_TCALC": {
+   "R0": {
+    "n": 13,
+    "mean": 0.0
+   },
+   "R1": {
+    "n": 13,
+    "mean": 19.23
+   },
+   "R2": {
+    "n": 13,
+    "mean": 19.23
+   },
+   "R3": {
+    "n": 13,
+    "mean": 26.92
+   },
+   "R4": {
+    "n": 13,
+    "mean": 30.77
+   },
+   "R5": {
+    "n": 13,
+    "mean": 61.54
+   },
+   "XS": {
+    "n": 11,
+    "mean": 40.91
+   },
+   "XL": {
+    "n": 11,
+    "mean": 40.91
+   }
+  },
+  "group:G5_UPDATE": {
+   "R0": {
+    "n": 5,
+    "mean": 0.0
+   },
+   "R1": {
+    "n": 5,
+    "mean": 80.0
+   },
+   "R2": {
+    "n": 5,
+    "mean": 80.0
+   },
+   "R3": {
+    "n": 5,
+    "mean": 80.0
+   },
+   "R4": {
+    "n": 5,
+    "mean": 80.0
+   },
+   "R5": {
+    "n": 5,
+    "mean": 80.0
+   }
+  },
+  "group:G6_CONTRA": {
+   "R0": {
+    "n": 6,
+    "mean": 4.17
+   },
+   "R1": {
+    "n": 6,
+    "mean": 4.17
+   },
+   "R2": {
+    "n": 6,
+    "mean": 4.17
+   },
+   "R3": {
+    "n": 6,
+    "mean": 4.17
+   },
+   "R4": {
+    "n": 6,
+    "mean": 4.17
+   },
+   "R5": {
+    "n": 6,
+    "mean": 25.0
+   }
+  },
+  "group:G7_AGG": {
+   "R0": {
+    "n": 8,
+    "mean": 7.88
+   },
+   "R1": {
+    "n": 8,
+    "mean": 52.17
+   },
+   "R2": {
+    "n": 8,
+    "mean": 58.88
+   },
+   "R3": {
+    "n": 8,
+    "mean": 60.68
+   },
+   "R4": {
+    "n": 8,
+    "mean": 62.5
+   },
+   "R5": {
+    "n": 8,
+    "mean": 83.46
+   },
+   "XS": {
+    "n": 2,
+    "mean": 15.2
+   },
+   "XL": {
+    "n": 2,
+    "mean": 9.8
+   }
+  },
+  "group:G8_READER": {
+   "R0": {
+    "n": 7,
+    "mean": 0.0
+   },
+   "R1": {
+    "n": 7,
+    "mean": 42.86
+   },
+   "R2": {
+    "n": 7,
+    "mean": 28.57
+   },
+   "R3": {
+    "n": 7,
+    "mean": 28.57
+   },
+   "R4": {
+    "n": 7,
+    "mean": 28.57
+   },
+   "R5": {
+    "n": 7,
+    "mean": 85.71
+   },
+   "XS": {
+    "n": 1,
+    "mean": 0.0
+   },
+   "XL": {
+    "n": 1,
+    "mean": 0.0
+   }
+  },
+  "group:G9_ABS": {
+   "R0": {
+    "n": 9,
+    "mean": 0.0
+   },
+   "R1": {
+    "n": 9,
+    "mean": 66.67
+   },
+   "R2": {
+    "n": 9,
+    "mean": 66.67
+   },
+   "R3": {
+    "n": 9,
+    "mean": 66.67
+   },
+   "R4": {
+    "n": 9,
+    "mean": 66.67
+   },
+   "R5": {
+    "n": 9,
+    "mean": 88.89
+   }
+  },
+  "group:NONE_S0_OK": {
+   "R0": {
+    "n": 55,
+    "mean": 100.0
+   },
+   "R1": {
+    "n": 55,
+    "mean": 87.58
+   },
+   "R2": {
+    "n": 55,
+    "mean": 83.03
+   },
+   "R3": {
+    "n": 55,
+    "mean": 82.73
+   },
+   "R4": {
+    "n": 55,
+    "mean": 81.21
+   },
+   "R5": {
+    "n": 55,
+    "mean": 97.58
+   },
+   "XS": {
+    "n": 5,
+    "mean": 80.0
+   },
+   "XL": {
+    "n": 5,
+    "mean": 60.0
+   }
+  },
+  "duration": {
+   "R0": {
+    "n": 18,
+    "mean": 30.56
+   },
+   "R1": {
+    "n": 18,
+    "mean": 38.89
+   },
+   "R2": {
+    "n": 18,
+    "mean": 38.89
+   },
+   "R3": {
+    "n": 18,
+    "mean": 44.44
+   },
+   "R4": {
+    "n": 18,
+    "mean": 47.22
+   },
+   "R5": {
+    "n": 18,
+    "mean": 75.0
+   },
+   "XS": {
+    "n": 18,
+    "mean": 50.0
+   },
+   "XL": {
+    "n": 18,
+    "mean": 41.67
+   }
+  },
+  "abstention": {
+   "R0": {
+    "n": 14,
+    "mean": 35.71
+   },
+   "R1": {
+    "n": 14,
+    "mean": 64.29
+   },
+   "R2": {
+    "n": 14,
+    "mean": 64.29
+   },
+   "R3": {
+    "n": 14,
+    "mean": 64.29
+   },
+   "R4": {
+    "n": 14,
+    "mean": 64.29
+   },
+   "R5": {
+    "n": 14,
+    "mean": 85.71
+   }
+  },
+  "extraction_subset": {
+   "R0": {
+    "n": 30,
+    "mean": 30.13
+   },
+   "R1": {
+    "n": 30,
+    "mean": 55.57
+   },
+   "R2": {
+    "n": 30,
+    "mean": 45.61
+   },
+   "R3": {
+    "n": 30,
+    "mean": 45.73
+   },
+   "R4": {
+    "n": 30,
+    "mean": 48.7
+   },
+   "R5": {
+    "n": 30,
+    "mean": 82.42
+   },
+   "XS": {
+    "n": 30,
+    "mean": 37.14
+   },
+   "XL": {
+    "n": 30,
+    "mean": 32.68
+   }
+  }
+ },
+ "contrasts": {
+  "R1-R0": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": 17.22,
+    "lo": 9.72,
+    "hi": 24.64,
+    "se": 3.8
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": 9.3,
+    "lo": -5.26,
+    "hi": 20.45,
+    "se": 6.49
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 3.23,
+    "lo": -12.9,
+    "hi": 19.35,
+    "se": 8.46
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": 34.07,
+    "lo": 19.2,
+    "hi": 48.27,
+    "se": 7.45
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": 25.64,
+    "lo": 15.27,
+    "hi": 36.94,
+    "se": 5.51
+   },
+   "group:G10_RUBRIC": {
+    "n": 3,
+    "n_users": 3,
+    "mean": 50.0,
+    "lo": 0.0,
+    "hi": 100.0,
+    "se": 23.56
+   },
+   "group:G11_JUDGE": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 35.0,
+    "lo": 5.0,
+    "hi": 70.0,
+    "se": 16.8
+   },
+   "group:G1_MISS": {
+    "n": 6,
+    "n_users": 5,
+    "mean": 52.39,
+    "lo": 24.68,
+    "hi": 87.49,
+    "se": 17.05
+   },
+   "group:G2_PARTIAL": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 47.04,
+    "lo": 29.29,
+    "hi": 70.0,
+    "se": 10.57
+   },
+   "group:G3_TREL": {
+    "n": 13,
+    "n_users": 8,
+    "mean": 15.38,
+    "lo": 0.0,
+    "hi": 40.0,
+    "se": 10.37
+   },
+   "group:G4_TCALC": {
+    "n": 13,
+    "n_users": 13,
+    "mean": 19.23,
+    "lo": 0.0,
+    "hi": 42.31,
+    "se": 10.16
+   },
+   "group:G5_UPDATE": {
+    "n": 5,
+    "n_users": 4,
+    "mean": 80.0,
+    "lo": 57.14,
+    "hi": 100.0,
+    "se": 13.76
+   },
+   "group:G6_CONTRA": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 0.0,
+    "lo": -12.5,
+    "hi": 12.5,
+    "se": 5.94
+   },
+   "group:G7_AGG": {
+    "n": 8,
+    "n_users": 7,
+    "mean": 44.29,
+    "lo": 16.74,
+    "hi": 76.33,
+    "se": 16.37
+   },
+   "group:G8_READER": {
+    "n": 7,
+    "n_users": 5,
+    "mean": 42.86,
+    "lo": 16.67,
+    "hi": 66.67,
+    "se": 13.47
+   },
+   "group:G9_ABS": {
+    "n": 9,
+    "n_users": 9,
+    "mean": 66.67,
+    "lo": 33.33,
+    "hi": 100.0,
+    "se": 15.73
+   },
+   "group:NONE_S0_OK": {
+    "n": 55,
+    "n_users": 41,
+    "mean": -12.42,
+    "lo": -21.3,
+    "hi": -4.85,
+    "se": 4.2
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 8.33,
+    "lo": 0.0,
+    "hi": 21.05,
+    "se": 5.74
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 28.57,
+    "lo": -7.14,
+    "hi": 64.29,
+    "se": 18.59
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 25.45,
+    "lo": 14.44,
+    "hi": 37.08,
+    "se": 5.77
+   }
+  },
+  "R2-R1": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": -5.38,
+    "lo": -9.09,
+    "hi": -2.19,
+    "se": 1.75
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": -4.65,
+    "lo": -13.64,
+    "hi": 0.0,
+    "se": 4.21
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": -9.53,
+    "lo": -16.83,
+    "hi": -2.71,
+    "se": 3.63
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": -7.67,
+    "lo": -12.68,
+    "hi": -2.13,
+    "se": 2.74
+   },
+   "group:G10_RUBRIC": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -16.67,
+    "lo": -50.0,
+    "hi": 0.0,
+    "se": 13.54
+   },
+   "group:G11_JUDGE": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 6,
+    "n_users": 5,
+    "mean": -21.28,
+    "lo": -50.5,
+    "hi": -4.65,
+    "se": 12.08
+   },
+   "group:G2_PARTIAL": {
+    "n": 6,
+    "n_users": 6,
+    "mean": -26.22,
+    "lo": -51.18,
+    "hi": -6.63,
+    "se": 11.4
+   },
+   "group:G3_TREL": {
+    "n": 13,
+    "n_users": 8,
+    "mean": -7.69,
+    "lo": -23.08,
+    "hi": 0.0,
+    "se": 7.06
+   },
+   "group:G4_TCALC": {
+    "n": 13,
+    "n_users": 13,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G5_UPDATE": {
+    "n": 5,
+    "n_users": 4,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G6_CONTRA": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G7_AGG": {
+    "n": 8,
+    "n_users": 7,
+    "mean": 6.71,
+    "lo": -13.9,
+    "hi": 42.86,
+    "se": 14.21
+   },
+   "group:G8_READER": {
+    "n": 7,
+    "n_users": 5,
+    "mean": -14.29,
+    "lo": -37.5,
+    "hi": 0.0,
+    "se": 11.33
+   },
+   "group:G9_ABS": {
+    "n": 9,
+    "n_users": 9,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 55,
+    "n_users": 41,
+    "mean": -4.55,
+    "lo": -9.48,
+    "hi": 0.0,
+    "se": 2.42
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -9.96,
+    "lo": -17.87,
+    "hi": -2.86,
+    "se": 3.88
+   }
+  },
+  "R3-R2": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": 3.76,
+    "lo": -0.63,
+    "hi": 8.32,
+    "se": 2.3
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": 13.95,
+    "lo": 4.55,
+    "hi": 25.0,
+    "se": 5.21
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 0.0,
+    "lo": -9.68,
+    "hi": 9.68,
+    "se": 4.54
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": -0.29,
+    "lo": -3.99,
+    "hi": 4.03,
+    "se": 2.04
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": -2.49,
+    "lo": -4.56,
+    "hi": -0.38,
+    "se": 1.07
+   },
+   "group:G10_RUBRIC": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -8.33,
+    "lo": -25.0,
+    "hi": 0.0,
+    "se": 6.81
+   },
+   "group:G11_JUDGE": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 6,
+    "n_users": 5,
+    "mean": -11.36,
+    "lo": -16.61,
+    "hi": -5.71,
+    "se": 2.68
+   },
+   "group:G2_PARTIAL": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 1.19,
+    "lo": -1.53,
+    "hi": 5.11,
+    "se": 1.71
+   },
+   "group:G3_TREL": {
+    "n": 13,
+    "n_users": 8,
+    "mean": 38.46,
+    "lo": 11.11,
+    "hi": 66.67,
+    "se": 13.83
+   },
+   "group:G4_TCALC": {
+    "n": 13,
+    "n_users": 13,
+    "mean": 7.69,
+    "lo": 0.0,
+    "hi": 23.08,
+    "se": 7.49
+   },
+   "group:G5_UPDATE": {
+    "n": 5,
+    "n_users": 4,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G6_CONTRA": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G7_AGG": {
+    "n": 8,
+    "n_users": 7,
+    "mean": 1.8,
+    "lo": -13.83,
+    "hi": 14.0,
+    "se": 6.79
+   },
+   "group:G8_READER": {
+    "n": 7,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G9_ABS": {
+    "n": 9,
+    "n_users": 9,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 55,
+    "n_users": 41,
+    "mean": -0.3,
+    "lo": -5.86,
+    "hi": 5.09,
+    "se": 2.66
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 5.56,
+    "lo": 0.0,
+    "hi": 17.65,
+    "se": 5.55
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 0.11,
+    "lo": -5.55,
+    "hi": 8.63,
+    "se": 3.72
+   }
+  },
+  "R4-R3": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": -0.51,
+    "lo": -3.27,
+    "hi": 2.06,
+    "se": 1.35
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": -3.23,
+    "lo": -9.68,
+    "hi": 0.0,
+    "se": 3.13
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": 1.22,
+    "lo": -8.41,
+    "hi": 10.64,
+    "se": 4.89
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": -0.18,
+    "lo": -2.48,
+    "hi": 1.19,
+    "se": 0.94
+   },
+   "group:G10_RUBRIC": {
+    "n": 3,
+    "n_users": 3,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G11_JUDGE": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 6,
+    "n_users": 5,
+    "mean": -0.7,
+    "lo": -12.7,
+    "hi": 10.2,
+    "se": 5.75
+   },
+   "group:G2_PARTIAL": {
+    "n": 6,
+    "n_users": 6,
+    "mean": -7.69,
+    "lo": -23.93,
+    "hi": 0.85,
+    "se": 7.34
+   },
+   "group:G3_TREL": {
+    "n": 13,
+    "n_users": 8,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G4_TCALC": {
+    "n": 13,
+    "n_users": 13,
+    "mean": 3.85,
+    "lo": 0.0,
+    "hi": 11.54,
+    "se": 3.73
+   },
+   "group:G5_UPDATE": {
+    "n": 5,
+    "n_users": 4,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G6_CONTRA": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G7_AGG": {
+    "n": 8,
+    "n_users": 7,
+    "mean": 1.83,
+    "lo": -22.5,
+    "hi": 38.4,
+    "se": 14.79
+   },
+   "group:G8_READER": {
+    "n": 7,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G9_ABS": {
+    "n": 9,
+    "n_users": 9,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 55,
+    "n_users": 41,
+    "mean": -1.52,
+    "lo": -6.0,
+    "hi": 0.79,
+    "se": 1.9
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 2.78,
+    "lo": 0.0,
+    "hi": 8.82,
+    "se": 2.76
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 2.98,
+    "lo": -4.26,
+    "hi": 11.73,
+    "se": 4.14
+   }
+  },
+  "R5-R1": {
+   "overall": {
+    "n": 136,
+    "n_users": 69,
+    "mean": 23.64,
+    "lo": 16.6,
+    "hi": 30.74,
+    "se": 3.63
+   },
+   "dataset:locomo_refined": {
+    "n": 43,
+    "n_users": 10,
+    "mean": 39.53,
+    "lo": 29.41,
+    "hi": 51.16,
+    "se": 5.5
+   },
+   "dataset:longmemeval_s": {
+    "n": 31,
+    "n_users": 31,
+    "mean": 25.81,
+    "lo": 9.68,
+    "hi": 41.94,
+    "se": 7.87
+   },
+   "dataset:beam_100k": {
+    "n": 30,
+    "n_users": 16,
+    "mean": 13.32,
+    "lo": 0.65,
+    "hi": 24.91,
+    "se": 6.13
+   },
+   "dataset:beam_1m": {
+    "n": 32,
+    "n_users": 12,
+    "mean": 9.85,
+    "lo": 3.54,
+    "hi": 19.82,
+    "se": 4.19
+   },
+   "group:G10_RUBRIC": {
+    "n": 3,
+    "n_users": 3,
+    "mean": 38.89,
+    "lo": 0.0,
+    "hi": 100.0,
+    "se": 25.18
+   },
+   "group:G11_JUDGE": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -20.0,
+    "lo": -60.0,
+    "hi": 0.0,
+    "se": 17.85
+   },
+   "group:G1_MISS": {
+    "n": 6,
+    "n_users": 5,
+    "mean": 12.43,
+    "lo": 2.14,
+    "hi": 23.34,
+    "se": 5.26
+   },
+   "group:G2_PARTIAL": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 24.69,
+    "lo": 5.42,
+    "hi": 45.83,
+    "se": 10.82
+   },
+   "group:G3_TREL": {
+    "n": 13,
+    "n_users": 8,
+    "mean": 76.92,
+    "lo": 46.15,
+    "hi": 100.0,
+    "se": 12.73
+   },
+   "group:G4_TCALC": {
+    "n": 13,
+    "n_users": 13,
+    "mean": 42.31,
+    "lo": 19.23,
+    "hi": 65.38,
+    "se": 12.07
+   },
+   "group:G5_UPDATE": {
+    "n": 5,
+    "n_users": 4,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G6_CONTRA": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 20.83,
+    "lo": 0.0,
+    "hi": 54.17,
+    "se": 14.95
+   },
+   "group:G7_AGG": {
+    "n": 8,
+    "n_users": 7,
+    "mean": 31.29,
+    "lo": 4.81,
+    "hi": 68.79,
+    "se": 16.95
+   },
+   "group:G8_READER": {
+    "n": 7,
+    "n_users": 5,
+    "mean": 42.86,
+    "lo": 11.11,
+    "hi": 83.33,
+    "se": 18.99
+   },
+   "group:G9_ABS": {
+    "n": 9,
+    "n_users": 9,
+    "mean": 22.22,
+    "lo": 0.0,
+    "hi": 55.56,
+    "se": 13.74
+   },
+   "group:NONE_S0_OK": {
+    "n": 55,
+    "n_users": 41,
+    "mean": 10.0,
+    "lo": 2.87,
+    "hi": 18.64,
+    "se": 3.98
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 36.11,
+    "lo": 16.67,
+    "hi": 58.82,
+    "se": 10.75
+   },
+   "abstention": {
+    "n": 14,
+    "n_users": 14,
+    "mean": 21.43,
+    "lo": 0.0,
+    "hi": 42.86,
+    "se": 11.02
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 26.85,
+    "lo": 13.85,
+    "hi": 41.28,
+    "se": 7.02
+   }
+  },
+  "XS-R0": {
+   "overall": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 7.02,
+    "lo": -6.63,
+    "hi": 21.67,
+    "se": 7.2
+   },
+   "dataset:locomo_refined": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -33.33,
+    "lo": -100.0,
+    "hi": 0.0,
+    "se": 27.24
+   },
+   "dataset:longmemeval_s": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 60.0,
+    "lo": 20.0,
+    "hi": 100.0,
+    "se": 22.24
+   },
+   "dataset:beam_100k": {
+    "n": 12,
+    "n_users": 10,
+    "mean": -0.04,
+    "lo": -9.77,
+    "hi": 9.86,
+    "se": 5.11
+   },
+   "dataset:beam_1m": {
+    "n": 10,
+    "n_users": 8,
+    "mean": 1.09,
+    "lo": -8.94,
+    "hi": 12.33,
+    "se": 5.67
+   },
+   "group:G11_JUDGE": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -3.82,
+    "lo": -12.0,
+    "hi": 2.43,
+    "se": 3.93
+   },
+   "group:G2_PARTIAL": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -17.56,
+    "lo": -40.42,
+    "hi": 4.15,
+    "se": 11.35
+   },
+   "group:G4_TCALC": {
+    "n": 11,
+    "n_users": 11,
+    "mean": 40.91,
+    "lo": 18.18,
+    "hi": 68.18,
+    "se": 12.57
+   },
+   "group:G7_AGG": {
+    "n": 2,
+    "n_users": 2,
+    "mean": -16.3,
+    "lo": -22.3,
+    "hi": -10.3,
+    "se": 4.23
+   },
+   "group:G8_READER": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -20.0,
+    "lo": -60.0,
+    "hi": 0.0,
+    "se": 18.08
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 19.44,
+    "lo": -2.78,
+    "hi": 41.18,
+    "se": 11.12
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 7.02,
+    "lo": -6.63,
+    "hi": 21.67,
+    "se": 7.2
+   }
+  },
+  "XL-XS": {
+   "overall": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -4.46,
+    "lo": -17.7,
+    "hi": 7.99,
+    "se": 6.52
+   },
+   "dataset:locomo_refined": {
+    "n": 3,
+    "n_users": 3,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "dataset:longmemeval_s": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 0.0,
+    "lo": -60.0,
+    "hi": 60.0,
+    "se": 28.47
+   },
+   "dataset:beam_100k": {
+    "n": 12,
+    "n_users": 10,
+    "mean": -1.59,
+    "lo": -7.89,
+    "hi": 3.61,
+    "se": 2.87
+   },
+   "dataset:beam_1m": {
+    "n": 10,
+    "n_users": 8,
+    "mean": -11.47,
+    "lo": -42.74,
+    "hi": 9.37,
+    "se": 13.42
+   },
+   "group:G11_JUDGE": {
+    "n": 1,
+    "n_users": 1,
+    "mean": -50.0,
+    "lo": -50.0,
+    "hi": -50.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -2.99,
+    "lo": -19.13,
+    "hi": 11.26,
+    "se": 7.37
+   },
+   "group:G2_PARTIAL": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 8.4,
+    "lo": -12.17,
+    "hi": 33.78,
+    "se": 11.4
+   },
+   "group:G4_TCALC": {
+    "n": 11,
+    "n_users": 11,
+    "mean": 0.0,
+    "lo": -27.27,
+    "hi": 27.27,
+    "se": 12.88
+   },
+   "group:G7_AGG": {
+    "n": 2,
+    "n_users": 2,
+    "mean": -5.4,
+    "lo": -9.2,
+    "hi": -1.6,
+    "se": 2.68
+   },
+   "group:G8_READER": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -20.0,
+    "lo": -60.0,
+    "hi": 0.0,
+    "se": 18.03
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": -8.33,
+    "lo": -27.78,
+    "hi": 11.11,
+    "se": 9.89
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -4.46,
+    "lo": -17.7,
+    "hi": 7.99,
+    "se": 6.52
+   }
+  },
+  "XS-R3": {
+   "overall": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -8.58,
+    "lo": -24.47,
+    "hi": 5.91,
+    "se": 7.75
+   },
+   "dataset:locomo_refined": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -33.33,
+    "lo": -100.0,
+    "hi": 0.0,
+    "se": 27.24
+   },
+   "dataset:longmemeval_s": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 20.0,
+    "lo": 0.0,
+    "hi": 60.0,
+    "se": 18.03
+   },
+   "dataset:beam_100k": {
+    "n": 12,
+    "n_users": 10,
+    "mean": -4.42,
+    "lo": -31.04,
+    "hi": 13.45,
+    "se": 11.57
+   },
+   "dataset:beam_1m": {
+    "n": 10,
+    "n_users": 8,
+    "mean": -20.45,
+    "lo": -40.4,
+    "hi": -3.12,
+    "se": 10.09
+   },
+   "group:G11_JUDGE": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -31.52,
+    "lo": -58.05,
+    "hi": -9.74,
+    "se": 12.59
+   },
+   "group:G2_PARTIAL": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -43.98,
+    "lo": -75.78,
+    "hi": -17.27,
+    "se": 14.45
+   },
+   "group:G4_TCALC": {
+    "n": 11,
+    "n_users": 11,
+    "mean": 18.18,
+    "lo": 0.0,
+    "hi": 40.91,
+    "se": 9.72
+   },
+   "group:G7_AGG": {
+    "n": 2,
+    "n_users": 2,
+    "mean": 10.0,
+    "lo": 4.8,
+    "hi": 15.2,
+    "se": 3.66
+   },
+   "group:G8_READER": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -20.0,
+    "lo": -60.0,
+    "hi": 0.0,
+    "se": 18.08
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 5.56,
+    "lo": -11.76,
+    "hi": 23.53,
+    "se": 8.74
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -8.58,
+    "lo": -24.47,
+    "hi": 5.91,
+    "se": 7.75
+   }
+  },
+  "XL-R0": {
+   "overall": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 2.56,
+    "lo": -13.91,
+    "hi": 18.95,
+    "se": 8.28
+   },
+   "dataset:locomo_refined": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -33.33,
+    "lo": -100.0,
+    "hi": 0.0,
+    "se": 27.24
+   },
+   "dataset:longmemeval_s": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 60.0,
+    "lo": 20.0,
+    "hi": 100.0,
+    "se": 22.08
+   },
+   "dataset:beam_100k": {
+    "n": 12,
+    "n_users": 10,
+    "mean": -1.62,
+    "lo": -11.53,
+    "hi": 8.57,
+    "se": 5.17
+   },
+   "dataset:beam_1m": {
+    "n": 10,
+    "n_users": 8,
+    "mean": -10.38,
+    "lo": -42.97,
+    "hi": 10.62,
+    "se": 13.76
+   },
+   "group:G11_JUDGE": {
+    "n": 1,
+    "n_users": 1,
+    "mean": -50.0,
+    "lo": -50.0,
+    "hi": -50.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -6.81,
+    "lo": -19.31,
+    "hi": 1.14,
+    "se": 5.68
+   },
+   "group:G2_PARTIAL": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -9.16,
+    "lo": -37.63,
+    "hi": 15.77,
+    "se": 13.11
+   },
+   "group:G4_TCALC": {
+    "n": 11,
+    "n_users": 11,
+    "mean": 40.91,
+    "lo": 18.18,
+    "hi": 68.18,
+    "se": 12.58
+   },
+   "group:G7_AGG": {
+    "n": 2,
+    "n_users": 2,
+    "mean": -21.7,
+    "lo": -31.5,
+    "hi": -11.9,
+    "se": 6.9
+   },
+   "group:G8_READER": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -40.0,
+    "lo": -80.0,
+    "hi": 0.0,
+    "se": 22.22
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": 11.11,
+    "lo": -14.71,
+    "hi": 36.11,
+    "se": 13.29
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 2.56,
+    "lo": -13.91,
+    "hi": 18.95,
+    "se": 8.28
+   }
+  },
+  "XL-R3": {
+   "overall": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -13.04,
+    "lo": -29.55,
+    "hi": 2.63,
+    "se": 8.17
+   },
+   "dataset:locomo_refined": {
+    "n": 3,
+    "n_users": 3,
+    "mean": -33.33,
+    "lo": -100.0,
+    "hi": 0.0,
+    "se": 27.24
+   },
+   "dataset:longmemeval_s": {
+    "n": 5,
+    "n_users": 5,
+    "mean": 20.0,
+    "lo": 0.0,
+    "hi": 60.0,
+    "se": 18.08
+   },
+   "dataset:beam_100k": {
+    "n": 12,
+    "n_users": 10,
+    "mean": -6.01,
+    "lo": -33.87,
+    "hi": 12.71,
+    "se": 12.0
+   },
+   "dataset:beam_1m": {
+    "n": 10,
+    "n_users": 8,
+    "mean": -31.92,
+    "lo": -57.68,
+    "hi": -10.92,
+    "se": 11.92
+   },
+   "group:G11_JUDGE": {
+    "n": 1,
+    "n_users": 1,
+    "mean": -50.0,
+    "lo": -50.0,
+    "hi": -50.0,
+    "se": 0.0
+   },
+   "group:G1_MISS": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -34.51,
+    "lo": -65.6,
+    "hi": -3.42,
+    "se": 16.22
+   },
+   "group:G2_PARTIAL": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -35.58,
+    "lo": -71.97,
+    "hi": -2.92,
+    "se": 17.88
+   },
+   "group:G4_TCALC": {
+    "n": 11,
+    "n_users": 11,
+    "mean": 18.18,
+    "lo": 0.0,
+    "hi": 40.91,
+    "se": 9.69
+   },
+   "group:G7_AGG": {
+    "n": 2,
+    "n_users": 2,
+    "mean": 4.6,
+    "lo": 3.2,
+    "hi": 6.0,
+    "se": 0.99
+   },
+   "group:G8_READER": {
+    "n": 1,
+    "n_users": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0
+   },
+   "group:NONE_S0_OK": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -40.0,
+    "lo": -80.0,
+    "hi": 0.0,
+    "se": 22.22
+   },
+   "duration": {
+    "n": 18,
+    "n_users": 17,
+    "mean": -2.78,
+    "lo": -25.0,
+    "hi": 17.65,
+    "se": 10.78
+   },
+   "extraction_subset": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -13.04,
+    "lo": -29.55,
+    "hi": 2.63,
+    "se": 8.17
+   }
+  }
+ },
+ "rules": {
+  "1_R4_minus_R3_duration": {
+   "n": 18,
+   "n_users": 17,
+   "mean": 2.78,
+   "lo": 0.0,
+   "hi": 8.82,
+   "se": 2.76,
+   "rule": "timeline enough if mean < 3 or lo <= 0",
+   "timeline_enough": true
+  },
+  "2_R5_minus_R1_by_group": {
+   "group:G11_JUDGE": {
+    "n": 5,
+    "n_users": 5,
+    "mean": -20.0,
+    "lo": -60.0,
+    "hi": 0.0,
+    "se": 17.85,
+    "reader_limited": false
+   },
+   "group:G1_MISS": {
+    "n": 6,
+    "n_users": 5,
+    "mean": 12.43,
+    "lo": 2.14,
+    "hi": 23.34,
+    "se": 5.26,
+    "reader_limited": false
+   },
+   "group:G2_PARTIAL": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 24.69,
+    "lo": 5.42,
+    "hi": 45.83,
+    "se": 10.82,
+    "reader_limited": true
+   },
+   "group:G3_TREL": {
+    "n": 13,
+    "n_users": 8,
+    "mean": 76.92,
+    "lo": 46.15,
+    "hi": 100.0,
+    "se": 12.73,
+    "reader_limited": true
+   },
+   "group:G4_TCALC": {
+    "n": 13,
+    "n_users": 13,
+    "mean": 42.31,
+    "lo": 19.23,
+    "hi": 65.38,
+    "se": 12.07,
+    "reader_limited": true
+   },
+   "group:G5_UPDATE": {
+    "n": 5,
+    "n_users": 4,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "se": 0.0,
+    "reader_limited": false
+   },
+   "group:G6_CONTRA": {
+    "n": 6,
+    "n_users": 6,
+    "mean": 20.83,
+    "lo": 0.0,
+    "hi": 54.17,
+    "se": 14.95,
+    "reader_limited": true
+   },
+   "group:G7_AGG": {
+    "n": 8,
+    "n_users": 7,
+    "mean": 31.29,
+    "lo": 4.81,
+    "hi": 68.79,
+    "se": 16.95,
+    "reader_limited": true
+   },
+   "group:G8_READER": {
+    "n": 7,
+    "n_users": 5,
+    "mean": 42.86,
+    "lo": 11.11,
+    "hi": 83.33,
+    "se": 18.99,
+    "reader_limited": true
+   },
+   "group:G9_ABS": {
+    "n": 9,
+    "n_users": 9,
+    "mean": 22.22,
+    "lo": 0.0,
+    "hi": 55.56,
+    "se": 13.74,
+    "reader_limited": true
+   },
+   "group:NONE_S0_OK": {
+    "n": 55,
+    "n_users": 41,
+    "mean": 10.0,
+    "lo": 2.87,
+    "hi": 18.64,
+    "se": 3.98,
+    "reader_limited": false
+   }
+  },
+  "3_extraction": {
+   "XS-R0": {
+    "n": 30,
+    "n_users": 26,
+    "mean": 7.02,
+    "lo": -6.63,
+    "hi": 21.67,
+    "se": 7.2
+   },
+   "XL-XS": {
+    "n": 30,
+    "n_users": 26,
+    "mean": -4.46,
+    "lo": -17.7,
+    "hi": 7.99,
+    "se": 6.52
+   },
+   "worth_building": false
+  }
+ }
+}

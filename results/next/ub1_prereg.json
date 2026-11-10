@@ -1,0 +1,25 @@
+{
+ "experiment": "UB1 upper-bound ladder",
+ "frozen_utc": "2026-11-10T01:00:07Z",
+ "prereg_doc_sha256": "900291c2ed8818c20e312f701f1169cda9367c38cef5f8b95cf3506465f23461",
+ "new_answer_rows_at_freeze": 0,
+ "answers_read_before_freeze": false,
+ "file_sha256": {
+  "scripts/ub1_build.py": "46b6337d1e3e1343af29574c64b4169f64a5e4bc0a90d6a8571914e0ca591dff",
+  "scripts/ub1_run.py": "0e90897a0836e63cd3e6fddf5cfbc7dc628333116d7088c0de2bf18a7cba2858",
+  "scripts/ub1_prereg.py": "1d037cb657de0f85b31779b7c5b89f844aa8c4795a654d2243fa57c3e8ed456b",
+  "tam/ub1/common.py": "59c344b5f867cc83d20b32dafe35a7f9b70c332b45ddd9abe70784abc6f5a669",
+  "tam/ub1/extract.py": "1cb65714226019d0c4d9cc63246a5c5857875ba6bf8e4c5796342e6c6922c092",
+  "runs/ub1/subset.json": "9f063b9c813f00ae3fd737e6c31da7bf34238146ebf86a80d4f3f7bf181c475b",
+  "runs/ub1/build.json": "f7c7d6b499ed0126fdb6e0554c755714bc5c71dafefd34c04bffbbe9a9a44354",
+  "tam/tier1/prompts.py": "5019cbdf59bf33309ab693dff7aac87f8b83a160386d86db0cbd8aaac5c3fbe5",
+  "tam/tier1/judge.py": "470ec2bf4c21305898bf0e7f1ae059a850da35757e2a1f9db0fec2a22338047d",
+  "tam/tier1/reader.py": "26fd5b6cc32b3e6a8df1687e353d2155538f7c46ed2175a781dabedb6c538aec",
+  "tam/tier1/run.py": "43d7fb690fe817dc68b08f4846e9b1dab7678c1d13a1f4e27d53cc0d6f9c8d96",
+  "var/ub1/items/R1.jsonl": "9e00d0af86e7d32b401abfd7ebc0905678ff58d23daedb3e5ee74cc1672780e7",
+  "var/ub1/items/R2.jsonl": "30aca61bff0c6805b0062ce63bc4e4cdde358c763875143faf316c0452406d9f",
+  "var/ub1/items/R3.jsonl": "d7c94003a82bafc1557c3efb5b8e0235c6dc2e7b82ae0268b69250b21bc11387",
+  "var/ub1/items/R4.jsonl": "bb0160607a21a19aa945e6eb9bb3db613feae4fa60a864e5b9cfe44168e9fce8",
+  "var/ub1/items/R5.jsonl": "c325f96918aff616eb560e97a3d0b3b3984c402827eb7f93f33b4f6f22e46512"
+ }
+}

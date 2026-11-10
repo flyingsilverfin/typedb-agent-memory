@@ -1,0 +1,50 @@
+{
+ "R1": {
+  "compute_s": 1527.3,
+  "wall_s": 1534.2,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "R2": {
+  "compute_s": 713.2,
+  "wall_s": 716.2,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "R3": {
+  "compute_s": 802.3,
+  "wall_s": 813.3,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "R4": {
+  "compute_s": 804.6,
+  "wall_s": 808.5,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "R5": {
+  "compute_s": 2608.9,
+  "wall_s": 2615.4,
+  "rows": 136,
+  "error_rows": 0
+ },
+ "X-local-extraction": {
+  "compute_s": 1097.8,
+  "wall_s": 1101.8,
+  "rows": 30,
+  "error_rows": 0
+ },
+ "XS": {
+  "compute_s": 497.0,
+  "wall_s": 568.8,
+  "rows": 30,
+  "error_rows": 0
+ },
+ "XL": {
+  "compute_s": 486.1,
+  "wall_s": 557.5,
+  "rows": 30,
+  "error_rows": 0
+ }
+}

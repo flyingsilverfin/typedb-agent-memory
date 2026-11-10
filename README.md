@@ -263,6 +263,15 @@ failures from real search results, and the gate never reached 90% precision. Eve
 candidate pairs would cap near 52%; pairs of two dated sentences were right 87% of the time but cover only a fifth of
 the questions. Computed date answers need model-based event extraction. See [docs/DG2.md](docs/DG2.md).
 
+**Upper-bound ladder (UB1, 10 November): noise in the folder is the biggest loss on BEAM.** The same local reader
+answered the dress rehearsal's 136 questions from progressively better folders. Today's folder 45.3; only the gold
+evidence messages 62.5 (+17.2, +9.7 to +24.6), almost all on BEAM (+34.1 on 100K, +25.6 on 1M), although today's
+folder already holds most of that evidence; cutting evidence to two sentences per message 57.1 (-5.4); a sorted
+timeline with day numbers and resolved dates 60.9 (+3.8 overall, +14.0 on LoCoMo); adding a table of day gaps 60.4
+(no gain, so the rule-safe timeline is enough); the gold answer as a note 86.1 (the reader and judge lose about 14
+points even then). Extracting dated events from today's top 20 with a strong model gave +7.0 (-6.6 to +21.7), short
+of its +8 bar, and below the oracle timeline. Local stand-ins, 136 questions. See [docs/UB1.md](docs/UB1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37
