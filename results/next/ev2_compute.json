@@ -1,0 +1,23 @@
+{
+ "S1": {
+  "compute_s": 4027.6,
+  "stall_s": 0.0,
+  "wall_s": 4043.1,
+  "rows": 92,
+  "error_rows": 0
+ },
+ "EVS": {
+  "compute_s": 4279.6,
+  "stall_s": 0.0,
+  "wall_s": 4290.2,
+  "rows": 92,
+  "error_rows": 0
+ },
+ "EVL": {
+  "compute_s": 3894.3,
+  "stall_s": 0.0,
+  "wall_s": 3906.9,
+  "rows": 92,
+  "error_rows": 0
+ }
+}

@@ -90,6 +90,9 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/ev1_compute.json`
 - `next/ev1_metrics.json`
 - `next/ev1_prereg.json`
+- `next/ev2_compute.json`
+- `next/ev2_metrics.json`
+- `next/ev2_prereg.json`
 - `next/fv2_answers.json`
 - `next/fv2_audit_counts.json`
 - `next/fv2_detect_test.json`
@@ -147,6 +150,8 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/vg1_compute.json`
 - `next/vg1_metrics.json`
 - `next/vg1_prereg.json`
+- `next/vg2_metrics.json`
+- `next/vg2_prereg.json`
 - `night/n1_lex_report.md`
 - `night/n1_lex_report_b1.md`
 - `night/n1_lex_report_beam.md`

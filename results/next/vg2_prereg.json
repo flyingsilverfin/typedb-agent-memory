@@ -1,0 +1,21 @@
+{
+ "design_sha256": "519cbd465047d40f705186e04a6cceedfd1a61fd0152c95a00398d6c63eac84f",
+ "frozen_utc": "2026-11-11T03:10:09Z",
+ "files": {
+  "runs/vg2/sample.json": "b64e94a380985f7421974ba547087d32d560f7baba7e6882448270e996029ed7",
+  "scripts/vg2_capture.py": "bb33081a12da28398b2bffc2d7fac27bd4b928f82afb25f9958df46ab9e5c4e6",
+  "scripts/vg2_items.py": "1722222ef1866f21734911d0bc5cc85efa7fe34ce0848f46079841149775def1",
+  "scripts/vg2_prereg.py": "b7a529a567e376083d6ab19bce3c57a1dc24958869af2aeff5e3bf8c22bfd552",
+  "scripts/vg2_run.py": "f7799470b6a48b02f72a1d5fdfdf552512ac2c853f35ec429cddc3d60d853a80",
+  "scripts/vg2_sample.py": "2903d6a3e4f0668171abfea918e7acb2b461366009c497a7a7ab2b8abaaf4d55",
+  "tam/ev1/lib.py": "60402f32c641638732901608c84a29997573f0bf7560b0e8301c638d76762ca4",
+  "tam/night5/common.py": "031f8e4962444093acfe122aa1e95cc71ca6f4efee93476e6517e449f00b2ea1",
+  "tam/vg1/lib.py": "63edcc9dc187bf0aca445003e78bdd7ff5d78f90b1104c008b2c0842889dbd35",
+  "tam/vg2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tam/vg2/lib.py": "f9b3642c40f436b49fbf3e2870ad5ce48096c10fa4473a3a29819f80761f9532"
+ },
+ "caps_s": {
+  "main": 13000,
+  "big": 4000
+ }
+}

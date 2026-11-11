@@ -1,0 +1,18 @@
+{
+ "design_sha256": "0b067faf83170a07ce94998ab0c63291d65c62423524fe504e97fe7747ee5590",
+ "frozen_utc": "2026-11-11T07:57:46Z",
+ "files": {
+  "runs/ev2/sample.json": "56b56b10bf88f94783c5a7dc72f130edfaf6b2bfa45b27bd3fa882e59c324ce2",
+  "scripts/ev2_analyse.py": "60af7064e6556f7042081a8f69a5551640868ef47b760b6536e1c53147d43030",
+  "scripts/ev2_items.py": "6ac7cf3d116278545eeedec1ddfe238b6bd306ab33e758756c822fffe491e828",
+  "scripts/ev2_run.py": "53076a47a948d578efe5da9d4e235813a83e1f3f985bb61cf3229200a6a611d7",
+  "scripts/ev2_sample.py": "be0a22aa260b0925cd0fd1802df91955d0d4997895b6e3e43e668a94b609a6db",
+  "tam/ev1/lib.py": "60402f32c641638732901608c84a29997573f0bf7560b0e8301c638d76762ca4",
+  "tam/ev2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tam/night5/common.py": "031f8e4962444093acfe122aa1e95cc71ca6f4efee93476e6517e449f00b2ea1",
+  "tam/vg1/lib.py": "63edcc9dc187bf0aca445003e78bdd7ff5d78f90b1104c008b2c0842889dbd35"
+ },
+ "caps_s": {
+  "main": 12000
+ }
+}

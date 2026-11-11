@@ -310,6 +310,16 @@ find the other side of an update. See [docs/KR1.md](docs/KR1.md).
   model, 83.3% with the local one), but only 17 target questions finished: -3.4 (-30.2 to +22.5). See
   [docs/EV1.md](docs/EV1.md).
 
+**NIGHT5 (11 November): the version-groups gain did not confirm at size.** Fresh questions, local stand-ins,
+pre-registered, 8.1 h, Fable-reviewed.
+* **Version groups (VG2): +6.65 on 109 update and contradiction questions** (+0.61 to +12.62; bar +8), controls +0.86
+  (-5.20 to +6.85; bar lower bound above -5). The gain sits in BEAM knowledge-update (+13.7, 0.0 to +27.2, 31
+  questions); contradictions +2.6 and LongMemEval knowledge-update +5.1 are unresolved. Gating blocks to change-type
+  questions gave the same target gain. VG1's +13.3 was a small-sample overestimate. Not shipped. See
+  [docs/VG2.md](docs/VG2.md).
+* **Event timelines (EV2): no effect.** On 65 temporal and ordering questions: strong-model events -1.5 (-10.5 to
+  +7.8), local-model events -5.3 (-12.9 to +2.3). See [docs/EV2.md](docs/EV2.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

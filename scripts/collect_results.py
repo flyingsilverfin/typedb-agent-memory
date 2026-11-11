@@ -272,7 +272,7 @@ def main() -> int:
     for name in ("prereg.json", "results.json", "edge_quality.json"):
         p = OUT / "next" / ("kr1_" + name)
         note(copy(RUNS / "kr1" / name, p), p)
-    for exp in ("rr1", "vg1", "ev1"):
+    for exp in ("rr1", "vg1", "ev1", "vg2", "ev2"):
         for name in ("prereg.json", "metrics.json", "compute.json"):
             p = OUT / "next" / (exp + "_" + name)
             note(copy(RUNS / exp / name, p), p)
