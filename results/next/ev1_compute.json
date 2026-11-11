@@ -1,0 +1,26 @@
+{
+ "extract-L": {
+  "compute_s": 826.4,
+  "wall_s": 830.7,
+  "rows": 1520,
+  "error_rows": 0
+ },
+ "S1": {
+  "compute_s": 914.2,
+  "wall_s": 953.3,
+  "rows": 24,
+  "error_rows": 0
+ },
+ "EVS": {
+  "compute_s": 9520.5,
+  "wall_s": 10034.5,
+  "rows": 24,
+  "error_rows": 0
+ },
+ "EVL": {
+  "compute_s": 4781.5,
+  "wall_s": 6421.6,
+  "rows": 24,
+  "error_rows": 0
+ }
+}

@@ -272,6 +272,10 @@ def main() -> int:
     for name in ("prereg.json", "results.json", "edge_quality.json"):
         p = OUT / "next" / ("kr1_" + name)
         note(copy(RUNS / "kr1" / name, p), p)
+    for exp in ("rr1", "vg1", "ev1"):
+        for name in ("prereg.json", "metrics.json", "compute.json"):
+            p = OUT / "next" / (exp + "_" + name)
+            note(copy(RUNS / exp / name, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

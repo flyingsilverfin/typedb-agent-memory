@@ -1,0 +1,14 @@
+{
+ "S1": {
+  "compute_s": 2411.5,
+  "wall_s": 2420.4,
+  "rows": 42,
+  "error_rows": 0
+ },
+ "RR1a90": {
+  "compute_s": 2170.8,
+  "wall_s": 2175.4,
+  "rows": 42,
+  "error_rows": 0
+ }
+}

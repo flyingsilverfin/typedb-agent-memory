@@ -1,0 +1,8 @@
+# NIGHT4 handoff (updated after each experiment)
+
+* Started 2026-11-10 16:15 UTC. Budget about 7 h Mac compute, cap 9 h. Shared code: tam/night4/{common,stats}.py (changed-prompt runner: a question whose prompt equals S1 is not run and counts as exact 0; shared cache var/night4/llm_calls.sqlite). Reader budget LoCoMo 24000 / others 12000 (cost). Own TypeDB copy var/night3 (serve.sh), service on 8330 was left running for captures: stop it (`bash var/night3/serve.sh stop; bash var/night3/serve.sh typedb-stop`) at the end.
+* **RR1 DONE**: DIRECTIONAL by rule, plainly a small effect: BEAM +2.4 [+0.1,+5.5], LoCoMo+LME 0.0 [-4.1,+4.3]. Duplicates 0.9% of read-folder tokens at 0.90 (4.6% at 0.85), so one arm (a@0.90) run. Compute 4,582 s. docs/RR1.md, runs/rr1/metrics.json.
+* **VG1 DONE**: WIN by rule (VG and VGC identical on targets): targets +13.3 [+4.2,+24.4] n 45; BEAM +8.6 [0,19.9]; LME +30 (n 10); controls -1.3 [-10.1,+8.3] n 33 (harm not excluded). Compute 11,344 s incl. two stalled Ollama calls (3,174 s); cap amended 8,000 to 11,200 before reading answers (docs/VG1.md). Fable review pending.
+* **EV1 DONE**: NO EFFECT by rule, unresolved (n 17 targets, 24 of 95 questions): EV-S -3.4 [-30.2,+22.5], EV-L -0.3 [-17.5,+17.8], EV-L minus EV-S +3.1; extraction quality S 86.7% good vs L 83.3% (blind n 60 each). Compute counter 16,043 s of which 12,068 s are stalled Ollama calls (machine slept). docs/EV1.md.
+* Compute totals: counter RR1 4,582 + VG1 11,344 + EV1 16,043 = 31.7 h-equivalent 8.8 h; stalled calls 15,244 s; real about 16.5k s (4.6 h).
+* Fable review of VG1 done: WIN stands, text corrections appended to docs/VG1.md. TypeDB and service stopped.

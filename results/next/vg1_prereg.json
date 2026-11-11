@@ -1,0 +1,20 @@
+{
+ "experiment": "vg1",
+ "frozen_utc": "2026-11-10T16:44:12Z",
+ "prereg_doc_sha256": "53c02651be6288007fd0475dbe1bf6851b8f3d3315c64a6539a03d83c4149766",
+ "answer_rows_at_freeze": 0,
+ "file_sha256": {
+  "tam/night4/common.py": "31a648c7b8ae2d2e9f4a259194728f15049391b245cdda163b7b243d0208dd70",
+  "tam/night4/stats.py": "8f4aee6579d2e66b825bee7b1bdac3857ba517e2b957dc6fae8f10727d4b1fea",
+  "tam/vg1/lib.py": "63edcc9dc187bf0aca445003e78bdd7ff5d78f90b1104c008b2c0842889dbd35",
+  "scripts/vg1_items.py": "980b091d123d6123007335a2f1c0b2d97e901a0f77892f8a5a2b610a580a7202",
+  "scripts/vg1_sample.py": "e4cf72ce2dcad57e9f47d98320c1a28daac0d97ded9182b4f3368b4bc5aa206d",
+  "scripts/vg1_run.py": "72f65e2691ef196f5b2f9b0c35d642f695ca5e3b690f5af3c713a488db666a46",
+  "scripts/vg1_analyse.py": "6d9cb668cdc18cc515352db1ce85cbe4d3c9999983cbd03625de631ab863b321",
+  "var/vg1/VG.jsonl": "35461b8f650a5c8e0ca26242a4c6c677997bd405eae3dad0bf338e0850952c15",
+  "var/vg1/VGC.jsonl": "08cc5fea7149b7139ee90ef7bc9edf83e45203e9ba3d73b2cd529c24d8550316",
+  "var/vg1/S1.jsonl": "5b06113d7d318e8a03de7b5f3561e63145c313c82ad3a3dcdf5baf9f1e722734",
+  "runs/vg1/diag.json": "95694573c5283dfecb14a25287b83b8f0a15ba35cef4f1756ae2a9f654505270",
+  "runs/vg1/sample.json": "3cb976941225263ccdbb4454d893bf0c783fb2bc178516b4f2def43f2c658654"
+ }
+}

@@ -1,0 +1,264 @@
+{
+ "n": {
+  "targets": 17,
+  "controls": 7,
+  "targets_locomo_refined": 10,
+  "targets_longmemeval_s": 0,
+  "targets_beam_100k": 7,
+  "targets_in_dr1": 11
+ },
+ "contrasts": {
+  "EVS": {
+   "targets": {
+    "n": 17,
+    "n_users": 13,
+    "mean": -3.36,
+    "lo": -30.16,
+    "hi": 22.46,
+    "n_changed_run": 17,
+    "n_changed_unfinished": 0
+   },
+   "controls": {
+    "n": 7,
+    "n_users": 6,
+    "mean": -14.29,
+    "lo": -50.0,
+    "hi": 0.0,
+    "n_changed_run": 7,
+    "n_changed_unfinished": 0
+   },
+   "targets_locomo_refined": {
+    "n": 10,
+    "n_users": 8,
+    "mean": -10.0,
+    "lo": -50.0,
+    "hi": 33.33,
+    "n_changed_run": 10,
+    "n_changed_unfinished": 0
+   },
+   "targets_longmemeval_s": {
+    "n": 0,
+    "n_users": 0,
+    "mean": null,
+    "lo": null,
+    "hi": null,
+    "n_changed_run": 0,
+    "n_changed_unfinished": 0
+   },
+   "targets_beam_100k": {
+    "n": 7,
+    "n_users": 5,
+    "mean": 6.13,
+    "lo": -10.77,
+    "hi": 32.8,
+    "n_changed_run": 7,
+    "n_changed_unfinished": 0
+   },
+   "targets_in_dr1": {
+    "n": 11,
+    "n_users": 10,
+    "mean": -2.95,
+    "lo": -29.26,
+    "hi": 24.11,
+    "n_changed_run": 11,
+    "n_changed_unfinished": 0
+   }
+  },
+  "EVL": {
+   "targets": {
+    "n": 17,
+    "n_users": 13,
+    "mean": -0.26,
+    "lo": -17.45,
+    "hi": 17.83,
+    "n_changed_run": 17,
+    "n_changed_unfinished": 0
+   },
+   "controls": {
+    "n": 7,
+    "n_users": 6,
+    "mean": 0.0,
+    "lo": -42.86,
+    "hi": 42.86,
+    "n_changed_run": 7,
+    "n_changed_unfinished": 0
+   },
+   "targets_locomo_refined": {
+    "n": 10,
+    "n_users": 8,
+    "mean": 0.0,
+    "lo": -25.0,
+    "hi": 33.33,
+    "n_changed_run": 10,
+    "n_changed_unfinished": 0
+   },
+   "targets_longmemeval_s": {
+    "n": 0,
+    "n_users": 0,
+    "mean": null,
+    "lo": null,
+    "hi": null,
+    "n_changed_run": 0,
+    "n_changed_unfinished": 0
+   },
+   "targets_beam_100k": {
+    "n": 7,
+    "n_users": 5,
+    "mean": -0.62,
+    "lo": -23.15,
+    "hi": 11.36,
+    "n_changed_run": 7,
+    "n_changed_unfinished": 0
+   },
+   "targets_in_dr1": {
+    "n": 11,
+    "n_users": 10,
+    "mean": 0.06,
+    "lo": -28.36,
+    "hi": 28.24,
+    "n_changed_run": 11,
+    "n_changed_unfinished": 0
+   }
+  }
+ },
+ "labels": {
+  "EVS": "NO EFFECT",
+  "EVL": "NO EFFECT"
+ },
+ "EVL-EVS": {
+  "targets": {
+   "n": 17,
+   "n_users": 13,
+   "mean": 3.1,
+   "lo": -12.62,
+   "hi": 16.61,
+   "n_changed_run": 17,
+   "n_changed_unfinished": 0
+  },
+  "controls": {
+   "n": 7,
+   "n_users": 6,
+   "mean": 14.29,
+   "lo": 0.0,
+   "hi": 50.0,
+   "n_changed_run": 7,
+   "n_changed_unfinished": 0
+  },
+  "targets_locomo_refined": {
+   "n": 10,
+   "n_users": 8,
+   "mean": 10.0,
+   "lo": 0.0,
+   "hi": 27.27,
+   "n_changed_run": 10,
+   "n_changed_unfinished": 0
+  },
+  "targets_longmemeval_s": {
+   "n": 0,
+   "n_users": 0,
+   "mean": null,
+   "lo": null,
+   "hi": null,
+   "n_changed_run": 0,
+   "n_changed_unfinished": 0
+  },
+  "targets_beam_100k": {
+   "n": 7,
+   "n_users": 5,
+   "mean": -6.76,
+   "lo": -37.86,
+   "hi": 11.91,
+   "n_changed_run": 7,
+   "n_changed_unfinished": 0
+  },
+  "targets_in_dr1": {
+   "n": 11,
+   "n_users": 10,
+   "mean": 3.02,
+   "lo": -4.45,
+   "hi": 13.64,
+   "n_changed_run": 11,
+   "n_changed_unfinished": 0
+  }
+ },
+ "r3_reference": {
+  "n": 11,
+  "S1": 54.18,
+  "EVS": 51.23,
+  "EVL": 54.25,
+  "UB1_R3": 46.4
+ },
+ "compute": {
+  "extract-L": {
+   "compute_s": 826.4,
+   "wall_s": 830.7,
+   "rows": 1520,
+   "error_rows": 0
+  },
+  "S1": {
+   "compute_s": 914.2,
+   "wall_s": 953.3,
+   "rows": 24,
+   "error_rows": 0
+  },
+  "EVS": {
+   "compute_s": 9520.5,
+   "wall_s": 10034.5,
+   "rows": 24,
+   "error_rows": 0
+  },
+  "EVL": {
+   "compute_s": 4781.5,
+   "wall_s": 6421.6,
+   "rows": 24,
+   "error_rows": 0
+  }
+ },
+ "events": {
+  "mentions": 1520,
+  "S": {
+   "events": 1385,
+   "none_or_empty": 135,
+   "by_dataset": {
+    "locomo_refined": 473,
+    "longmemeval_s": 280,
+    "beam_100k": 632
+   }
+  },
+  "L": {
+   "events": 1494,
+   "none_or_empty": 26,
+   "by_dataset": {
+    "locomo_refined": 479,
+    "longmemeval_s": 375,
+    "beam_100k": 640
+   }
+  },
+  "agreement": {
+   "none_agree_share": 0.9138,
+   "both_event": 1374,
+   "S_only_event": 11,
+   "L_only_event": 120,
+   "both_none": 15,
+   "cos_mean": 0.8289,
+   "share_cos_ge_0.8": 0.6703,
+   "share_cos_ge_0.7": 0.8515
+  }
+ },
+ "blind": {
+  "S": {
+   "good": 52,
+   "partial": 7,
+   "wrong": 1,
+   "n": 60,
+   "good_share": 0.867
+  },
+  "L": {
+   "good": 50,
+   "partial": 7,
+   "wrong": 3,
+   "n": 60,
+   "good_share": 0.833
+  }
+ }
+}

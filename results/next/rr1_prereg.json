@@ -1,0 +1,18 @@
+{
+ "experiment": "rr1",
+ "frozen_utc": "2026-11-10T16:35:16Z",
+ "prereg_doc_sha256": "915d73ff5c179fe5c732be8f79c1a373cbd3f979736550b7f497663f12d0226a",
+ "answer_rows_at_freeze": 0,
+ "file_sha256": {
+  "tam/night4/common.py": "31a648c7b8ae2d2e9f4a259194728f15049391b245cdda163b7b243d0208dd70",
+  "tam/night4/stats.py": "8f4aee6579d2e66b825bee7b1bdac3857ba517e2b957dc6fae8f10727d4b1fea",
+  "tam/rr1/lib.py": "9b2078eafdf5243e8fa2d081b4e8c810a11e58c7551a58a9ee4cfd94698c2cdd",
+  "scripts/rr1_items.py": "cc2b8d85680b30eb52e19ee78cffc4f1a213ee92d0148cd961328e754a898702",
+  "scripts/rr1_run.py": "c43f4ddcc45a1477a412d7a2c6b7561999a898849a7145bee53fd5c4683caa7b",
+  "scripts/rr1_analyse.py": "3e98c68c0cc586b08490279e31b5d17bd0af52d36d6038f2ecc2a1dfbc8077dd",
+  "var/rr1/items/RR1a90.jsonl": "4d85b3958730ec95fef9e964da29cc2ffaa6d3c85b34dfed138d3f213732e9df",
+  "var/dr1/items/DATES.jsonl": "0e95053122a5e6a4437bdfc69c353665aa1df90514a8de8f0badbb3a5a891b54",
+  "runs/rr1/diag.json": "0b38865979fd6d93fd2aaef11deeee67dbd0b7a6d4d6423728dad0a8abb3e936",
+  "runs/rr1/offline.json": "d133476c17dcf742c33797353cd76229b77b5040310d20e7c7910314128bfb32"
+ }
+}

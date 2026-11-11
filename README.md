@@ -298,6 +298,18 @@ reached MRR 0.544 against 0.600 for T1's tag blend; embedding keys with their co
 keys, and of 60 blind-judged edges 3% were the same attribute, 75% related and 22% unrelated, so the edges cannot
 find the other side of an update. See [docs/KR1.md](docs/KR1.md).
 
+**NIGHT4 (10-11 November): version groups are the first large effect from structure.** Local stand-ins, pre-registered.
+* **Version groups (VG1): +13.3 on update and contradiction questions** (+4.2 to +24.4, 45 questions; BEAM +8.6, 0.0 to
+  +19.9; LongMemEval knowledge-update +30 on 10). At Search time only, sentences in the top 30 that speak to the same
+  thing as the question are shown first as "statements about this over time", newest marked; nothing is removed.
+  Controls -1.3 (-10.1 to +8.3), so harm is not excluded. The gain rests on 6 questions flipping to right and none to
+  wrong; the Fable review reproduced it. Needs a larger fresh sample before it ships. See [docs/VG1.md](docs/VG1.md).
+* **Redundancy removal (RR1): small.** Near-duplicates are under 5% of the folder's tokens; BEAM +2.4 (+0.1 to +5.5).
+  See [docs/RR1.md](docs/RR1.md).
+* **Date-anchored event extraction (EV1): unresolved.** Extraction quality is good (86.7% of events good with a strong
+  model, 83.3% with the local one), but only 17 target questions finished: -3.4 (-30.2 to +22.5). See
+  [docs/EV1.md](docs/EV1.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37
