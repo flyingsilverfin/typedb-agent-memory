@@ -223,6 +223,16 @@ scan), and checked per user over all timestamps. The assembler counts the annota
 (rung, the prior's baseline prefix and cap, the pack), so the list still fits `TAM_ANSWER_BUDGET` as the reader sees it.
 Ids, scores and times are unchanged. With the pack on, the pack comes first and the annotation is counted inside it.
 
+**Version groups (DR2, `TAM_VERSION_GROUPS`, default off).** `fit` assembly only. After assembly and date annotation, the user's own sentences (25 to 400
+characters) of the first 30 items are embedded with the service's embedder (one vector per distinct sentence, kept in a 200,000-entry LRU, so a
+repeated Search embeds nothing), sentences whose cosine to the query is at least 0.55 are linked when H (half IDF-weighted word overlap, half
+cosine) is at least 0.30, and every linked group with at least two distinct UTC dates becomes one block (at most 3 blocks of 6 sentences, best
+first, date order, the last marked `(latest)`). Blocks come first, then the notices, then the list; the block items' `id` is `vg_` plus the
+message ids, joined by `+` (so the owner endpoint, the isolation check and the hidden-message check see every message a block holds). Only
+messages the Search itself fetched for the returned items are used; they are already free of hidden messages and cut of hidden spans, and a
+block naming a hidden or foreign message raises instead of being served. If the embedder fails the list is served without blocks
+(`search_vg_errors`). Counters: `search_version_groups`; request log fields `vg` and `vg_ms`.
+
 **`msg`** fetches content and time for the best `top_k + 16` fused ids (`fetch_messages`, the same post-filter) and
 returns at most `top_k` single messages.
 
@@ -247,6 +257,7 @@ rung chosen (`rung`), the list's `tokens`, and the number of `windows`; `/admin/
 | `TAM_USERTURN_W` / `TAM_USERTURN_CAP` | by budget | the prior's RRF weight and new-message cap; default is the offline arm's cross-fitted choice for `TAM_ANSWER_BUDGET` (docs/S0.md) |
 | `TAM_TAIL_PACK` | off | fill the unused part of the reader's budget with the next-ranked candidates, in the last item (R2 P-pack, docs/SH1.md). Needs the prior's path (`TAM_USERTURN` on, `fit`, keyword weight 0); otherwise inactive. `1`/`on`/`true`/`yes` turns it on |
 | `TAM_DATES` | on | write resolved dates after relative time expressions in the returned items, relative rules only, counted in the assembler's budget (DT1, docs/SH1.md). `fit` assembly; ignored under `msg`. `1`/`on`/`true`/`yes` turns it on |
+| `TAM_VERSION_GROUPS` | off | `off` / `on` / `gated` (`0`/`1` also read). Return the user's statements about the same thing at different dates as up to three leading items `vg_<message_id>+<message_id>...` ("Statements about this over time: [date] ... (latest)"), built from the first 30 items after assembly and date annotation (VG1/VG2, docs/DR2.md). `gated`: a block only if the question has a cue word (current, now, still, change, ...) or the block's statements differ. Nothing is removed from the folder; the tail items that no longer fit `TAM_ANSWER_BUDGET` (the blocks are counted in it) or `top_k` are dropped whole. `fit` assembly only; ignored under `msg`. Off is the Search without it, byte for byte |
 
 `TAM_ASSEMBLY=msg` alone reproduces the Stage 1 soak's Search. The startup report (`/admin/metrics`) carries the
 effective Search configuration under `startup.search`.

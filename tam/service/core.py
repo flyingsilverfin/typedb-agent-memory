@@ -39,6 +39,7 @@ import numpy as np
 
 from tam import config
 from tam.schema import define_schema, has_schema
+from tam.service import vg as VG            # DR2 (docs/DR2.md): version-group blocks, behind TAM_VERSION_GROUPS
 from tam.service import dates as DT           # SH1 (docs/SH1.md): resolved relative dates, behind TAM_DATES
 from tam.service import prior as P
 from tam.service import queries as Q
@@ -182,6 +183,8 @@ class ServiceConfig:
     # counting the added tokens (fit assembly).
     tail_pack: bool = field(default_factory=lambda: _env_onoff("TAM_TAIL_PACK", False))
     dates: bool = field(default_factory=lambda: _env_onoff("TAM_DATES", True))
+    # DR2 (docs/DR2.md): version groups, off | on | gated, default off (off = the Search without them, byte for byte)
+    version_groups: str = field(default_factory=lambda: VG.mode_from_env(os.environ.get("TAM_VERSION_GROUPS", "")))
     # D1 deletion (docs/D1.md): detect forget / withhold / undo requests at Add time, record them in TypeDB, and make
     # every Search path skip what they hide. Off = the Stage 2 service exactly (no extension, no detector).
     forget: bool = field(default_factory=lambda: _env_onoff("TAM_FORGET", True))
@@ -232,8 +235,18 @@ class ServiceConfig:
         """The annotation is counted by the fit assembler's rungs; the single-message assembly ignores the flag."""
         return self.dates and self.assembly == "fit"
 
+    @property
+    def vg_active(self) -> bool:
+        """Blocks are built from the fit assembler's items; the single-message assembly ignores the flag."""
+        return self.version_groups != "off" and self.assembly == "fit"
+
+    def vg_config(self) -> dict[str, Any]:
+        return {"mode": self.version_groups, "active": self.vg_active}
+
     def check_search(self) -> None:
         """Raise ValueError on a Search configuration the service cannot serve as documented."""
+        if self.version_groups not in VG.MODES:
+            raise ValueError("TAM_VERSION_GROUPS must be one of %s, not %r" % (VG.MODES, self.version_groups))
         if self.assembly not in ASSEMBLIES:
             raise ValueError("TAM_ASSEMBLY must be one of %s, not %r" % (ASSEMBLIES, self.assembly))
         if not (math.isfinite(self.kw_weight) and self.kw_weight >= 0):
@@ -542,6 +555,7 @@ class MemoryService:
         self._next_seq: OrderedDict[str, int] = OrderedDict()  # per-user next seq, valid after our own commits
         self.tok: Optional[TokenCounter] = None     # fit assembly: o200k_base counts, loaded at start
         self.anchors = DT.AnchorTracker()           # SH1: per user, are all timestamps 16:00:00 UTC (date-only source)
+        self.vg_cache = VG.SentenceCache(lambda texts: self._embed(list(texts)))   # DR2: sentence vectors for the blocks
         self._dated_tokens: dict = {}               # SH1: annotated token counts by (shifted, item key)
 
     # -------------------------------------------------------------------------------------------- lifecycle
@@ -580,7 +594,7 @@ class MemoryService:
         info: dict[str, Any] = {"database": name, "created_schema": created, "templates": check,
                                 "search": self.cfg.search_config(), "forget": self.cfg.forget_config(),
                 "userturn": self.cfg.userturn_config(), "tail_pack": self.cfg.tail_pack_config(),
-                "dates": self.cfg.dates_config()}
+                "dates": self.cfg.dates_config(), "version_groups": self.cfg.vg_config()}
         info["sidecar"] = self._reconcile_sidecar()
         info["seconds"] = round(time.time() - t0, 2)
         self.startup = info
@@ -957,6 +971,7 @@ class MemoryService:
         t0 = time.perf_counter()
         qv = self._embed([truncate_tokens(req.query, cfg.max_query_tokens) or " "], query=True)
         info["embed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        req._qv = qv[0]   # type: ignore[attr-defined]  # the version groups score sentences against the query vector
         vis = _Vis()
         active: list[FS.Active] = []
         if cfg.forget:
@@ -1234,10 +1249,15 @@ class MemoryService:
         if not res.fits:
             self.metrics.inc("search_over_budget")
         out_items = self._dated(res.items, ann, info)
-        data = [it.reply() for it in notices + out_items]
+        mem_rows = {m.mid: m for m in members.values()} if cfg.vg_active else {}
+        blocks, out_items = self._version_groups(req, vis, notices, out_items, budget, top_k,
+                                                 lambda it: self._item_members(it, layouts, index, where),
+                                                 mem_rows, mine, info)
+        data = [it.reply() for it in blocks + notices + out_items]
         if cfg.admin and req.debug:   # admin harness only: the internal message ids of every item
-            for d, it in zip(data, notices + out_items):
-                d["_members"] = [] if it.id.startswith("ntc_") else self._item_members(it, layouts, index, where)
+            for d, it in zip(data, blocks + notices + out_items):
+                d["_members"] = VG.parse_vg_id(it.id) if it.id.startswith(VG.VG_PREFIX) else (
+                    [] if it.id.startswith("ntc_") else self._item_members(it, layouts, index, where))
         return {"data": data}
 
     def _search_fit_userturn(self, req: SearchRequest, fused: list[tuple[str, float]], info: dict,
@@ -1328,10 +1348,14 @@ class MemoryService:
         if not res.fits:
             self.metrics.inc("search_over_budget")
         out_items = self._dated(res.items, ann, info)
-        data = [it.reply() for it in notices + out_items]
+        mem_rows = {r.mid: r for r in known.values()} if cfg.vg_active else {}
+        blocks, out_items = self._version_groups(req, vis, notices, out_items, budget, top_k, item_mids, mem_rows,
+                                                 mine, info)
+        data = [it.reply() for it in blocks + notices + out_items]
         if cfg.admin and req.debug:   # admin harness only: the internal message ids of every item
-            for d, it in zip(data, notices + out_items):
-                d["_members"] = [] if it.id.startswith("ntc_") else item_mids(it)
+            for d, it in zip(data, blocks + notices + out_items):
+                d["_members"] = VG.parse_vg_id(it.id) if it.id.startswith(VG.VG_PREFIX) else (
+                    [] if it.id.startswith("ntc_") else item_mids(it))
         return {"data": data}
 
     # ------------------------------------------------------------------------------------------- Search: dates (SH1)
@@ -1343,6 +1367,47 @@ class MemoryService:
             return None, self.tok
         ann = DT.Annotator(self._shifted(uid, info))
         return ann, DT.AnnotatedCounter(self.tok, ann, self._dated_tokens)
+
+    # ------------------------------------------------------------------------------------------- Search: version groups
+    def _version_groups(self, req: SearchRequest, vis: "_Vis", notices: list[OutItem], items: list[OutItem], budget: int,
+                        top_k: int, item_mids: Any, rows: dict, owned: set, info: dict) -> tuple[list[OutItem], list[OutItem]]:
+        """(blocks, items) for TAM_VERSION_GROUPS: the blocks in front, then the list with the tail items that no longer
+        fit the budget (or `top_k`) dropped whole. Built only from the rows this Search fetched (already free of hidden
+        messages and cut of hidden spans). A failure here (the embedder) serves the list without blocks."""
+        cfg = self.cfg
+        if not cfg.vg_active:
+            return [], items
+        t0 = time.perf_counter()
+        try:
+            blocks, st = VG.build_blocks(cfg.version_groups, items, item_mids, rows.get, req.query,
+                                         getattr(req, "_qv"), self.vg_cache)
+        except Exception as e:  # noqa: BLE001
+            self.metrics.inc("search_vg_errors")
+            log.warning("version groups skipped for %s: %s", user_ref(req.user_id), type(e).__name__)
+            return [], items
+        info["vg_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        info["vg"] = {"blocks": len(blocks), "sentences": st["sentences"]}
+        if not blocks:
+            return [], items
+        # the guarantee: a block names only messages this Search holds, none of them hidden, all of this user's
+        for b in blocks:
+            for mid in VG.parse_vg_id(b.id):
+                if mid not in owned or mid in vis.hidden:
+                    raise ServiceError("a version-group block of %s holds a message outside what the Search may return"
+                                       % user_ref(req.user_id))
+        cost = lambda it: self.tok.count_text(it.content) + cfg.framing_tokens   # noqa: E731
+        room, keep, used = max(1, budget), 0, 0
+        for b in blocks:
+            used += cost(b)
+        for it in items:
+            c = cost(it)
+            if used + c > room or len(blocks) + keep + 1 > max(1, top_k):
+                break
+            used += c
+            keep += 1
+        info["vg"]["dropped"] = len(items) - keep
+        self.metrics.inc("search_version_groups")
+        return blocks, items[:keep]
 
     def _shifted(self, uid: str, info: dict) -> bool:
         """Are all of the user's timestamps exactly 16:00:00 UTC (a date-only source read at UTC+8)? Scanned once per

@@ -1,0 +1,55 @@
+{
+ "flag_off_identical": {
+  "n": 248,
+  "identical_to_vg2_capture": 248
+ },
+ "arms": {
+  "on": {
+   "offline_arm": "VG",
+   "n": 248,
+   "identical": 48,
+   "tie_order": 0,
+   "by_design": 200,
+   "otherwise": 0,
+   "blocks_served": 202,
+   "questions_with_block": 200,
+   "tail_items_dropped_mean": 1.52,
+   "otherwise_cases": []
+  },
+  "gated": {
+   "offline_arm": "VGG",
+   "n": 248,
+   "identical": 89,
+   "tie_order": 0,
+   "by_design": 159,
+   "otherwise": 0,
+   "blocks_served": 159,
+   "questions_with_block": 159,
+   "tail_items_dropped_mean": 1.37,
+   "otherwise_cases": []
+  }
+ },
+ "latency_http": {
+  "gated": {
+   "n": 248,
+   "p50_ms": 220.7,
+   "p95_ms": 435.1,
+   "p99_ms": 482.3,
+   "mean_ms": 261.3
+  },
+  "off": {
+   "n": 248,
+   "p50_ms": 229.9,
+   "p95_ms": 471.6,
+   "p99_ms": 573.1,
+   "mean_ms": 273.3
+  },
+  "on": {
+   "n": 248,
+   "p50_ms": 225.2,
+   "p95_ms": 432.6,
+   "p99_ms": 517.3,
+   "mean_ms": 270.6
+  }
+ }
+}

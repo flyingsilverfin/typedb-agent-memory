@@ -320,6 +320,19 @@ pre-registered, 8.1 h, Fable-reviewed.
 * **Event timelines (EV2): no effect.** On 65 temporal and ordering questions: strong-model events -1.5 (-10.5 to
   +7.8), local-model events -5.3 (-12.9 to +2.3). See [docs/EV2.md](docs/EV2.md).
 
+**DR2 (11 to 13 November): second dress rehearsal with dates and version groups in the service.** 162 questions in
+the datasets' own category mix (about 40 per dataset), four arms through the live service, local stand-in reader and
+judge at a 12,000-token reader budget (LoCoMo 24,000), pre-registered, 7.75 h, Fable-reviewed.
+* **Combined system against the old one: +3.2, not resolved** (-1.2 to +8.2). Resolved dates carry it (+4.9, +0.9 to
+  +9.7; LoCoMo temporal questions); version groups add nothing in a natural mix (-1.7, -3.9 to +0.2) and stay off.
+* **Against InvMem's code: +8.3** (+1.4 to +15.3) at this budget; same sign on three datasets, 0.0 on LongMemEval-S.
+  DR1 at 24,000 to 30,000 tokens had -3.2 (-8.3 to +2.1), so the standing against InvMem depends on reader budget and
+  is not settled.
+* **Service:** `TAM_VERSION_GROUPS` (off, on, gated; default off) with served-versus-offline parity and a forgetting
+  guarantee test; 25 of 25 contract checks, clean ingest replay and restart; warm Search latency unchanged, cold
+  first Search about 3.6x slower with blocks on.
+  See [docs/DR2.md](docs/DR2.md).
+
 **Forgetting v2 (FV2, 7 November): better detection and far less over-suppression, but no answer-level gain.** A code
 candidate filter plus a model confirmation (in production a field of the existing extraction call) raised forget
 detection on Bemula's `lite` split from 17.7% to 90.3% (indirect 0 to 13 of 13, polite 2 to 13 of 13), with 0.37

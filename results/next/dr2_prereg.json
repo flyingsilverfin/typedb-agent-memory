@@ -1,0 +1,35 @@
+{
+ "design_sha256": "7bd618825ba2ff886afc8cc3a6dafc8849a58fee70e8e31be2453bc2c244aab0",
+ "frozen_utc": "2026-11-11T18:29:02Z",
+ "files": {
+  "runs/dr2/items_meta.json": "88a018aaff838fc2487768b56ac102f4f3e8d816f3a17aa49deec0c876888b80",
+  "runs/dr2/parity.json": "323d80d19ee3196c70631212c1ca23bfd2cb2051d00f12978c6ec60a2034fed8",
+  "runs/dr2/sample.json": "e27b259aafeac047886080e1d05258af6e22f9393ad8f93be410a532a5df28ae",
+  "scripts/dr2_a1.py": "a8da312852e5d72bd67e7d7cb736bdaddfed004d49b47d21fff43585d6635655",
+  "scripts/dr2_analyse.py": "d5ed039758df73777dbcbfade2592d080337a574b956a04867cbd22c7bdccc93",
+  "scripts/dr2_capture.py": "d396a7155b3f8487af17cb42a8250c1e07d39e0f8c7c94d01906980e1f99d0e1",
+  "scripts/dr2_ingest.py": "5dbaedcda08f6dbbb122b4bdef81f3d959cd0553f7b077a0932cddab19fe61cc",
+  "scripts/dr2_items.py": "ddc961d269dc082dd801925d467d0631fef778912829a8dd13ddba44cb07d190",
+  "scripts/dr2_ops.py": "a521e80a8882ffa193e2fb2e4e5f49215dc8b618cee8406ba73150c06c9cb15e",
+  "scripts/dr2_parity.py": "ab3562c9dd09c141f3db05e91675e22521909689cda92eca0e7536efc8715b71",
+  "scripts/dr2_prereg.py": "6ab0886965a520eeadee4df19287bb0e532b6eef3e5c7d4d4194a1a4e2f32fd4",
+  "scripts/dr2_run.py": "c72905bc162da60c1697c55cc8a9ee9af1935f53a39ea8a6599ea8497b3aac35",
+  "scripts/dr2_sample.py": "9d2372a5c72a58d4f7ce4778e79ef1d005fad23fdd9b4945c16857db85249d7d",
+  "tam/night5/common.py": "031f8e4962444093acfe122aa1e95cc71ca6f4efee93476e6517e449f00b2ea1",
+  "tam/service/core.py": "ae2828222f97299a7849f40245fc4088295fd7f47ab1d23052cad107884e9f95",
+  "tam/service/vg.py": "ef13fe679a86b2f5be1d2c1342d62172c1a1317ed9d09de1011f2d726f1f1573",
+  "tam/vg1/lib.py": "63edcc9dc187bf0aca445003e78bdd7ff5d78f90b1104c008b2c0842889dbd35",
+  "tam/vg2/lib.py": "f9b3642c40f436b49fbf3e2870ad5ce48096c10fa4473a3a29819f80761f9532",
+  "var/dr2/items/A1.jsonl": "4522a8fda7233174bc4b47cf5e415f0ce00d3147c35d0d2f135c4f7679b5da3d",
+  "var/dr2/items/BEST.jsonl": "384db766e32a768129e4d0fc259d578d4d7cc9ebf0c732241d1e2ddbbe537363",
+  "var/dr2/items/BEST_BIG.jsonl": "737e2a4d5596d6899946765ecf9917d137baef543a999b601629703840f82779",
+  "var/dr2/items/DATES.jsonl": "33e1f2397b1494713450e38e20919d9816dfd50e456924284fba12106a1999ba",
+  "var/dr2/items/DATES_BIG.jsonl": "f4c4f7dda7c85049f6955be1bdf199a1f7a0e3295ebb054b362a4551ddeec4e6",
+  "var/dr2/items/OLD.jsonl": "ec63951a49eda0beb587c4597a633c8feeea5bc845393a72d9ae32b7d56398b2"
+ },
+ "caps_s": {
+  "main": 22000,
+  "big": 7000
+ },
+ "seed": 20261112
+}

@@ -91,6 +91,8 @@ def item_message_ids(pid: str) -> list[str]:
     if pid.startswith(PACK_PREFIX):
         base, extras = parse_pack(pid)
         return base + extras
+    if pid.startswith("vg_"):   # a version-group block (tam/service/vg.py): vg_<message_id>+<message_id>...
+        return [m for m in pid[3:].split("+") if m]
     return [pid]
 
 

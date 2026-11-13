@@ -41,6 +41,11 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/dr1_metrics.json`
 - `next/dr1_ops_restart.json`
 - `next/dr1_prereg.json`
+- `next/dr2_metrics.json`
+- `next/dr2_ops_latency.json`
+- `next/dr2_ops_restart.json`
+- `next/dr2_parity.json`
+- `next/dr2_prereg.json`
 - `next/dt1_event_time_check.md`
 - `next/dt1_metrics.json`
 - `next/dt1_metrics_posthoc.json`
