@@ -150,13 +150,45 @@ gain), the keyword channel (weight 0), and the typed layer in `tam/typed/`.
   TypeQL with exact parity against Python and millisecond-scale queries. None of it raised answer accuracy on these
   benchmarks.
 
-**A stronger memory-side model does not rescue it (SM1).** Re-running the model-judgement steps with Qwen3.8 27B,
-reader and judge unchanged, made "this replaced that" links much more precise (0.83, up from 0.37 to 0.52) but timelines
-built from them still did not move answers (+0.3 on 80 targeted questions). Picking items, date sums and the coverage
-check stayed under their bars. See [SM1](#stronger-memory-side-model-sm1-1-to-2-december) below.
+**A stronger memory-side model fixes the first broken step, but has not yet moved answers (SM1).** Re-running the
+model-judgement steps with Qwen3.8 27B, reader and judge unchanged, made "this replaced that" links much more precise
+(0.83, up from 0.37 to 0.52), but the answer test built too few links to matter (+0.3 on 80 targeted questions).
+Picking items, date sums and the coverage check stayed under their bars. See
+[SM1](#stronger-memory-side-model-sm1-1-to-2-december) and
+[where structured knowledge could still pay](#where-structured-knowledge-could-still-pay) below.
 
 **Still open:** a check with AML's real reader and embedding model; reranking judged on answers at small folder
 sizes; AML sources not tested here (CL-bench, ScriptMem, PersonaMem as a scored set).
+
+### Where structured knowledge could still pay
+
+Every answer-level test of model-built structure has failed so far, so this is a list of open bets, not results. SM1
+showed that a stronger model fixes the step where structure first broke: judging whether two statements are the same
+thing changing. It has not shown that the reader then answers better, because its answer test produced too few links.
+"Better model" here means one stronger than AML allows inside Add and Search for open-source entries (gpt-4o-mini), so
+these bets apply to AML's commercial board, to a product, or to a future rule change.
+
+In order of expected value:
+
+| Area | What a better model fixed | What still blocks it | Experiment that would show it | Pass mark |
+|---|---|---|---|---|
+| **Changed facts and contradictions**, with links stored as TypeDB relations and followed at Search | Judging a given pair: 0.83 precise, every right link kept (small model 0.37–0.52). Finding the earlier version: 0.59 (cosine 0.44) | The answer test proposed links in one call over each question's 10 retrieved memories and joined only 19 of 54 labelled pairs. Search only brings the other version if similarity finds it; the 30 nearest memories hold it for 64 of 80 pairs | 1. Oracle first, no model: add the labelled other version of each changed fact to the folder as a timeline, on fresh BEAM and LongMemEval update and contradiction questions. 2. Only if that clears the bar: link at Add time with the validated pairwise judge over candidates from the whole store (tags, typed values, cosine), store the links as relations, and follow one hop at Search | Oracle: ≥ +8 on targets, else stop this line. Then link recall ≥ 0.75 at precision ≥ 0.75, ≥ +8 on fresh targets, controls no worse than −5 |
+| **Forgetting that follows the content** | Not tested: no labels to score against | Answers revealed forgotten content in 9 of 17 probes through restatements in other messages (D2, FV2). `retraction_closure` already removes everything linked to a retracted statement, but nothing writes those links | Label about 100 restatement pairs blind; have the strong model link restatements to their source at Add time; measure reveals on fresh forget probes with closure on | Reveals ≤ 2% (D2's bar); questions without a forget request no worse than −2 |
+| **Declining what memory can't answer** (a model judgement, not structure) | The "nothing mentions this" check caught 19 of 26 unanswerable questions at 0.86 precision (small model 8 of 26) | Precision interval still wide (0.67–0.95); 3 of 40 answerable questions wrongly flagged | Abstention-note answer test on the 26 abstention questions and 40 controls, then on fresh questions | ≥ +8 on abstention questions; controls no worse than −5 |
+| **Which facts are about the same thing** (subjects and keys) | Finding the earlier version 0.59 against 0.44 | A modest gain that feeds the first row rather than standing alone | Strong-model re-extraction of a few BEAM users, with E1's blind wrong-memory and grouping labels | Wrong memories ≤ 10%; same-thing recall above E1's 0.24 without losing kept-apart |
+
+**Where a better model showed no sign of helping:**
+
+- **Picking relevant items.** It kept 0.58 of the evidence available to it, against 0.50 for the small model (bar 0.90).
+- **Computing date answers.** Computed from matched events, 0.67 were right; the same model answering directly from
+  the same messages got 0.69. Stored dates and TypeQL arithmetic add nothing over the model itself.
+- **Graph hops and lookups for retrieval** (N3, EL1, R1). These failed because similarity already found the evidence,
+  not because of the model, so they were not retested.
+- **Event timelines.** Already tested with a strong extractor (EV2, UB1), with no gain.
+
+**Cost.** On the Mac the strong model judges a link in about 7 seconds and checks a folder in about 2 minutes, so
+linking at Add time is affordable for offline experiments but would need a hosted model for live traffic. The oracle
+and abstention tests need about 2 to 3 hours of Mac time each; Add-time linking is the largest build.
 
 The experiments behind this conclusion follow, grouped by topic. The overnight batches (NIGHT3 to NIGHT5) are split
 across the topics.
@@ -178,8 +210,9 @@ Add and Search, so a gain here would only apply to the commercial board or a pro
 
 The one passing candidate went to an answer test: timelines from the strong model's links on BEAM 100K update and
 contradiction questions gave **+0.3 (−3.1 to +4.1) on 80 targets** and +2.2 (−3.9 to +7.8) on 35 controls, against a
-bar of +8; the judged score changed on 8 of 80. Precise links are not enough: among the 10 memories retrieved per
-question, the links joined only 19 of 54 labelled pairs. Exploratory, after the verdict: the coverage check on all 66
+bar of +8; the judged score changed on 8 of 80. This answer test did not use the validated pairwise judge: one
+listwise call per question over its 10 retrieved memories produced links in 44 of 115 questions and joined only 19 of
+54 labelled pairs, so it tested sparse links rather than the precise judge at full coverage. Exploratory, after the verdict: the coverage check on all 66
 questions flagged 19 of 26 unanswerable questions at precision 0.86, against the small model's recall of 0.31, so an
 abstention-note answer test is the one follow-up worth running. See [docs/SM1.md](docs/SM1.md).
 
