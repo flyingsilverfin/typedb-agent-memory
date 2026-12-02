@@ -1,0 +1,19 @@
+{
+ "experiment": "SM1",
+ "frozen_utc": "2026-12-01T20:46:01Z",
+ "section1_sha256": "ae10515747fc377623e6708f21ffa8bfd83df6426bf756309e16c336204a42c0",
+ "file_sha256": {
+  "scripts/sm1_run.py": "f419fd25bd6a1e53057a24f1fccdd58d0431c60bca35e596b940d6d6e7392b74",
+  "scripts/sm1_analyse.py": "ca2188da8d287dabb49c13da3a6417b3c5994d172bce05aa6cbd4f4fdeaea0c5",
+  "scripts/sm1_prepare.py": "9bb3bf7a84fa0f0b68bc49d3f4567e743290027cbe3f2f27582ca6c9d85fecc2",
+  "scripts/sm1_prereg.py": "e7fc55cb789360caf997239d0b2d34907bcad1c10d4be0d3aa277cbd8429f557",
+  "tam/sm1/lib.py": "0d444d43f48704018f39041dc8cf059cdd55dd5284e696c0bd3bdb1eaa032ea6",
+  "tam/sm1/link.py": "5ea8e0dfafcc006ae85a414bcb46ad4d74fcf554f833ccc6de42c6e54a3cd531",
+  "tam/sm1/tasks.py": "5b874bbe868481b125f171127d835ef8785bf60df6f50ac31d44cdaaa2fbcf0a",
+  "runs/sm1/config.json": "e7ea346426d154138ffe69bfafafc0db8ca8a5253fdf4197e428eb243849f63b",
+  "runs/sm1/orders.json": "cdb471f7803a916da2f2a47667b9ba1d367379a6776b06330ca33e621dfb99bd",
+  "runs/sm1/link_pools_summary.json": "b4de5e0e10077e027b654d75863a99495d030b1081c981253c498bef6ed3576a"
+ },
+ "scored_rows_at_freeze": 0,
+ "pilot_work_s": 3125.58
+}

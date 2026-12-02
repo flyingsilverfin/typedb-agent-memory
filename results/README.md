@@ -143,6 +143,12 @@ the summary and docs/ for methods. Git history records when each file changed.
 - `next/sh1_latency.json`
 - `next/sh1_summary.json`
 - `next/sh1_verify.json`
+- `next/sm1_compute.json`
+- `next/sm1_config.json`
+- `next/sm1_p2_links_metrics.json`
+- `next/sm1_phase1_metrics.json`
+- `next/sm1_prereg.json`
+- `next/sm1_prereg_p2.json`
 - `next/ub1_compute.json`
 - `next/ub1_extract_stats.json`
 - `next/ub1_metrics.json`

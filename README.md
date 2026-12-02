@@ -41,7 +41,7 @@ conclusion](#conclusion) explains why.
 - **Where the detail is.** Each experiment has a file in docs/ with its method and full tables. Metric files are
   in [results/](results/README.md), refreshed by `scripts/collect_results.py`.
 
-Last results: 13 November 2026.
+Last results: 2 December 2026.
 
 ## Stage 0: set up
 
@@ -150,11 +150,38 @@ gain), the keyword channel (weight 0), and the typed layer in `tam/typed/`.
   TypeQL with exact parity against Python and millisecond-scale queries. None of it raised answer accuracy on these
   benchmarks.
 
+**A stronger memory-side model does not rescue it (SM1).** Re-running the model-judgement steps with Qwen3.8 27B,
+reader and judge unchanged, made "this replaced that" links much more precise (0.83, up from 0.37 to 0.52) but timelines
+built from them still did not move answers (+0.3 on 80 targeted questions). Picking items, date sums and the coverage
+check stayed under their bars. See [SM1](#stronger-memory-side-model-sm1-1-to-2-december) below.
+
 **Still open:** a check with AML's real reader and embedding model; reranking judged on answers at small folder
 sizes; AML sources not tested here (CL-bench, ScriptMem, PersonaMem as a scored set).
 
 The experiments behind this conclusion follow, grouped by topic. The overnight batches (NIGHT3 to NIGHT5) are split
 across the topics.
+
+### Stronger memory-side model (SM1, 1 to 2 December)
+
+**Does a stronger model inside the memory system make the structure experiments work? Mostly no.** The model used for
+linking, picking and checking was swapped for Qwen3.8 27B (local, MLX NVFP4 build); the reader and judge stayed as before.
+Pre-registered, about 5 h of Mac model time, Fable-reviewed. AML requires open-source entries to use gpt-4o-mini inside
+Add and Search, so a gain here would only apply to the commercial board or a product.
+
+| Candidate | Strong model (95% interval) | Small model | Bar | Verdict |
+|---|---|---|---|---|
+| "This replaced that" link judge, precision on 104 blind-labelled links | 0.83 (0.69–0.91), all 38 right links kept | 0.37 (accept all), 0.52 (E2b rule) | ≥ 0.75 | pass |
+| Finding the earlier side of 80 labelled updates, recall@1 | 0.59 | 0.44 (same-pool cosine) | ≥ 0.55 | pass |
+| Picking relevant items: evidence kept, of what the top 30 held (30 questions) | 0.58 (0.44–0.72) | 0.50 | ≥ 0.90 | fail |
+| "Nothing mentions this" check, precision (20 questions) | 0.86 (0.49–0.97) | 0.73 | ≥ 0.85, interval rule | fail |
+| Date sums: computed from the matched events (182 questions, right messages given) | 0.67 (0.59–0.73); answering directly 0.69 | 0.48 (DG1) | ≥ 0.70 | fail |
+
+The one passing candidate went to an answer test: timelines from the strong model's links on BEAM 100K update and
+contradiction questions gave **+0.3 (−3.1 to +4.1) on 80 targets** and +2.2 (−3.9 to +7.8) on 35 controls, against a
+bar of +8; the judged score changed on 8 of 80. Precise links are not enough: among the 10 memories retrieved per
+question, the links joined only 19 of 54 labelled pairs. Exploratory, after the verdict: the coverage check on all 66
+questions flagged 19 of 26 unanswerable questions at precision 0.86, against the small model's recall of 0.31, so an
+abstention-note answer test is the one follow-up worth running. See [docs/SM1.md](docs/SM1.md).
 
 ### Typed facts and update links
 

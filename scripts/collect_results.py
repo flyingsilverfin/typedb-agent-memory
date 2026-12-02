@@ -279,6 +279,9 @@ def main() -> int:
     for name in ("prereg.json", "metrics.json", "parity.json", "ops_latency.json", "ops_restart.json"):
         p = OUT / "next" / ("dr2_" + name)
         note(copy(RUNS / "dr2" / name, p), p)
+    for name in ("prereg.json", "prereg_p2.json", "phase1_metrics.json", "p2_links_metrics.json", "compute.json", "config.json"):
+        p = OUT / "next" / ("sm1_" + name)
+        note(copy(RUNS / "sm1" / name, p), p)
     p = OUT / "stage3" / "o1_pilot_metrics.md"
     note(copy(RUNS / "onto" / "pilot" / "metrics.md", p), p)
     for pat, name in (("typed/b1/*summary*.json", "b1"), ("onto/*metrics*.json", "o1")):

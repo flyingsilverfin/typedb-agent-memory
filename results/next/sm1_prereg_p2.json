@@ -1,0 +1,18 @@
+{
+ "frozen_utc": "2026-12-02T05:02:00Z",
+ "p2_section_sha256": "6fd490acbbe1545f25afcb7d4d516f50347369e46667cfe65603aeb4148396be",
+ "files": {
+  "scripts/sm1_p2_links.py": "b6d16ed12b2ea52f58671f2a95c03b898a1a3a4e1db2216c48686c17a18e2d8a",
+  "tam/sm1/lib.py": "0d444d43f48704018f39041dc8cf059cdd55dd5284e696c0bd3bdb1eaa032ea6",
+  "tam/sm1/tasks.py": "5b874bbe868481b125f171127d835ef8785bf60df6f50ac31d44cdaaa2fbcf0a"
+ },
+ "phase1_total_work_s": 13084.6,
+ "p2_outputs_at_freeze": 0,
+ "p3_vf1_ext": {
+  "frozen_utc": "2026-12-02T05:23:31Z",
+  "section_sha256": "cd4bc2eddd695de9aadb0342972cc2e8147a855f987453fa2712a7cf6e881971",
+  "sm1_run_sha256": "3f324edcac2649540a718e15764e8cf6441259a36df037964a2bafc662a24d3d",
+  "config_sha256": "1bd2514e48e3d67e86e6d63cd1519e973647065fa8ff17888a7b428d06e38e5f",
+  "vf1_p2_rows_at_freeze": 0
+ }
+}

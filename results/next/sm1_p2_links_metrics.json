@@ -1,0 +1,53 @@
+{
+ "n_pairs_done": 115,
+ "targets": {
+  "n": 80,
+  "n_users": 20,
+  "mean": 0.31,
+  "lo": -3.12,
+  "hi": 4.06,
+  "base": 28.75,
+  "better": 4,
+  "worse": 4
+ },
+ "ku": {
+  "n": 40,
+  "n_users": 20,
+  "mean": 0.0,
+  "lo": -7.5,
+  "hi": 7.5,
+  "base": 47.5,
+  "better": 1,
+  "worse": 1
+ },
+ "cr": {
+  "n": 40,
+  "n_users": 20,
+  "mean": 0.62,
+  "lo": -3.12,
+  "hi": 4.38,
+  "base": 10.0,
+  "better": 3,
+  "worse": 3
+ },
+ "controls": {
+  "n": 35,
+  "n_users": 18,
+  "mean": 2.24,
+  "lo": -3.89,
+  "hi": 7.84,
+  "base": 53.94,
+  "better": 4,
+  "worse": 2
+ },
+ "links": {
+  "questions": 115,
+  "with_links": 44,
+  "links": 70,
+  "links_matching_a_labelled_pair_of_their_question": 24,
+  "labelled_pairs_with_both_sides_in_top10": 54,
+  "of_which_joined_by_a_strong_link": 19,
+  "link_calls_work_s": 1024.8
+ },
+ "verdict": "FAIL"
+}

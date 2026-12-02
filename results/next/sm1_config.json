@@ -1,0 +1,35 @@
+{
+ "model": "qwen3.8:27b",
+ "model_digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+ "model_format": "MLX runner, safetensors NVFP4 (27.8B params, 18.2 GB); the GGUF q4_K_M alternative was not needed",
+ "caps": {
+  "pilot": {
+   "linkj": 300,
+   "linkr": 300,
+   "pr1": 300,
+   "vf1": 300,
+   "dg": 300
+  },
+  "p1": {
+   "linkj": 1300,
+   "linkr": 2300,
+   "pr1": 2600,
+   "vf1": 2300,
+   "dg": 2400
+  },
+  "p2": {
+   "vf1": 6000,
+   "linkj": 0,
+   "linkr": 0,
+   "pr1": 0,
+   "dg": 0
+  }
+ },
+ "think": {
+  "linkj": "off",
+  "linkr": "off",
+  "pr1": "on",
+  "vf1": "on",
+  "dg": "off"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "pilot_pr1_off": {
+  "phase": "pilot",
+  "work_s": 319.36,
+  "stalled_s": 0.0,
+  "calls": 7,
+  "cached_calls": 0
+ },
+ "pilot_pr1_on": {
+  "phase": "pilot",
+  "work_s": 397.36,
+  "stalled_s": 0.0,
+  "calls": 8,
+  "cached_calls": 0
+ },
+ "pilot_linkj_off": {
+  "phase": "pilot",
+  "work_s": 99.86,
+  "stalled_s": 0.0,
+  "calls": 10,
+  "cached_calls": 0
+ },
+ "pilot_linkj_on": {
+  "phase": "pilot",
+  "work_s": 332.96,
+  "stalled_s": 0.0,
+  "calls": 6,
+  "cached_calls": 0
+ },
+ "pilot_vf1_off": {
+  "phase": "pilot",
+  "work_s": 301.9,
+  "stalled_s": 0.0,
+  "calls": 2,
+  "cached_calls": 0
+ },
+ "pilot_vf1_on": {
+  "phase": "pilot",
+  "work_s": 434.52,
+  "stalled_s": 0.0,
+  "calls": 5,
+  "cached_calls": 0
+ },
+ "pilot_dg_off": {
+  "phase": "pilot",
+  "work_s": 307.84,
+  "stalled_s": 0.0,
+  "calls": 15,
+  "cached_calls": 0
+ },
+ "pilot_dg_on": {
+  "phase": "pilot",
+  "work_s": 432.84,
+  "stalled_s": 0.0,
+  "calls": 5,
+  "cached_calls": 0
+ },
+ "pilot_linkr_off": {
+  "phase": "pilot",
+  "work_s": 139.98,
+  "stalled_s": 0.0,
+  "calls": 10,
+  "cached_calls": 0
+ },
+ "pilot_linkr_on": {
+  "phase": "pilot",
+  "work_s": 358.96,
+  "stalled_s": 0.0,
+  "calls": 5,
+  "cached_calls": 0
+ },
+ "p1_linkj_off": {
+  "phase": "p1",
+  "work_s": 789.86,
+  "stalled_s": 0.0,
+  "calls": 114,
+  "cached_calls": 0
+ },
+ "p1_linkr_off": {
+  "phase": "p1",
+  "work_s": 2304.79,
+  "stalled_s": 0.0,
+  "calls": 158,
+  "cached_calls": 6
+ },
+ "p1_pr1_on": {
+  "phase": "p1",
+  "work_s": 2648.49,
+  "stalled_s": 0.0,
+  "calls": 30,
+  "cached_calls": 0
+ },
+ "p1_vf1_on": {
+  "phase": "p1",
+  "work_s": 2340.14,
+  "stalled_s": 0.0,
+  "calls": 20,
+  "cached_calls": 0
+ },
+ "p1_dg_off": {
+  "phase": "p1",
+  "work_s": 1875.74,
+  "stalled_s": 0.0,
+  "calls": 364,
+  "cached_calls": 0
+ },
+ "p2_links": {
+  "phase": "p2",
+  "work_s": 1024.86,
+  "stalled_s": 0.0,
+  "calls": 114,
+  "cached_calls": 1
+ },
+ "p2_vf1_on": {
+  "phase": "p2",
+  "work_s": 4289.5,
+  "stalled_s": 0.0,
+  "calls": 46,
+  "cached_calls": 0
+ }
+}

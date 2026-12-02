@@ -1,0 +1,261 @@
+{
+ "linkj": {
+  "n_links": 104,
+  "accepted": 46,
+  "accepted_right": 38,
+  "right_in_processed": 38,
+  "precision": 0.826,
+  "precision_wilson": [
+   0.693,
+   0.909
+  ],
+  "recall_of_right": 1.0,
+  "baseline_accept_all": 0.365,
+  "unparsed": 0,
+  "precision_boot": {
+   "est": 0.8261,
+   "lo": 0.6923,
+   "hi": 0.9318,
+   "n": 46,
+   "n_users": 21
+  },
+  "controls": {
+   "n": 10,
+   "label_matches_known": 7
+  },
+  "compute": {
+   "calls": 114,
+   "work_s": 789.9,
+   "mean_s_per_call": 6.9,
+   "completion_tokens": 5631
+  }
+ },
+ "linkr": {
+  "pairs_processed": 74,
+  "pairs_total": 80,
+  "uncovered_total": 6,
+  "strong_covered_only": {
+   "n": 74,
+   "r_at_1": 0.635,
+   "mrr": 0.694
+  },
+  "cosine_same_pool_covered_only": {
+   "n": 74,
+   "r_at_1": 0.473,
+   "mrr": 0.572
+  },
+  "boot_strong": {
+   "r1": {
+    "est": 0.6351,
+    "lo": 0.5195,
+    "hi": 0.7568,
+    "n": 74,
+    "n_users": 20
+   },
+   "mrr": {
+    "est": 0.6943,
+    "lo": 0.5897,
+    "hi": 0.7974,
+    "n": 74,
+    "n_users": 20
+   }
+  },
+  "boot_cosine": {
+   "r1": {
+    "est": 0.473,
+    "lo": 0.3649,
+    "hi": 0.5857,
+    "n": 74,
+    "n_users": 20
+   },
+   "mrr": {
+    "est": 0.5721,
+    "lo": 0.4869,
+    "hi": 0.6579,
+    "n": 74,
+    "n_users": 20
+   }
+  },
+  "strong_scaled_to_80": null,
+  "scaled_to_all_80": {
+   "r_at_1": 0.587,
+   "mrr": 0.642,
+   "basis": "covered-pair rate x 74/80 (6 pairs have no memory on a side: always misses, as in E0)"
+  },
+  "compute": {
+   "calls": 164,
+   "work_s": 2304.7,
+   "mean_s_per_call": 14.6,
+   "completion_tokens": 1396
+  }
+ },
+ "pr1": {
+  "n": 30,
+  "unparsed": 0,
+  "kept_over_available": {
+   "est": 0.5763,
+   "lo": 0.4355,
+   "hi": 0.7174,
+   "n": 30,
+   "n_users": 27
+  },
+  "kept_over_gold": {
+   "est": 0.382,
+   "lo": 0.2683,
+   "hi": 0.5789,
+   "n": 30,
+   "n_users": 27
+  },
+  "available_over_gold": {
+   "est": 0.6629,
+   "lo": 0.5197,
+   "hi": 0.9038,
+   "n": 30,
+   "n_users": 27
+  },
+  "tokens_cut_vs_folder": {
+   "est": 0.8701,
+   "lo": 0.8118,
+   "hi": 0.9202,
+   "n": 30,
+   "n_users": 27
+  },
+  "beam_kept_over_available": {
+   "est": 0.5143,
+   "lo": 0.3077,
+   "hi": 0.72,
+   "n": 15,
+   "n_users": 14
+  },
+  "compute": {
+   "calls": 30,
+   "work_s": 2648.5,
+   "mean_s_per_call": 88.3,
+   "completion_tokens": 21298
+  }
+ },
+ "vf1": {
+  "n": 20,
+  "abstention_n": 7,
+  "flagged": 7,
+  "flagged_abstention": 6,
+  "precision": 0.857,
+  "precision_wilson": [
+   0.487,
+   0.974
+  ],
+  "recall": 0.857,
+  "recall_wilson": [
+   0.487,
+   0.974
+  ],
+  "unparsed": 0,
+  "compute": {
+   "calls": 20,
+   "work_s": 2340.1,
+   "mean_s_per_call": 117.0,
+   "completion_tokens": 6413
+  },
+  "flag_longmemeval_s": {
+   "abst": 4,
+   "ctrl": 0
+  },
+  "flag_beam_100k": {
+   "abst": 1,
+   "ctrl": 0
+  },
+  "flag_beam_1m": {
+   "abst": 1,
+   "ctrl": 1
+  }
+ },
+ "dg": {
+  "n": 182,
+  "computed_pm1": {
+   "est": 0.6648,
+   "lo": 0.5912,
+   "hi": 0.7348,
+   "n": 182,
+   "n_users": 124
+  },
+  "computed_exact": {
+   "est": 0.6044,
+   "lo": 0.5311,
+   "hi": 0.6754,
+   "n": 182,
+   "n_users": 124
+  },
+  "direct_pm1_reference": {
+   "est": 0.6868,
+   "lo": 0.618,
+   "hi": 0.7514,
+   "n": 182,
+   "n_users": 124
+  },
+  "match_status": {
+   "badmsg": 1,
+   "ok": 181
+  },
+  "dg1_rule_baseline": 0.478,
+  "dg2_embedding_baseline": 0.335,
+  "compute": {
+   "calls": 364,
+   "work_s": 1875.7,
+   "mean_s_per_call": 5.2,
+   "completion_tokens": 18634
+  },
+  "by_beam_100k": {
+   "n": 38,
+   "computed_pm1": 0.789
+  },
+  "by_beam_1m": {
+   "n": 67,
+   "computed_pm1": 0.701
+  },
+  "by_locomo_refined": {
+   "n": 14,
+   "computed_pm1": 0.571
+  },
+  "by_longmemeval_s": {
+   "n": 63,
+   "computed_pm1": 0.571
+  }
+ },
+ "vf1_pooled_exploratory": {
+  "n": 66,
+  "n_extension": 46,
+  "abstention_n": 26,
+  "flagged": 22,
+  "flagged_abstention": 19,
+  "precision": 0.864,
+  "precision_wilson": [
+   0.667,
+   0.953
+  ],
+  "recall": 0.731,
+  "recall_wilson": [
+   0.539,
+   0.863
+  ],
+  "unparsed": 0,
+  "false_flags_controls": 3,
+  "controls_n": 40,
+  "flag_longmemeval_s": {
+   "abst": 10,
+   "ctrl": 0,
+   "abst_n": 10
+  },
+  "flag_beam_100k": {
+   "abst": 4,
+   "ctrl": 0,
+   "abst_n": 8
+  },
+  "flag_beam_1m": {
+   "abst": 5,
+   "ctrl": 3,
+   "abst_n": 8
+  },
+  "work_s_extension": 4289.5
+ },
+ "compute_total_s": 18399.0
+}
